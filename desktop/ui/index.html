@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nikon Flow-灵活色彩</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="window-titlebar" aria-label="窗口控制">
+  <span>Nikon Flow</span>
+  <div class="window-controls">
+    <button id="win-minimize" type="button" aria-label="最小化" title="最小化">−</button>
+    <button id="win-maximize" type="button" aria-label="最大化或还原" title="最大化或还原">□</button>
+    <button id="win-fullscreen" type="button" aria-label="切换全屏" title="切换全屏">⛶</button>
+    <button id="win-close" type="button" aria-label="关闭窗口" title="关闭窗口">×</button>
+  </div>
+</header>
+<div class="fullscreen-hover-zone" aria-hidden="true"></div>
+<aside class="sidebar">
+  <div class="brand"><img src="../../assets/icon.svg" alt=""><div>Nikon Flow<span>灵活色彩工作台</span></div></div>
+  <nav aria-label="主导航">
+    <div class="nav-group">
+      <button data-nav="work" class="active" aria-current="page"><span aria-hidden="true">◈</span> 显影工作台</button>
+      <button data-nav="filters"><span aria-hidden="true">◉</span> 我的滤镜库 <small id="filter-nav-count">0</small></button>
+      <button data-nav="outputs"><span aria-hidden="true">▣</span> <span class="nav-output-label">输出结果<span id="outputs-unread-dot" class="nav-unread-dot" hidden></span></span> <small id="batch-nav-count" hidden>0</small></button>
+    </div>
+    <div class="nav-group">
+      <button data-nav="devices"><span aria-hidden="true">⇄</span> 设备与队列 <small id="pending-count" hidden>0</small></button>
+      <button data-nav="np3lut"><span aria-hidden="true">◫</span> NP3 → LUT (.cube) <small id="np3lut-nav-badge" hidden>0</small></button>
+      <button data-nav="files"><span aria-hidden="true">▤</span> 本地文件</button>
+    </div>
+    <div class="nav-group nav-group-last">
+      <button data-nav="settings"><span aria-hidden="true">⚙</span> 日志与设置</button>
+      <button id="open-donation" type="button"><span aria-hidden="true">♥</span> 捐赠</button>
+    </div>
+  </nav>
+  <div class="sidebar-float-wrap" id="batch-float-wrap" hidden>
+    <button type="button" class="batch-float-card" id="batch-float-card" data-go="outputs" aria-label="查看全部输出批次与文件位置">
+      <div class="batch-float-head">
+        <b id="batch-float-title">后台显影任务</b>
+        <span class="badge" id="batch-float-badge">处理中</span>
+      </div>
+      <small id="batch-float-name"></small>
+      <small class="batch-float-status"><span id="batch-float-detail">准备中…</span><span id="batch-float-elapsed" hidden></span></small>
+      <div class="progress-track compact" id="batch-float-track" hidden><div class="progress-fill" id="batch-float-bar"></div></div>
+    </button>
+    <div class="batch-float-popover" id="batch-float-popover" role="tooltip" hidden></div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="sidebar-device">
+      <b><i class="status-dot" id="network-dot"></i> 本机局域网服务</b>
+      <small id="network-short">正在启动局域网服务…</small>
+      <button class="text-button" data-go="devices">管理手机连接 →</button>
+    </div>
+    <div class="sidebar-bottom"><button id="float">↗ 悬浮导入窗</button></div>
+  </div>
+</aside>
+<main class="work-mode">
+  <header>
+    <div class="header-title-wrap">
+      <button id="back-to-work" class="back-btn" hidden>← 返回工作台</button>
+      <div><h1 id="page-title" tabindex="-1">显影工作台</h1><p id="page-description">拖入或导入 RAW 照片，右侧选配方即可即时预览与多批次输出。</p></div>
+    </div>
+    <div class="actions">
+      <span id="sdk-chip" class="badge">SDK 待初始化</span>
+      <label class="theme-control"><span class="sr-only">界面主题</span><select id="theme" aria-label="界面主题"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>
+      <button class="primary" id="import">＋ 导入文件</button>
+    </div>
+  </header>
+  <div class="notice" id="sdk-notice" role="status" hidden>正在检查 SDK 状态…</div>
+
+  <section data-panel="work" class="work-panel" aria-label="显影工作台">
+    <div class="work-grid">
+      <div class="work-left">
+        <div class="preview card">
+          <div class="card-heading preview-bar">
+            <div class="preview-title-group">
+              <h2 id="photo-name">尚未选择原片</h2>
+              <div class="preview-pager">
+                <button id="prev-raw" title="上一张 (←)">‹ 上一张</button>
+                <span id="photo-index" class="muted">0 / 0</span>
+                <button id="next-raw" title="下一张 (→)">下一张 ›</button>
+              </div>
+            </div>
+            <span class="pill" id="preview-source" title="预览来源">尚未选择样片</span>
+            <button id="enlarge-preview" type="button" hidden>放大查看</button>
+          </div>
+          <div class="canvas" id="dropzone" tabindex="0" role="button" aria-label="拖入文件，或按回车选择文件" aria-busy="false">
+            <button id="canvas-prev" class="canvas-page" type="button" disabled>‹ 上一张</button>
+            <button id="canvas-next" class="canvas-page" type="button" disabled>下一张 ›</button>
+            <img id="photo" hidden alt="所选 RAW 预览">
+            <aside id="raw-histogram" hidden aria-label="RAW 直方图">
+              <div class="raw-histogram-title"><span id="raw-histogram-label">原片预览直方图</span> <small id="raw-histogram-status"></small></div>
+              <canvas id="raw-histogram-canvas" aria-hidden="true"></canvas>
+            </aside>
+            <div class="compare-original-layer"><img id="photo-compare-original" hidden alt="原始未套滤镜对照"></div>
+            <div id="compare-divider" class="compare-divider" role="slider" tabindex="0" aria-label="左右滑动对比分割线" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" hidden>
+              <span class="compare-tag compare-tag-left">原片</span>
+              <span class="compare-tag compare-tag-right">显影效果</span>
+              <span class="compare-handle" aria-hidden="true">‹ ›</span>
+            </div>
+            <div id="canvas-lock-dock" class="canvas-compare-dock" hidden><button id="toggle-raw-lock" type="button" aria-pressed="false" aria-label="未锁定配方，点击锁定" title="未锁定配方（点击锁定）" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.6"/></svg></button><div id="preview-engine-switch" class="engine-switch" role="group" aria-label="选择预览引擎"><button type="button" data-engine="official" aria-pressed="true" title="官方 SDK（慢速精渲，查看已缓存配方）">官方</button><button type="button" data-engine="z30" aria-pressed="false" title="Z30 即刻 SDK（白盒 65³ 快速预览）">即刻</button></div><select id="preview-engine-select" aria-label="选择预览渲染引擎" hidden><option value="official">官方</option><option value="z30">即刻</option></select><button id="recipe-history-trigger" class="vertical-recipe-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="recipe-history-popover" title="当前原片暂无已缓存官方配方" disabled>暂无配方</button><select id="recipe-history" aria-label="按所选引擎选择配方" hidden><option value="">暂无配方</option></select><div id="recipe-history-popover" class="recipe-history-popover" role="listbox" aria-label="选择预览配方" hidden></div></div><div id="canvas-compare-dock" class="canvas-compare-dock" hidden>
+
+              <button id="zoom-reset" type="button" title="恢复预览缩放">100%</button><button id="compare-original" type="button" aria-pressed="false" title="按住显示原图，松开恢复滤镜预览" aria-label="按住显示原图" disabled hidden><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              <button id="compare-split-toggle" type="button" aria-pressed="false" title="左右滑动显示原图" aria-label="左右滑动显示原图" disabled hidden><svg viewBox="0 0 24 24"><path d="M12 2V22M7 5H3V19H7M17 5H21V19H17M8 9L5 12L8 15M16 9L19 12L16 15"/></svg></button>
+            </div>
+            <div id="empty-preview">
+              <div class="drop-art" aria-hidden="true"><span>↗</span><i></i></div>
+              <h2 id="preview-heading">把 RAW 与色彩，带进工作台</h2>
+              <p id="preview-message">拖入 NEF、NRW、NP3 或 .cube 文件，或点击“导入文件夹 / 导入文件”。</p>
+              <small>导入为受管副本，始终保留你的原始文件。</small>
+            </div>
+          </div>
+        </div>
+        <div class="filmstrip-card card">
+          <div class="filmstrip-head">
+            <h2>已导入 RAW 照片 <span id="raw-count">0</span></h2>
+            <div class="actions filmstrip-actions">
+              <button id="filmstrip-layout-toggle" type="button" aria-pressed="false">单行滚动 ▾</button>
+              <button id="import-folder">导入文件夹</button>
+              <button data-import>＋ 导入 RAW</button>
+              <button id="manage-raws">管理</button><button id="direct-manage-raws" aria-pressed="false">直接管理</button>
+              <button id="clear-raws" class="danger-outline">一键清空</button>
+            </div>
+          </div>
+          <div class="filmstrip-row" id="raws"></div>
+        </div>
+      </div>
+
+      <aside class="recipe card" aria-label="工作栏">
+        <div class="card-heading"><h2>工作栏 · 配方与输出</h2><span class="badge">原片只读</span></div>
+        <section class="recipe-section" aria-labelledby="recipe-section-title">
+          <h3 id="recipe-section-title">选择灵活色彩配方</h3>
+          <details id="recipe-picker">
+            <summary id="recipe-picker-toggle" aria-controls="recipe-picker-popover"><span id="recipe-picker-label">请选择 NP3 / LUT 滤镜</span><span aria-hidden="true">▾</span></summary>
+            <div id="recipe-picker-popover" class="recipe-picker-popover">
+            <input id="recipe-query" type="search" placeholder="搜索名称、作者、来源、风格…" aria-label="搜索配方">
+            <div id="recipe-results" class="dialog-list"></div>
+            </div>
+          </details>
+          <select id="recipe" hidden aria-label="当前配方"><option value="">请选择 NP3 / LUT 滤镜</option></select>
+        <div class="actions recipe-actions">
+          <button class="grow" id="sdk-preview">官方 SDK 效果预览</button>
+          <button data-go="filters">滤镜库</button>
+        </div>
+        </section>
+        <section class="recipe-section">
+        <h3>输出格式与双向去向</h3>
+        <span id="raw-capability" class="muted sdk-cap-line">随包 SDK 默认就绪</span>
+        <label class="field">输出格式<select id="output-format"><option value="raw_nksc_jpg">RAW + JPG（RAW 自动含 NKSC）</option><option value="jpg_only">仅 JPG</option><option value="raw_nksc_only">仅 RAW（自动含 NKSC）</option></select></label>
+        <p id="cube-notice" class="card" hidden>3D LUT 仅输出 JPEG 或 16-bit TIFF，不复制 RAW，不生成 NKSC。</p>
+        <label class="field">JPEG 导出画质<select id="jpeg-quality"><option value="max_444">最高画质 · 4:4:4 无损量化 (100 · 对齐 NX Studio)</option><option value="high_95">均衡画质 · 4:2:2 (95)</option><option value="standard_90">轻量画质 · 4:2:0 (90)</option></select></label>
+        <label class="field">JPG 去向<select id="jpg-target"><option value="pc">存电脑</option><option value="phone">发手机</option><option value="both">两端保留</option></select></label>
+        <label class="field">RAW（含 NKSC）去向<select id="raw-target"><option value="pc">存电脑</option><option value="phone">发手机</option><option value="both">两端保留</option></select></label>
+        <label class="field">目标手机<select id="output-device"><option value="">请选择手机</option></select></label>
+        <div class="output-dir-box">
+          <button id="choose-output" type="button">选择 / 更改目录</button>
+          <button id="open-output" type="button" disabled>打开目录 ↗</button>
+        </div>
+        <small id="output-folder" class="output-folder-line">尚未选择</small>
+        <p class="help">严格保留尼康 14/16-bit 色彩精度（JPEG 4:4:4 + sRGB ICC，已预览照片导出自动复用显影缓存），默认对全部已导入 RAW 输出至单个时间戳目录，原片保持零修改。</p>
+        <button id="export-locked" type="button" disabled>按已锁配方导出</button>
+        <small id="export-hint" class="export-hint"></small>
+        </section>
+        <section class="recipe-section">
+        <h3>最终运行</h3>
+        <div class="recipe-submit">
+          <button class="primary full" id="export" disabled>开始官方 SDK 显影输出</button>
+          <button class="full" id="cancel-export">取消后续任务</button>
+        </div>
+        <div class="divider"></div>
+        <div class="export-footer-link">
+          <small id="export-progress" role="status">等待提交任务</small>
+          <button class="text-button" data-go="outputs">在左侧“输出结果”查看多批状态 →</button>
+        </div>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <section data-panel="filters" aria-label="我的滤镜库" hidden>
+    <div class="filter-quick-bar" role="group" aria-label="滤镜快速筛选">
+      <div class="filter-search-popover" id="filter-search-popover">
+        <button id="filter-search-toggle" type="button" class="filter-search-btn" aria-label="聚焦搜索框" title="搜索名称、作者、来源或分类">🔍</button>
+        <input id="search" type="search" placeholder="搜索滤镜名称、作者（如芒果小明）、风格或来源…" aria-label="搜索滤镜">
+      </div>
+      <div class="filter-pills-scroller">
+        <div class="category-pills" id="category-drop-bar" aria-label="分类快速筛选或拖放归类"></div>
+      </div>
+      <button id="open-tag-manage" type="button" class="tag-manage-btn">标签管理</button>
+    </div>
+    <div class="section-heading filter-title-row">
+      <div class="filter-title-inline">
+        <h2>我的滤镜库 <span id="filter-count">0</span></h2>
+        <span id="filter-compat-note" class="filter-compat-note"></span>
+      </div>
+    </div>
+    <div class="toolbar card filter-toolbar">
+      <label class="field">一级分类<select id="filter-group"><option value="">全部分类</option></select></label>
+      <label class="field">二级分类<select id="filter-collection"><option value="">全部子分类</option></select></label>
+      <button id="clear-filters" type="button">重置</button>
+      <div class="actions filter-tools-after-reset">
+        <button id="cloud-open" type="button">同步云创</button>
+        <button id="import-bundled-filters" type="button">同步补充内置包</button>
+        <button id="import-filter-folder" type="button">导入文件夹</button>
+        <button data-import type="button">＋ 导入 NP3 / LUT</button>
+        <button id="np3lut-go-btn" type="button" title="打开 NP3 转 LUT (.cube) 转换器">NP3 → LUT</button>
+        <button id="toggle-filter-manage" type="button">批量管理</button>
+      </div>
+    </div>
+    <div class="toolbar card manage-bar" id="filter-manage-bar" hidden>
+      <span id="filter-selected-count" class="muted">已选 0 项</span>
+      <button id="select-all-filters">全选当前</button>
+      <button id="unselect-all-filters">取消全选</button>
+      <input id="custom-category-name" type="text" placeholder="自定义分类名称（如：人像常用）" aria-label="自定义分类名称">
+      <button id="apply-filter-category">归入自定义分类</button>
+      <button id="push-filters-phone">发送选中滤镜到手机</button>
+      <button id="batch-delete-filters" class="danger">批量删除</button>
+    </div>
+    <div class="file-grid" id="filters"></div><div class="empty-box" id="filters-empty">还没有滤镜，点击“同步补充内置包”或拖入 NP3 / LUT。</div>
+  </section>
+
+  <section data-panel="outputs" aria-label="输出结果" hidden>
+    <div class="section-heading">
+      <div><h2>输出结果与多批次队列 <span id="outputs-count">0</span></h2><p>每批显影归集在单个时间戳目录（YYYYMMDD_HHmm）中；从电脑直接导入且仅存电脑的任务不占用软件缓存。</p></div>
+      <button class="text-button" data-go="work">← 返回显影工作台继续导入下批照片</button>
+    </div>
+    <div id="batches-list" class="list card outputs-scroll-box"></div>
+  </section>
+
+  <section data-panel="devices" aria-label="设备与队列" hidden>
+    <div class="connection card">
+      <div class="connection-icon" aria-hidden="true">⇄</div>
+      <div class="grow"><b>电脑显影 · 手机协作状态</b><small id="connection-summary">正在获取设备状态…</small></div>
+      <button id="new-pair">刷新配对码</button>
+    </div>
+    <div class="two-columns">
+      <div class="card pairing">
+        <div class="card-heading"><h2>与手机配对</h2></div>
+        <p>电脑与手机接入同一局域网，在手机端扫码或输入地址与配对码。</p>
+        <div class="pair-content">
+          <div class="qr-frame"><img id="qr" alt="手机配对二维码" hidden><span id="qr-placeholder">正在生成配对信息…</span></div>
+          <div class="grow">
+            <small>短时配对码</small>
+            <div id="pair-code" class="pair-code">••• •••</div>
+            <small id="pair-expiry">尚未获取</small>
+            <label class="field pair-host-field" id="pair-host-wrap" hidden>优先网卡地址<select id="pair-host"></select></label>
+            <p id="addresses"></p>
+            <small id="discovery-hint" class="muted"></small>
+            <button class="text-button" id="copy-code">复制配对码</button>
+          </div>
+        </div>
+        <details><summary>查看 HTTPS 证书指纹</summary><code id="fingerprint">尚未获取</code></details>
+      </div>
+      <div class="card">
+        <div class="card-heading"><h2>配对策略与待确认列表</h2><span class="badge" id="pairing-mode-badge">输入配对码自动配对</span></div>
+        <label class="toggle-row"><input type="checkbox" id="auto-approve" checked> 手机输入有效动态配对码或扫码后自动同意配对</label>
+        <label class="toggle-row"><input type="checkbox" id="allow-passwordless-pair"> 允许同局域网手机自动搜索后免密直接加入（无需输入六位配对码）</label>
+        <div class="divider"></div>
+        <div id="pending"></div>
+        <div class="divider"></div>
+        <h3>当前协作能力</h3>
+        <p id="bridge-capability">配对、授权、原片分块上传及结果下载/ACK协议已就绪。</p>
+        <small>同一局域网已自动过滤虚拟网卡并按主机去重，避免搜索出多台电脑；手机可随时主动查询并拉回待取成品，双方均可管理输出去向。</small>
+      </div>
+    </div>
+    <div class="section-heading devices-heading">
+      <div><h2>已授权设备与双向保存策略</h2><span class="muted" id="device-count">0 台</span></div>
+      <div class="phone-output-inline card">
+        <span class="phone-output-label">手机文件备份目录（手机 → 电脑）</span>
+        <small id="phone-output-path" class="muted">未指定（默认存于应用旁 phone-backups）</small>
+        <div class="actions">
+          <button id="choose-phone-output" type="button">选择目录</button>
+          <button id="open-phone-output" type="button">打开所在目录 ↗</button>
+        </div>
+      </div>
+    </div>
+    <div class="file-grid device-grid" id="devices"></div>
+    <div class="section-heading"><h2>手机协作任务队列</h2><label><span class="sr-only">筛选任务状态</span><select id="job-filter" aria-label="筛选任务状态"><option value="">全部状态</option><option value="active">进行中</option><option value="failed">失败</option><option value="ready">待手机取件</option><option value="acknowledged">已校验收到</option><option value="canceled">已取消</option></select></label></div><div id="jobs" class="card list"></div>
+  </section>
+
+  <section data-panel="np3lut" aria-label="NP3 转 LUT 转换器" hidden>
+    <div class="card np3lut-env-card np3lut-compact-card">
+      <div id="np3lut-summary-bar" class="np3lut-summary-bar">
+        <div class="np3lut-summary-left">
+          <span class="badge" id="np3lut-env-badge">检测中…</span>
+          <small id="np3lut-summary-text" class="muted">正在检测 SDK / Python / 底图样本 / 同源 LUT 缓存…</small>
+        </div>
+        <div class="actions np3lut-summary-actions">
+          <button id="np3lut-refresh-env" type="button">重新检测</button>
+          <button id="np3lut-open-out" type="button">打开输出目录 ↗</button>
+        </div>
+      </div>
+      <details id="np3lut-config-details" class="np3lut-config-details">
+        <summary>配置目录与详情</summary>
+        <p class="muted np3lut-config-note">基于本机官方 Nikon Image SDK 输出标准 Adobe 3D LUT（<code>.cube</code>），零 <code>MIT-NC</code> 白盒代码；固定拐点 <code>N*=100</code>，转换完成后自动接入「即刻」双层预览。</p>
+        <div class="np3lut-env-grid">
+          <div class="np3lut-env-row">
+            <div><b>官方 SDK 引擎</b><small id="np3lut-sdk-state">正在检查…</small></div>
+          </div>
+          <div class="np3lut-env-row">
+            <div><b>拟合求解环境</b><small id="np3lut-py-state">正在检查…</small></div>
+          </div>
+          <div class="np3lut-env-row">
+            <div><b>底图样本目录（Z30 RAW）</b><small id="np3lut-sample-path">尚未设置</small></div>
+            <button id="np3lut-pick-sample" type="button">选择样本目录</button>
+          </div>
+          <div class="np3lut-env-row">
+            <div><b>中间缓存目录（断点续跑 &amp; 基底复用）</b><small id="np3lut-cache-path">默认位于应用数据目录</small></div>
+            <button id="np3lut-pick-cache" type="button">更改缓存目录</button>
+          </div>
+          <div class="np3lut-env-row">
+            <div><b>.cube 输出根目录（每批自动新建统一文件夹）</b><small id="np3lut-out-path">默认位于应用数据目录</small></div>
+            <button id="np3lut-pick-out" type="button">更改输出目录</button>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card np3lut-step-card">
+      <div class="card-heading"><h3>1. 导入 .NP3 预设</h3><span class="muted">支持一键载入内置灵活色彩、多选或拖入（源 .NP3 只读不改）</span></div>
+      <div id="np3lut-dropzone" class="np3lut-dropzone np3lut-dropzone-compact" tabindex="0" role="button" aria-label="拖入 .NP3 文件或文件夹">
+        <div class="np3lut-drop-copy">
+          <div class="np3lut-drop-title">将 .NP3 文件或文件夹拖入此处</div>
+          <small class="muted">自动区分可转换（392 B）、极端参数风险与待验证曲线（978 B）</small>
+        </div>
+        <div class="actions">
+          <button id="np3lut-load-library" type="button" class="primary">一键载入内置 141 款</button>
+          <button id="np3lut-pick-files" type="button">选择 .NP3 文件</button>
+          <button id="np3lut-pick-folder" type="button">选择文件夹</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card np3lut-step-card">
+      <div class="card-heading np3lut-queue-head">
+        <div><h3>2. 自动检测清单</h3><small id="np3lut-queue-summary" class="muted">尚未导入 .NP3 文件</small></div>
+        <div class="actions np3lut-queue-tools">
+          <select id="np3lut-filter-mode" aria-label="筛选状态">
+            <option value="all">全部状态</option>
+            <option value="convertible">可转换 (392 B)</option>
+            <option value="curve_pending">待验证曲线 (978 B)</option>
+            <option value="exists">已生成</option>
+          </select>
+          <input id="np3lut-filter-search" type="search" placeholder="搜索 .NP3 名称…" aria-label="搜索待检测 NP3">
+          <button id="np3lut-select-all" type="button">全选可转换</button>
+          <button id="np3lut-clear-queue" type="button">清空队列</button>
+        </div>
+      </div>
+      <div class="np3lut-table-wrap">
+        <table class="np3lut-table">
+          <thead>
+            <tr><th class="np3lut-col-check">选</th><th>文件与指纹</th><th>状态</th><th>关键参数</th><th>说明 / 风险提示</th></tr>
+          </thead>
+          <tbody id="np3lut-queue-body">
+            <tr><td colspan="5" class="muted np3lut-empty-cell">暂无待检测文件，点击“一键载入内置 141 款”或拖入 .NP3 文件。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card np3lut-step-card">
+      <div class="card-heading">
+        <h3>3. 输出规格与一键生成</h3>
+        <span id="np3lut-estimate" class="muted">正在计算预计耗时…</span>
+      </div>
+      <div class="np3lut-options-row">
+        <label class="toggle-inline"><input id="np3lut-size-65" type="checkbox" checked> 65³ 高清版（约 7.3 MB，默认推荐）</label>
+        <label class="toggle-inline"><input id="np3lut-size-33" type="checkbox"> 33³ 轻量版（约 1.0 MB）</label>
+        <label class="gap-minutes-label">样本数 N* <input id="np3lut-sample-count" type="number" min="5" max="200" value="100"></label>
+        <label class="toggle-inline"><input id="np3lut-resume" type="checkbox" checked> 断点续跑</label>
+        <label class="toggle-inline"><input id="np3lut-force" type="checkbox"> 强制重算已生成</label>
+      </div>
+      <div class="np3lut-options-row np3lut-options-row-sub">
+        <label class="toggle-inline"><input id="np3lut-allow-curve" type="checkbox"> 允许转换含曲线 .NP3（978 B · Rec.601 Y 实验烘焙）</label>
+        <label class="gap-minutes-label">总并发 Worker <select id="np3lut-total-workers" aria-label="总并发 Worker">
+          <option value="auto">自动推荐</option>
+          <option value="2">2 路</option>
+          <option value="4">4 路</option>
+          <option value="6">6 路</option>
+          <option value="8">8 路</option>
+          <option value="10">10 路</option>
+          <option value="12">12 路</option>
+        </select></label>
+        <label class="gap-minutes-label">同时推进配方 <select id="np3lut-parallel-presets" aria-label="同时推进配方">
+          <option value="auto">自动</option>
+          <option value="1">1 款</option>
+          <option value="2">2 款</option>
+          <option value="3">3 款</option>
+          <option value="4">4 款</option>
+          <option value="5">5 款</option>
+          <option value="10">10 款</option>
+        </select></label>
+        <small id="np3lut-hw-hint" class="muted"></small>
+      </div>
+      <div class="np3lut-options-row np3lut-options-row-sub">
+        <label class="toggle-inline"><input id="np3lut-auto-import-instant" type="checkbox" checked> 同步导入「即刻」显影工作台（优先 65³ 高精 · 仅 33³ 默认拒绝并批后提醒）</label>
+        <label class="toggle-inline"><input id="np3lut-auto-export-phone" type="checkbox"> 同步生成手机批量包 (.zip)</label>
+        <select id="np3lut-auto-phone-size" aria-label="批量包规格">
+          <option value="33" selected>33³ 轻量（推荐 · ~0.21 MiB/款）</option>
+          <option value="65">65³ 高清（~1.57 MiB/款）</option>
+        </select>
+      </div>
+      <div class="actions np3lut-run-actions">
+        <button id="np3lut-start" type="button" class="primary" disabled>开始生成 .cube</button>
+        <button id="np3lut-cancel" type="button" class="danger-outline" disabled>暂停 / 取消</button>
+      </div>
+      <div id="np3lut-progress-card" class="np3lut-progress-card" hidden>
+        <div class="card-heading">
+          <b id="np3lut-progress-title">准备中…</b>
+          <span id="np3lut-progress-pct" class="badge">0%</span>
+        </div>
+        <div class="progress-track"><div id="np3lut-progress-bar" class="progress-fill"></div></div>
+        <div class="np3lut-progress-meta">
+          <small id="np3lut-progress-detail" class="muted"></small>
+          <small id="np3lut-progress-time" class="muted"></small>
+        </div>
+        <div id="np3lut-preset-jobs" class="np3lut-preset-jobs" hidden></div>
+        <div id="np3lut-lowres-notice" class="notice" hidden></div>
+        <div id="np3lut-progress-errors" class="notice error" hidden></div>
+      </div>
+    </div>
+
+    <div class="card np3lut-step-card">
+      <div class="card-heading">
+        <h3>4. 输出结果（按批次目录归档）</h3>
+        <div class="actions np3lut-pack-actions">
+          <select id="np3lut-phone-size" aria-label="手机包规格">
+            <option value="33" selected>手机包 33³（推荐 · ~0.21 MiB/款）</option>
+            <option value="65">手机包 65³（高清 · ~1.57 MiB/款）</option>
+          </select>
+          <button id="np3lut-import-pack" type="button" title="导入他人或本机已导出的手机同源 LUT 包（.nflut / .zip）">导入手机包 (.nflut / .zip)</button>
+          <button id="np3lut-export-all" type="button" title="将已入库的同源 LUT 直接打包为手机端可导入的 .zip">导出手机包 (.zip)</button>
+          <span id="np3lut-result-count" class="muted">0 条记录</span>
+        </div>
+      </div>
+      <div id="np3lut-results" class="np3lut-results">
+        <p class="muted">暂无已生成的 .cube 结果。同批转换的多个文件将自动保存在同一批次文件夹内，并严格沿用原 .NP3 文件名。</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-panel="files" aria-label="本地文件" hidden>
+    <div class="section-heading"><div><h2>本地文件 <span id="file-count">0</span></h2><p>受管副本与源文件分开存放，点击即可在资源管理器中定位。</p></div><button id="open-library">打开文件库 ↗</button></div>
+    <div class="toolbar card"><input id="file-search" type="search" placeholder="搜索文件名或目录…" aria-label="搜索本地文件"><select id="file-kind" aria-label="筛选文件类型"><option value="">全部文件</option><option value="raw">RAW 原片</option><option value="filter">NP3 / LUT 滤镜</option><option value="transfer">同步与传输缓存</option><option value="render">显影渲染缓存</option><option value="expired">已过期缓存</option></select><button id="clear-expired" type="button">清理全部已过期缓存</button></div><div id="all-files" class="card list"></div>
+    <div class="section-heading"><h2>设备传输缓存（仅手机交互使用）</h2><button id="open-cache">打开缓存目录 ↗</button></div>
+    <div class="card cache-summary"><div><h3 id="cache-summary">正在读取缓存信息…</h3><p>仅手机发送到电脑或需向手机返图的文件会进入受管缓存；电脑本地直接导出目录不会写入此处。</p></div><span class="badge">每设备默认 1 GiB</span></div>
+  </section>
+
+  <section data-panel="settings" aria-label="日志与设置" hidden>
+    <div class="card"><label><input id="auto-launch" type="checkbox"> 开机自启动</label> <small>登录 Windows 后自动打开 Nikon Flow。移动便携目录后请重新开启。</small></div>
+    <div class="card"><label><input id="cloud-auto" type="checkbox">启动后及每 24 小时自动同步云创</label> <button id="cloud-settings">同步与恢复</button><span id="cloud-notice"></span></div>
+    <div class="card sdk-settings-card workspace-settings-card">
+      <div class="card-heading"><h2>软件工作目录</h2><span class="badge">电脑本地保存与发手机前暂存</span></div>
+      <div class="setting">
+        <span>软件默认工作目录（本地普通目录）<small id="workspace-dir-path">尚未设置（首次导出可选择或在此预设）</small><small>电脑本地显影与“电脑 → 手机”显影后本地文件的保存位置；手机传给电脑备份的照片请到「设备与队列 → 手机文件备份目录」单独设置。</small></span>
+        <div class="actions sync-controls">
+          <button id="export-legacy-data" type="button" title="分类导出设置/路径、NP3 滤镜、同源 LUT 与配置（严格不含缓存）">导出当前数据（配置 / 滤镜 / LUT）</button>
+          <button id="migrate-legacy-data" type="button" title="支持选择旧版 NikonFlowData 目录或本工具导出的备份文件夹（不含缓存）">导入 / 迁移数据（NikonFlowData）</button>
+          <button id="choose-workspace-dir" type="button">选择工作目录</button>
+          <button id="open-workspace-dir" type="button">打开目录 ↗</button>
+        </div>
+      </div>
+    </div>
+    <div class="card sdk-settings-card collab-settings-card">
+      <div class="card-heading"><h2>官方显影引擎（Nikon SDK）与画质策略</h2><span class="badge">默认自动调用</span></div>
+      <p id="sdk-status"></p>
+      <div class="setting">
+        <span>SDK 运行目录管理<small>软件已内置随包 SDK，默认自动调用并校验完整性；仅在需要更新或替换官方 SDK 版本时，选择新的 SDK 文件夹即可。</small></span>
+        <button id="sdk">更新 / 更换 SDK 文件夹</button>
+      </div>
+      <div class="setting sdk-concurrency-setting">
+        <span><label for="sdk-concurrency-mode">SDK 多图并行处理</label><small id="sdk-concurrency-info">正在读取本机硬件…</small><small>Z8/Z9 等高像素 RAW 建议留足可用内存。</small></span>
+        <div class="actions"><button id="sdk-benchmark-open">实测推荐</button><select id="sdk-concurrency-mode">
+          <option value="auto">自动推荐</option>
+          <option value="1">1 路（单图稳妥模式）</option>
+          <option value="2">2 路</option>
+          <option value="3">3 路</option>
+          <option value="4">4 路</option>
+          <option value="6">6 路（128GB 顶配）</option>
+        </select></div>
+      </div>
+      <div class="setting">
+        <span><label for="render-engine">默认渲染引擎</label><small id="z30-sdk-status">正在检测双层即刻引擎…</small><small>「即刻」采用双层渐进同源 LUT 架构：优先命中经官方 SDK 校准的同源 65³ LUT（含内置与自建转换产物），未命中时无缝回退至开源白盒 65³（MIT-NC 非商用许可）；正式批量导出默认仍使用官方 Nikon 14/16-bit SDK。</small></span>
+        <div class="render-engine-controls">
+          <select id="render-engine" aria-label="默认渲染引擎">
+            <option value="official">官方 SDK（Nikon Image SDK · 默认精渲）</option>
+            <option value="z30">即刻双层（同源 LUT 优先 + 白盒 65³）</option>
+          </select>
+          <label class="toggle-inline"><input type="checkbox" id="z30-cam2nx" checked> 对齐 NX 亮度曲线 (cam2nx · 仅白盒兜底生效)</label>
+          <div class="actions">
+            <button id="sdklut-import-pack" type="button" title="导入他人或本机已导出的手机同源 LUT 包">导入同源 LUT 包（.nflut / .zip）</button>
+            <button id="sdklut-export-all" type="button" title="将已入库的同源 LUT 打包导出给手机端使用">导出手机包（.zip）</button>
+          </div>
+          <details class="muted sdklut-advanced">
+            <summary>高级：手动关联外部 .cube 文件</summary>
+            <p class="sdklut-advanced-note">仅当手头有未通过本工具入库的独立 .cube 文件时使用——需同时选择对应的原 .NP3 以绑定 SHA-256 指纹，入库后可用于「即刻」预览与导出手机包。</p>
+            <button id="sdklut-import-cube" type="button">导入 .cube（绑定 .NP3）</button>
+          </details>
+        </div>
+      </div>
+      <div class="setting">
+        <span>画质优先 / 降位提速 LUT（可选试验项）<small>默认关闭，严格保留 Nikon 官方 14/16-bit 原始显影色彩与无降级精度；仅在需要极速批量降位转换且不介意查表近似时开启。</small></span>
+        <label class="toggle-inline"><input type="checkbox" id="fast-lut"> 开启提速 LUT</label>
+      </div>
+    </div>
+    <div class="card sdk-settings-card collab-settings-card">
+      <div class="card-heading"><h2>渲染磁盘缓存管理</h2><span class="badge" id="render-cache-badge">0 B</span></div>
+      <div class="setting">
+        <span>缓存目录与占用明细<small id="render-cache-path">正在读取缓存目录…</small><small id="render-cache-detail"></small></span>
+        <div class="actions sync-controls">
+          <button id="choose-render-cache" type="button">选择缓存目录</button>
+          <button id="open-render-cache" type="button">打开目录 ↗</button>
+          <button id="clear-render-cache" type="button" class="danger-outline">清理可回收缓存</button>
+        </div>
+      </div>
+      <div class="setting">
+        <span>磁盘容量高低水位（LRU 自动回收）<small>超过高水位时按最近最少使用清理未租约缓存至低水位；不清理进行中任务、未收到成品或原片。</small></span>
+        <div class="actions sync-controls">
+          <label class="gap-minutes-label">高水位 <input id="cache-high-mib" type="number" min="128" max="65536" value="2048"> MiB</label>
+          <label class="gap-minutes-label">低水位 <input id="cache-low-mib" type="number" min="64" max="65472" value="1536"> MiB</label>
+          <button id="save-cache-water" type="button">保存水位</button>
+        </div>
+      </div>
+    </div>
+    <div class="card sdk-settings-card collab-settings-card">
+      <div class="card-heading"><h2>双端滤镜同步与即拍即传备份</h2><span class="badge" id="filter-sync-badge">双向协同</span></div>
+      <div class="setting">
+        <span>双端 NP3 滤镜同步策略<small id="filter-sync-status">在局域网已连接状态下，按所选原则同步双端灵活色彩与分类。</small></span>
+        <div class="actions sync-controls">
+          <select id="filter-sync-device" aria-label="选择同步手机"><option value="">请选择已授权手机</option></select>
+          <select id="filter-sync-mode" aria-label="滤镜同步原则">
+            <option value="latest">以最近更新时间为准</option>
+            <option value="merge">双端合并（重复自动覆盖）</option>
+            <option value="prefer_pc">手动以电脑端为主</option>
+            <option value="prefer_phone">手动以手机端为主</option>
+          </select>
+          <button id="sync-filters-now" type="button">立即推送 / 同步</button>
+        </div>
+      </div>
+      <div class="setting">
+        <span>即拍即传自动开始新文件夹备份<small>开启后，若手机与电脑中断连接超过设定分钟数再重连，将自动新建结尾带“-”的运行文件夹；未超时则继续存入原文件夹。</small></span>
+        <div class="actions sync-controls">
+          <label class="toggle-inline"><input type="checkbox" id="auto-new-backup" checked> 自动新文件夹备份</label>
+          <label class="gap-minutes-label">间隔 <input id="live-gap-minutes" type="number" min="1" max="240" value="30"> 分钟</label>
+        </div>
+      </div>
+    </div>
+    <div class="section-heading"><h2>运行与传输日志</h2><button id="logs">打开日志目录 ↗</button></div>
+    <div class="toolbar card"><input id="log-search" type="search" placeholder="搜索事件、文件或错误…" aria-label="搜索日志"><select id="log-kind" aria-label="日志类型"><option value="">全部日志</option><option value="general">运行</option><option value="transfer">传输</option><option value="render">显影</option><option value="error">包含错误</option></select><span class="muted" id="log-count"></span></div><div id="log-error" class="notice error" role="alert" hidden></div><div class="card log-list" id="logs-list"></div>
+  </section>
+  <footer class="page-footer"><span>Nikon Flow · 灵活色彩工作台 <span id="version"></span></span></footer>
+</main>
+<div id="scroll-jump-dock" hidden aria-label="页面快速跳转">
+  <button id="jump-top" type="button" aria-label="最上" title="最上">↑</button>
+  <button id="jump-bottom" type="button" aria-label="最下" title="最下">↓</button>
+</div>
+<section class="import-status" id="import-status" aria-label="导入结果" hidden><div class="card-heading"><h2 id="import-summary">导入结果</h2><button id="close-import" aria-label="收起导入结果">×</button></div><div id="import-results"></div></section>
+<dialog id="filter-detail-popover" aria-label="滤镜详情"><form method="dialog" class="detail-close"><button aria-label="关闭详情">关闭 ×</button></form><div id="recipe-info"></div></dialog>
+<dialog id="cloud-dialog" class="wide-dialog">
+ <div class="actions"><h2>云创色彩方案</h2><button id="cloud-close">关闭</button></div>
+ <p id="cloud-warning">访问第三方档案 aaronyfdesign.github.io、raw.githubusercontent.com 与 s3plus.meituan.net。同步将覆盖匹配的库内 NP3 并改名。旧版保存在数据目录 library/cloud-archive/versions。请遵守原作者使用条件。</p>
+ <div class="actions"><button id="cloud-run" class="primary">立即同步</button><button id="cloud-cancel">取消同步</button><button id="cloud-restore">恢复上次覆盖</button></div>
+ <p id="cloud-status" role="status"></p><details><summary>变化、失败与待核对</summary><div id="cloud-report"></div></details>
+ <input id="cloud-query" type="search" placeholder="搜索档案、作者、分类或场景">
+ <div class="cloud-columns"><div id="cloud-rows"></div><div id="cloud-info"></div></div>
+</dialog>
+<dialog id="sdk-benchmark-dialog" aria-labelledby="sdk-benchmark-title">
+ <h2 id="sdk-benchmark-title">实测推荐 SDK 并行档位</h2>
+ <p>手动选择至少 3 张不同的本地 RAW。将用同一批照片比较各档位的显影和编码耗时，文件只在本机处理。</p>
+ <div id="sdk-benchmark-report" role="status"></div>
+ <div id="sdk-benchmark-summary" hidden></div>
+ <div class="actions">
+  <button id="sdk-benchmark-choose">选择 RAW 样片</button>
+  <button id="sdk-benchmark-start" class="primary" disabled title="请先选择至少 3 张不同的 RAW 样片">开始测速</button>
+  <button id="sdk-benchmark-cancel" class="danger-outline" hidden>取消测速</button>
+  <button id="sdk-benchmark-apply" class="primary" hidden>应用推荐</button>
+  <button id="sdk-benchmark-close">稍后再试</button>
+ </div>
+</dialog>
+<dialog id="tag-manage-dialog"  class="wide-dialog" aria-labelledby="tag-manage-title">
+  <div class="card-heading"><h2 id="tag-manage-title">滤镜标签管理</h2><button id="tag-manage-close" aria-label="关闭">×</button></div>
+  <p class="muted">可创建跨重启保留的空分类，删除非空自定义分类前会确认并将受影响配方退回未分类（绝不删除 .NP3 原文件），内置来源/风格支持本地隐藏与恢复。</p>
+  <div class="tag-create-row">
+    <select id="tag-create-scope" aria-label="标签类型"><option value="group">自定义分类 / 来源</option><option value="collection">自定义风格 / 子分类</option></select>
+    <input id="tag-create-name" type="text" placeholder="输入新标签名称…" aria-label="新标签名称">
+    <button id="tag-create-submit" class="primary" type="button">新建</button>
+  </div>
+  <div id="tag-manage-list" class="dialog-list"></div>
+  <div class="actions"><button id="tag-manage-done" type="button" autofocus>完成</button></div>
+</dialog>
+<dialog id="donation-dialog" aria-labelledby="donation-title">
+  <div class="card-heading"><h2 id="donation-title">支持 Nikon Flow</h2><button id="donation-close" aria-label="关闭" autofocus>×</button></div>
+  <p class="muted">感谢你使用 Nikon Flow 灵活色彩工作台。自愿赞赏，不影响任何本地功能。</p>
+  <div class="donation-tabs" role="tablist">
+    <button id="donation-tab-wechat" type="button" role="tab" aria-selected="true" class="active">微信</button>
+    <button id="donation-tab-alipay" type="button" role="tab" aria-selected="false">支付宝</button>
+  </div>
+  <div class="donation-stage"><img id="donation-qr" src="../../assets/donation/donation_wechat.png" alt="赞赏二维码"></div>
+</dialog>
+<dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-description"><form method="dialog"><h2 id="confirm-title">确认操作</h2><p id="confirm-description"></p><div class="actions"><button value="cancel" autofocus>取消</button><button id="confirm-accept" class="danger" value="accept">确认</button></div></form></dialog>
+<dialog id="raw-manage-dialog" class="wide-dialog" aria-labelledby="raw-manage-title">
+  <div class="card-heading"><h2 id="raw-manage-title">管理已导入 RAW 照片</h2><button id="close-raw-manage" aria-label="关闭">×</button></div>
+  <p class="muted">勾选或单张移除工作台受管副本，始终不会删除你磁盘上的原片文件。</p>
+  <div class="dialog-list" id="raw-manage-list"></div>
+  <div class="actions dialog-footer-actions">
+    <button id="raw-manage-remove-selected" class="danger">移除所选</button>
+    <button id="raw-manage-clear-all" class="danger">一键清空全部</button>
+    <button id="raw-manage-done" class="primary">完成</button>
+  </div>
+</dialog>
+<dialog id="batch-detail-dialog" class="wide-dialog" aria-labelledby="batch-detail-title">
+  <form method="dialog">
+    <h2 id="batch-detail-title">任务详情与输出设置</h2>
+    <p id="batch-detail-source"></p>
+    <div id="batch-detail-fields" class="device-policy-grid"></div>
+    <div class="actions">
+      <button value="close">关闭</button>
+      <button type="button" id="batch-detail-use">回填工作台</button>
+      <button type="button" id="batch-detail-save">同步为设备默认</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="batch-prompt-dialog" aria-labelledby="batch-prompt-title">
+  <form method="dialog">
+    <h2 id="batch-prompt-title">本批电脑显影已完成</h2>
+    <p id="batch-prompt-desc">成品已输出到指定文件夹。已导入的 RAW 原片仍保留在底部照片栏，方便你继续套用其他滤镜，或一键清空以开始全新照片。</p>
+    <div class="actions">
+      <button value="keep" autofocus>保留继续套滤镜</button>
+      <button id="batch-prompt-clear" class="danger" value="clear">一键清空工作台列表</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="photo-viewer" aria-labelledby="photo-viewer-title">
+ <div class="card-heading">
+  <div class="photo-viewer-heading"><h2 id="photo-viewer-title"></h2><small id="photo-viewer-size"></small></div>
+  <div class="actions">
+   <button id="photo-viewer-zoom" type="button" aria-pressed="false">100%</button>
+   <form method="dialog"><button id="photo-viewer-close" type="submit" autofocus aria-label="关闭预览">关闭 ×</button></form>
+  </div>
+ </div>
+ <div id="photo-viewer-body">
+  <aside id="photo-viewer-filters" aria-label="滤镜快速预览列表" hidden>
+   <div class="pv-filter-search-wrap">
+    <input id="photo-viewer-filter-search" type="search" placeholder="搜索滤镜…" aria-label="搜索滤镜">
+   </div>
+   <div id="photo-viewer-filter-list" class="pv-filter-list" role="listbox" aria-label="可用滤镜"></div>
+  </aside>
+  <div id="photo-viewer-stage">
+   <div id="photo-viewer-histogram" class="pv-histogram" aria-label="即刻预览直方图" hidden>
+    <span class="pv-hist-label">直方图</span>
+    <canvas id="photo-viewer-histogram-canvas"></canvas>
+   </div>
+   <img id="photo-viewer-image" alt="放大的照片预览">
+  </div>
+ </div>
+</dialog>
+<div role="status" aria-live="polite" id="toast" hidden></div>
+<script src="app.js"></script>
+<script src="np3-lut.js"></script>
+</body></html>

@@ -1,0 +1,2859 @@
+{
+  "schema": 1,
+  "total": 162,
+  "favorites": 10,
+  "sourceRoots": [
+    "Z8 Z9云创全滤镜（26.10.18更新)",
+    "云创色彩预设（库里）"
+  ],
+  "filters": [
+    {
+      "name": "07_FUFU_Cinematic_Contrast.np3",
+      "sha256": "caf70b49ef9abd80d467f90276aa73b4fa24ff408e23a6ef9eb16e6046b3c2c0",
+      "favorite": true,
+      "favoriteName": "06_fufu_Cinematic_Contrast.np3",
+      "group": "精选 10 款日常",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "滤镜清单.md: F:/Users/April/Downloads/fufu.np3"
+      ],
+      "sourceEvidence": "整理清单记录的外部原版；Baidu 两个源目录无此内容摘要",
+      "displayName": "07_FUFU_Cinematic_Contrast",
+      "creator": "用户提供",
+      "sourceTag": "用户导入合集",
+      "usage": "灵活色彩风格预设",
+      "description": "用户导入合集 · 灵活色彩预设（Schema 0310），灵活色彩风格预设"
+    },
+    {
+      "name": "08_CC_Clean_Universal.np3",
+      "sha256": "f93f8c746886b467aa07804fe968410ef5dabf13ec975229743ab0e49b7ad26f",
+      "favorite": true,
+      "favoriteName": "05_CC_Clean_Universal.np3",
+      "group": "精选 10 款日常",
+      "originGroup": "更新与季节合集",
+      "collection": "日系清新",
+      "sourcePaths": [
+        "滤镜清单.md: F:/Users/April/Downloads/CC.np3"
+      ],
+      "sourceEvidence": "整理清单记录的外部原版；Baidu 两个源目录无此内容摘要",
+      "displayName": "08_CC_Clean_Universal",
+      "creator": "用户提供",
+      "sourceTag": "用户导入合集",
+      "usage": "灵活色彩风格预设",
+      "description": "用户导入合集 · 灵活色彩预设（Schema 0310），灵活色彩风格预设"
+    },
+    {
+      "name": "09_CyanFilms2_Cyan_Cinema.np3",
+      "sha256": "ac111cedf014f62f7f064c28c20555e0b11e9d38816902b31a257e9e43edfc31",
+      "favorite": true,
+      "favoriteName": "07_CyanFilms2_By_Cer7.np3",
+      "group": "精选 10 款日常",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "滤镜清单.md: F:/Users/April/Downloads/cyan Films2 By Cer7.np3"
+      ],
+      "sourceEvidence": "整理清单记录的外部原版；Baidu 两个源目录无此内容摘要",
+      "displayName": "09_CyanFilms2_Cyan_Cinema",
+      "creator": "用户提供",
+      "sourceTag": "用户导入合集",
+      "usage": "灵活色彩风格预设",
+      "description": "用户导入合集 · 灵活色彩预设（Schema 0310），灵活色彩风格预设"
+    },
+    {
+      "name": "24Look-24Frames_e9efa2.NP3",
+      "sha256": "864ff5593d62be1faa4ff449104b4a859f31e83e1912fc4b670e6219f984beec",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/更新至25.10.19（最新九个）\\24Look-24Frames.NP3"
+      ],
+      "displayName": "24Look-24Frames",
+      "creator": "24Frames",
+      "sourceTag": "云创社区更新",
+      "usage": "电影感与视频调色，增强画面叙事氛围",
+      "description": "云创社区更新 · 电影风格预设，电影感与视频调色，增强画面叙事氛围"
+    },
+    {
+      "name": "ari_green_gunji.NP3",
+      "sha256": "0d277cf79b6f91dbb70849a34a61d8fbc3a471838731267c3874d2c50061602d",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/ari green gunji.NP3"
+      ],
+      "displayName": "ari green gunji",
+      "creator": "视频导演Takumi Gunji",
+      "originTag": "摄影师/UP主 · 视频导演Takumi Gunji",
+      "sourceTag": "云创灵活色彩",
+      "usage": "电影感与视频调色，增强画面叙事氛围",
+      "description": "AirGreen_Gunji我创建了该色彩方案，旨在为图像捕捉那一刻轻松愉快的氛围。"
+    },
+    {
+      "name": "at_dusk_woo.NP3",
+      "sha256": "b08c70e745d56244c22e9fca35a8aa6abf0671ff906fcb1c7caead60e1c5eeb8",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/at dusk woo.NP3"
+      ],
+      "displayName": "at dusk woo",
+      "creator": "吴噪音",
+      "originTag": "摄影师/UP主 · 吴噪音",
+      "sourceTag": "云创灵活色彩",
+      "usage": "夜景、蓝调时刻与城市霓虹低光环境",
+      "description": "MV Green Orange_Woo蓝色向青色偏移，黄色向橙色偏移，冷暖对比，突出反差吸引眼球。适合城市蓝调时刻拍的风景照。"
+    },
+    {
+      "name": "BLEACH_PASS_01A.NP3",
+      "sha256": "bec5204ff213c929a0d8f4aaf3cbef535d3178f7f106ab879ce3f4c02f593646",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/BLEACH PASS 01A.NP3"
+      ],
+      "displayName": "BLEACH PASS 01A",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "电影感与视频调色，增强画面叙事氛围",
+      "description": "尼康官方 · 云创 · 电影风格预设，电影感与视频调色，增强画面叙事氛围"
+    },
+    {
+      "name": "BleachBlue_Aparupa_e540ac.NP3",
+      "sha256": "bcdf09064d14f95080f4acf224bd56c52bc19cf821ac16e809b94fd696087c32",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2024.10.24生态摄影师 Aparupa Dey\\BleachBlue Aparupa.NP3"
+      ],
+      "displayName": "BleachBlue Aparupa",
+      "creator": "Aparupa Dey",
+      "sourceTag": "摄影师/UP主 · Aparupa Dey",
+      "usage": "电影感与视频调色，增强画面叙事氛围",
+      "description": "Bleach Blue色彩方案的灵感来自宁静的荒野。它旨在赋予图像一种震撼力和清晰度，让人感受到充满魅力的大自然宁静的氛围。"
+    },
+    {
+      "name": "bluehour_luna.NP3",
+      "sha256": "76aa1920d0f4569431d541dc02a3559c03aa588a55262a40459d5bb0036e45ef",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/bluehour luna.NP3"
+      ],
+      "displayName": "bluehour luna",
+      "creator": "Luna Atlantis",
+      "originTag": "摄影师/UP主 · Luna Atlantis",
+      "sourceTag": "云创灵活色彩",
+      "usage": "夜景、蓝调时刻与城市霓虹低光环境",
+      "description": "BlueHour_Luna蓝调时刻 高对比和高饱和度，适合晴天外景海边或者蓝调时刻的调色。"
+    },
+    {
+      "name": "bluem_luizclas.NP3",
+      "sha256": "33c925bdda847ecfd77e2aecb4765fb7a9ded77e67b77477ffb310335ed2ac92",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/bluem luizclas.NP3"
+      ],
+      "displayName": "bluem luizclas",
+      "creator": "LUIZCLAS",
+      "originTag": "摄影师/UP主 · LUIZCLAS",
+      "sourceTag": "云创灵活色彩",
+      "usage": "人像肤色优化与温柔光影表现",
+      "description": "Red Mood色彩方案的灵感来源于香港电影美学，利用红色的基调，构建一种忧郁且浪漫的情感，展现20世纪60年代的氛围。"
+    },
+    {
+      "name": "BohoLook_EmilieH_490ebd.NP3",
+      "sha256": "22473e5b2c59e93a40cfe3249ce38d9d19eaaf78d1ca2fc7c3534249ab12ac15",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2024.10.24旅行摄影师 Emilie Hill\\BohoLook EmilieH.NP3"
+      ],
+      "displayName": "BohoLook EmilieH",
+      "creator": "Emilie Hill",
+      "sourceTag": "摄影师/UP主 · Emilie Hill",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "Boho Look色彩方案旨在让您的图像充分展现出精致淡雅的魅力。"
+    },
+    {
+      "name": "britfilm_bw.NP3",
+      "sha256": "dee50954ceed7af5bc331141da2693485592109f7c857994f30c0112fd2cd95e",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "黑白胶片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/britfilm bw.NP3"
+      ],
+      "displayName": "britfilm bw",
+      "creator": "Vincent Versace",
+      "originTag": "摄影师/UP主 · Vincent Versace",
+      "sourceTag": "云创灵活色彩",
+      "usage": "黑白单色纪实、建筑与高反差光影创作",
+      "description": "BritFilmBW_Vincent黒白摄影一直是我的最爱。当我使用黒白胶片拍摄时，没有放之四海而皆准的解决方案。"
+    },
+    {
+      "name": "CafeCat-yw_593e4e.NP3",
+      "sha256": "530b19d797ef04c10c5341e7097572c8e3d5dedfd35e3b899104252b8177420d",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/更新至25.10.19（最新九个）\\CafeCat-yw.NP3"
+      ],
+      "displayName": "CafeCat-yw",
+      "creator": "yw",
+      "sourceTag": "云创社区更新",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "云创社区更新 · 胶片风格预设，通用创意风格调色，适合多题材尝试"
+    },
+    {
+      "name": "calllt_love_faloo_m.NP3",
+      "sha256": "c58ef768566c295700edf11daf9dec02c237e4ae0be874bbe32403256082fa20",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/calllt love faloo m.NP3"
+      ],
+      "displayName": "calllt love faloo m",
+      "creator": "Faloo Mi",
+      "originTag": "摄影师/UP主 · Faloo Mi",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "我们每天所遇见并存留心间的一切内容，无论是天空、树木、花朵，还是珍视的人，全都充满着爱。"
+    },
+    {
+      "name": "calmbreeze_dond.NP3",
+      "sha256": "6dbdc3cad35d785215359e452a0e192cafd3c6693cbb98bc640d76c772837981",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/calmbreeze dond.NP3"
+      ],
+      "displayName": "calmbreeze dond",
+      "creator": "Dondre Green",
+      "originTag": "摄影师/UP主 · Dondre Green",
+      "sourceTag": "云创灵活色彩",
+      "usage": "人像肤色优化与温柔光影表现",
+      "description": "Summertime Shine色彩方案使用温暖的黄色和橙色调，营造出一种复古且令人难忘的夏日感觉。"
+    },
+    {
+      "name": "Catgrain-yw_fd49c1.NP3",
+      "sha256": "2b7a8de7f44ee341b7ed30760400c14d80f45138ef338919f37be381bf4a6eb7",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/更新至25.10.19（最新九个）\\Catgrain-yw.NP3"
+      ],
+      "displayName": "Catgrain-yw",
+      "creator": "yw",
+      "sourceTag": "云创社区更新",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "云创社区更新 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "CineAchromic_925a76.NP3",
+      "sha256": "37e2fffd5b8743416192bc3ee05da9fb86ed93363af49eaed28b45ef2df8c2c3",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "尼康RED云创",
+      "originGroup": "尼康RED云创",
+      "collection": "黑白胶片",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/尼康RED云创滤镜（更新于25.12.10）\\CineAchromic\\CineAchromic.NP3"
+      ],
+      "displayName": "CineAchromic",
+      "creator": "Nikon × RED",
+      "sourceTag": "尼康 × RED 电影色彩",
+      "usage": "尼康 × RED 电影级摄影机色彩科学，适合电影感与视频调色",
+      "description": "尼康 × RED 电影色彩 · 电影风格预设，尼康 × RED 电影级摄影机色彩科学，适合电影感与视频调色"
+    },
+    {
+      "name": "CineBias-BB_fcfe61.NP3",
+      "sha256": "63409e727a9c6f2551433b736fcd23962f32508cb86467f6a84f61a82d3251db",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "尼康RED云创",
+      "originGroup": "尼康RED云创",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/尼康RED云创滤镜（更新于25.12.10）\\CineBias-BB\\CineBias-BB.NP3"
+      ],
+      "displayName": "CineBias-BB",
+      "creator": "Nikon × RED",
+      "sourceTag": "尼康 × RED 电影色彩",
+      "usage": "尼康 × RED 电影级摄影机色彩科学，适合电影感与视频调色",
+      "description": "尼康 × RED 电影色彩 · 电影风格预设，尼康 × RED 电影级摄影机色彩科学，适合电影感与视频调色"
+    },
+    {
+      "name": "CineBias-C_83d8f8.NP3",
+      "sha256": "42c9b350ee208cac1e8120e8480e946c5607f6c7a900b0bf02a755e2aea9b7b6",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "尼康RED云创",
+      "originGroup": "尼康RED云创",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/尼康RED云创滤镜（更新于25.12.10）\\CineBias-C\\CineBias-C.NP3"
+      ],
+      "displayName": "CineBias-C",
+      "creator": "Nikon × RED",
+      "sourceTag": "尼康 × RED 电影色彩",
+      "usage": "尼康 × RED 电影级摄影机色彩科学，适合电影感与视频调色",
+      "description": "尼康 × RED 电影色彩 · 电影风格预设，尼康 × RED 电影级摄影机色彩科学，适合电影感与视频调色"
+    },
+    {
+      "name": "CineBias-CC_3e542a.NP3",
+      "sha256": "bdd1813b059d04560e6bfe08c31e9bf4fefb1b94131df873bf17b4ed54f10b32",
+      "favorite": true,
+      "favoriteName": "10_CineBias-CC_3e542a.NP3",
+      "group": "精选 10 款日常",
+      "originGroup": "尼康RED云创",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/尼康RED云创滤镜（更新于25.12.10）\\CineBias-CC\\CineBias-CC.NP3"
+      ],
+      "displayName": "CineBias-CC",
+      "creator": "Nikon × RED",
+      "sourceTag": "尼康 × RED 电影色彩",
+      "usage": "尼康 × RED 电影级摄影机色彩科学，适合电影感与视频调色",
+      "description": "尼康 × RED 电影色彩 · 电影风格预设，尼康 × RED 电影级摄影机色彩科学，适合电影感与视频调色"
+    },
+    {
+      "name": "CineBias-T_36192a.NP3",
+      "sha256": "f0707d8676878452e38d7b8d8f59cf7508377bba73b2f48b80834feb391cc4f3",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "尼康RED云创",
+      "originGroup": "尼康RED云创",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/尼康RED云创滤镜（更新于25.12.10）\\CineBias-T\\CineBias-T.NP3"
+      ],
+      "displayName": "CineBias-T",
+      "creator": "Nikon × RED",
+      "sourceTag": "尼康 × RED 电影色彩",
+      "usage": "尼康 × RED 电影级摄影机色彩科学，适合电影感与视频调色",
+      "description": "尼康 × RED 电影色彩 · 电影风格预设，尼康 × RED 电影级摄影机色彩科学，适合电影感与视频调色"
+    },
+    {
+      "name": "CineBias-TC_2ef8ce.NP3",
+      "sha256": "fa0777985224b635b5d0c8e34a53eaf77efb6b15f8f4dc607078f22df54edfa9",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "尼康RED云创",
+      "originGroup": "尼康RED云创",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/尼康RED云创滤镜（更新于25.12.10）\\CineBias-TC\\CineBias-TC.NP3"
+      ],
+      "displayName": "CineBias-TC",
+      "creator": "Nikon × RED",
+      "sourceTag": "尼康 × RED 电影色彩",
+      "usage": "尼康 × RED 电影级摄影机色彩科学，适合电影感与视频调色",
+      "description": "尼康 × RED 电影色彩 · 电影风格预设，尼康 × RED 电影级摄影机色彩科学，适合电影感与视频调色"
+    },
+    {
+      "name": "CineBias-WC_9d0352.NP3",
+      "sha256": "7125edb7387b5afb11950e5e259512bb043f5b2382965956979a1dd8154a0598",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "尼康RED云创",
+      "originGroup": "尼康RED云创",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/尼康RED云创滤镜（更新于25.12.10）\\CineBias-WC\\CineBias-WC.NP3"
+      ],
+      "displayName": "CineBias-WC",
+      "creator": "Nikon × RED",
+      "sourceTag": "尼康 × RED 电影色彩",
+      "usage": "尼康 × RED 电影级摄影机色彩科学，适合电影感与视频调色",
+      "description": "尼康 × RED 电影色彩 · 电影风格预设，尼康 × RED 电影级摄影机色彩科学，适合电影感与视频调色"
+    },
+    {
+      "name": "CineBias_RED_909326.NP3",
+      "sha256": "f22553f89fddc37d594e42d80e46d66a35f4ddcbcd488b2699934fc0fa1e4ea4",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "尼康RED云创",
+      "originGroup": "尼康RED云创",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/尼康RED云创滤镜（更新于25.12.10）\\CineBias_RED\\CineBias_RED.NP3"
+      ],
+      "displayName": "CineBias_RED",
+      "creator": "Nikon × RED",
+      "sourceTag": "尼康 × RED 电影色彩",
+      "usage": "尼康 × RED 电影级摄影机色彩科学，适合电影感与视频调色",
+      "description": "尼康 × RED 电影色彩 · 电影风格预设，尼康 × RED 电影级摄影机色彩科学，适合电影感与视频调色"
+    },
+    {
+      "name": "CineBiasOffset_4b0e61.NP3",
+      "sha256": "7c1588bdcc5f2b697283563c9fc32de689f1f0ff39249654e2e78b434daea016",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "尼康RED云创",
+      "originGroup": "尼康RED云创",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/尼康RED云创滤镜（更新于25.12.10）\\CineBiasOffset\\CineBiasOffset.NP3"
+      ],
+      "displayName": "CineBiasOffset",
+      "creator": "Nikon × RED",
+      "sourceTag": "尼康 × RED 电影色彩",
+      "usage": "尼康 × RED 电影级摄影机色彩科学，适合电影感与视频调色",
+      "description": "尼康 × RED 电影色彩 · 电影风格预设，尼康 × RED 电影级摄影机色彩科学，适合电影感与视频调色"
+    },
+    {
+      "name": "cineblue_brandon.NP3",
+      "sha256": "c3aa853ed066c5dfca2ac2450e8176442026e42b913014d41183fe9bd37dd1cd",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/cineblue brandon.NP3"
+      ],
+      "displayName": "cineblue brandon",
+      "creator": "Brandon Woelfel",
+      "originTag": "摄影师/UP主 · Brandon Woelfel",
+      "sourceTag": "云创灵活色彩",
+      "usage": "电影感与视频调色，增强画面叙事氛围",
+      "description": "Cinematic Blue色彩方案非常适合在蓝调时段拍摄带有环境的镜头。当您追求电影氛围的时刻，它的效果极佳。"
+    },
+    {
+      "name": "cinem_luizclas.NP3",
+      "sha256": "6586bf9e061a9db3104da36dab3a659ed255f3227cf2b8b32a897f3ca842d46d",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/cinem luizclas.NP3"
+      ],
+      "displayName": "cinem luizclas",
+      "creator": "LUIZCLAS",
+      "originTag": "摄影师/UP主 · LUIZCLAS",
+      "sourceTag": "云创灵活色彩",
+      "usage": "电影感与视频调色，增强画面叙事氛围",
+      "description": "Red Mood色彩方案的灵感来源于香港电影美学，利用红色的基调，构建一种忧郁且浪漫的情感，展现20世纪60年代的氛围。"
+    },
+    {
+      "name": "CINENigRed_Fuji_0070ea.NP3",
+      "sha256": "b48d6c35b428a4c0a51c059d62183deefac919c9ee3397913d222e662b45551c",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2025.9.25摄影师Kazu Fujisawa\\CINENigRed Fuji.NP3"
+      ],
+      "displayName": "CINENigRed Fuji",
+      "creator": "Kazu Fujisawa",
+      "sourceTag": "摄影师/UP主 · Kazu Fujisawa",
+      "usage": "电影感与视频调色，增强画面叙事氛围",
+      "description": "该色彩方案本于我自己的摄影风格，通常具有深沉、复古的范儿。它能产生强烈、独特的色彩，但用途极为广泛。"
+    },
+    {
+      "name": "CLA_GN_01B.NP3",
+      "sha256": "f128c993f351ae96df7674702230f464b3b84cc1b03b72f80f2f740baf7cfa9e",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/CLA GN 01B.NP3"
+      ],
+      "displayName": "CLA GN 01B",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "尼康官方 · 云创 · 创意风格预设，通用创意风格调色，适合多题材尝试"
+    },
+    {
+      "name": "cloudy_forest_y2.NP3",
+      "sha256": "5de874455dc63184bc3e4948b789a395b73889bdbb660b3088c979ba6338ae84",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "风光街拍",
+      "sourcePaths": [
+        "云创色彩预设（库里）/cloudy forest y2.NP3"
+      ],
+      "displayName": "cloudy forest y2",
+      "creator": "Y2",
+      "originTag": "摄影师/UP主 · Y2",
+      "sourceTag": "云创灵活色彩",
+      "usage": "电影感与视频调色，增强画面叙事氛围",
+      "description": "CloudyForest_Y2这是一个电影风格的色彩方案，特别为阴天或森林中等户外场景设计。"
+    },
+    {
+      "name": "CLR_BU_01A.NP3",
+      "sha256": "71fe407595fd0b9a7f3ea78a490402103d79bf886032b5112d5ceebf7948cc50",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/CLR BU 01A.NP3"
+      ],
+      "displayName": "CLR BU 01A",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "尼康官方 · 云创 · 创意风格预设，通用创意风格调色，适合多题材尝试"
+    },
+    {
+      "name": "CLR_BU_01B.NP3",
+      "sha256": "fb1be8e754d2bcdc5d2079d77f4e2ceb0d33c3738f331e6b5b433a99f07859c5",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/CLR BU 01B.NP3"
+      ],
+      "displayName": "CLR BU 01B",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "尼康官方 · 云创 · 创意风格预设，通用创意风格调色，适合多题材尝试"
+    },
+    {
+      "name": "CLR_GN_01A.NP3",
+      "sha256": "a91e7a34c83e77a3d61bc4e60cb758dd323fc90ee72b94de2dff1bf1868c78ff",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/CLR GN 01A.NP3"
+      ],
+      "displayName": "CLR GN 01A",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "尼康官方 · 云创 · 创意风格预设，通用创意风格调色，适合多题材尝试"
+    },
+    {
+      "name": "CLR_TEALOR_01A.NP3",
+      "sha256": "0d2c3a9c23e04345ef7e8da0c72b5d7544475b22c036f9697ad16e475213af65",
+      "favorite": true,
+      "favoriteName": "08_CLR_TEALOR_01A.NP3",
+      "group": "精选 10 款日常",
+      "originGroup": "更新与季节合集",
+      "collection": "青橙对比",
+      "sourcePaths": [
+        "云创色彩预设（库里）/CLR TEALOR 01A.NP3"
+      ],
+      "displayName": "CLR TEALOR 01A",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "尼康官方 · 云创 · 创意风格预设，通用创意风格调色，适合多题材尝试"
+    },
+    {
+      "name": "CLR_TEALOR_01B.NP3",
+      "sha256": "c4a65d1e3dd81e9897a05d435b442f08b912e9f2e2be8ecacc2c34baf090431a",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "青橙对比",
+      "sourcePaths": [
+        "云创色彩预设（库里）/CLR TEALOR 01B.NP3"
+      ],
+      "displayName": "CLR TEALOR 01B",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "尼康官方 · 云创 · 创意风格预设，通用创意风格调色，适合多题材尝试"
+    },
+    {
+      "name": "CLR_YE01B.NP3",
+      "sha256": "a686d6ccaef7c1a1e1df9007cfde19f77bd597861bbffbff8f54795a568e0303",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/CLR YE01B.NP3"
+      ],
+      "displayName": "CLR YE01B",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "尼康官方 · 云创 · 创意风格预设，通用创意风格调色，适合多题材尝试"
+    },
+    {
+      "name": "CLR_YE_01A.NP3",
+      "sha256": "18779cc2a7cda0a7444481b4dff7c535444ab5bc6f22d152947bb3b274520157",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/CLR YE 01A.NP3"
+      ],
+      "displayName": "CLR YE 01A",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "尼康官方 · 云创 · 创意风格预设，通用创意风格调色，适合多题材尝试"
+    },
+    {
+      "name": "clrportrait_tsakai.NP3",
+      "sha256": "45bec08a572f5da2383b87dc33ced39b92a6c66652a7ea9f2e51a91e7ca7adc0",
+      "favorite": true,
+      "favoriteName": "09_clrportrait_tsakai.NP3",
+      "group": "精选 10 款日常",
+      "originGroup": "更新与季节合集",
+      "collection": "人像肤色",
+      "sourcePaths": [
+        "云创色彩预设（库里）/clrportrait tsakai.NP3"
+      ],
+      "displayName": "clrportrait tsakai",
+      "creator": "Takahiro Sakai",
+      "originTag": "摄影师/UP主 · Takahiro Sakai",
+      "sourceTag": "云创灵活色彩",
+      "usage": "人像肤色优化与温柔光影表现",
+      "description": "Pastel Nostalgia色彩方案为您的图像披上一层浅黄色调的面纱，引发一种微妙的怀旧和温暖感。"
+    },
+    {
+      "name": "coastal_glow_nm.NP3",
+      "sha256": "3b63bcd623ac6f69adbcf71aa6c5fb11e75bdf231e6f7af96a9554977e893c79",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/coastal glow nm.NP3"
+      ],
+      "displayName": "coastal glow nm",
+      "creator": "Najmuddin Muif",
+      "originTag": "摄影师/UP主 · Najmuddin Muif",
+      "sourceTag": "云创灵活色彩",
+      "usage": "自然风光、建筑旅行与秋日季节氛围",
+      "description": "此色彩方案的灵感来源于我自身的摄影风格，它能让人引发清晨海边光线的柔和淡雅色调与轻柔的对比度相融合的联想，营造出宁静且怀旧的氛围。"
+    },
+    {
+      "name": "colorsplash_gilmar.NP3",
+      "sha256": "c01f879a22779ecedc1a70c8eaae3555e8102976f4bda38e1be9f1c9105340fb",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/colorsplash gilmar.NP3"
+      ],
+      "displayName": "colorsplash gilmar",
+      "creator": "云创精选创作者",
+      "originTag": "云创精选库",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "云创精选库 · 创意预设（Schema 0310），通用创意风格调色，适合多题材尝试"
+    },
+    {
+      "name": "ColorSplash_Gilmar_5c1e40.NP3",
+      "sha256": "95735876ef25c4d64c305b7905b60965e94eb30c33a6ee089ef32fe8addbfa6b",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2024.11.21摄影师Gilmar Smith\\ColorSplash Gilmar.NP3"
+      ],
+      "displayName": "ColorSplash Gilmar",
+      "creator": "Gilmar Smith",
+      "sourceTag": "摄影师/UP主 · Gilmar Smith",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "Color Splash可为各种色相瞬间添加柔和而鲜艳的饱和度，使照片色彩生动且均衡。"
+    },
+    {
+      "name": "cozy_autumn_leno.NP3",
+      "sha256": "3dd20e9529471c8c1e5e51e8284e2d7ded0b99d72b700b82eab7bfbb3972e017",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/cozy autumn leno.NP3"
+      ],
+      "displayName": "cozy autumn leno",
+      "creator": "云创精选创作者",
+      "originTag": "云创精选库",
+      "sourceTag": "云创灵活色彩",
+      "usage": "自然风光、建筑旅行与秋日季节氛围",
+      "description": "云创精选库 · 创意预设（Schema 0310），自然风光、建筑旅行与秋日季节氛围"
+    },
+    {
+      "name": "CozyAutumn_Leno_7839a7.NP3",
+      "sha256": "1e8b6a08523690c9cec4526d6ebc7e118652aeaf2789a3fe88681b78751a4bb4",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2024.11.21内容创作者 Leno Cainelli\\CozyAutumn Leno.NP3"
+      ],
+      "displayName": "CozyAutumn Leno",
+      "creator": "内容创作者 Leno Cainelli",
+      "sourceTag": "摄影师/UP主 · 内容创作者 Leno Cainelli",
+      "usage": "自然风光、建筑旅行与秋日季节氛围",
+      "description": "Soft Film色彩方案使用柔和的对焦、微妙的色彩触感和平缓的对比度，赋予照片一种优雅而梦幻的氛围。"
+    },
+    {
+      "name": "CRYSClear_Eisuke_4d73ec.NP3",
+      "sha256": "839d739ef9cfe0f11ecd997e483dbcd478fbcbf71e1eef4ff3684c48211dc83b",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2025.7.9摄影师Eisuke Ishibashi\\CRYSClear Eisuke.NP3"
+      ],
+      "displayName": "CRYSClear Eisuke",
+      "creator": "Eisuke Ishibashi",
+      "sourceTag": "摄影师/UP主 · Eisuke Ishibashi",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "我创建此色彩方案是为了呈现清晰且透明的效果。通过调色加强蓝色和青色，并略微提高对比度，以生成更加清晰锐利的画面。"
+    },
+    {
+      "name": "Cyanora_EyesOfBelga_03f89b.NP3",
+      "sha256": "de5fad5dcbb44595a8eae7e074dfae7749ea2d94d992cbbf265435eb7c805963",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "风光街拍",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2025.9.25摄影师Eyes Of Belga\\Cyanora EyesOfBelga.NP3"
+      ],
+      "displayName": "Cyanora EyesOfBelga",
+      "creator": "Eyes Of Belga",
+      "sourceTag": "摄影师/UP主 · Eyes Of Belga",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "此色彩方案融合了互补色，展现一种平衡、现代的风格。蓝色以青色调突出显示，增强了现代清新感和少量对比度，同时在整个图像中保持柔和。"
+    },
+    {
+      "name": "dawnhues_leno.NP3",
+      "sha256": "e3b23a2ec3225d3bc85703b6530890b27c8ee62085e7802898bf67b4d4eeeb44",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/dawnhues leno.NP3"
+      ],
+      "displayName": "dawnhues leno",
+      "creator": "内容创作者 Leno Cainelli",
+      "originTag": "摄影师/UP主 · 内容创作者 Leno Cainelli",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "Soft Film色彩方案使用柔和的对焦、微妙的色彩触感和平缓的对比度，赋予照片一种优雅而梦幻的氛围。"
+    },
+    {
+      "name": "dgfilmlook_danny.NP3",
+      "sha256": "e4d8bc83e450d25d54db2aaa36b4067d03441fa1440a77829570efee7a3d6504",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/dgfilmlook danny.NP3"
+      ],
+      "displayName": "dgfilmlook danny",
+      "creator": "Danny Gevirtz",
+      "originTag": "摄影师/UP主 · Danny Gevirtz",
+      "sourceTag": "云创灵活色彩",
+      "usage": "电影感与视频调色，增强画面叙事氛围",
+      "description": "DG Film Look旨在为在各种情况下（如明媚的阳光下或光线不足的室内）拍摄的视频片段增强情感影响力。"
+    },
+    {
+      "name": "EmotionalB_W_Wazika_6b4975.NP3",
+      "sha256": "8fd6827f2f22771536e1578196f09357343fd7fc21f58cd359221738df36da60",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2025.2.19人像摄影师 瓦子卡\\EmotionalB&W Wazika.NP3"
+      ],
+      "displayName": "EmotionalB&W Wazika",
+      "creator": "瓦子卡",
+      "sourceTag": "摄影师/UP主 · 瓦子卡",
+      "usage": "人像肤色优化与温柔光影表现",
+      "description": "WarmtonedPtt_Wazika适合室内棚拍和室外光线比较充足的环境，整体色彩细腻细节丰富。"
+    },
+    {
+      "name": "EuroFilmBW_Vincent_d7a12c.NP3",
+      "sha256": "0c95e9cc49b4d9883a151f4fb11963c0aeace047e32d0bcf1a24cfc063a2cd77",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "黑白胶片",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2025.2.19摄影师、作家Vincent Versace\\EuroFilmBW Vincent.NP3"
+      ],
+      "displayName": "EuroFilmBW Vincent",
+      "creator": "Vincent Versace",
+      "sourceTag": "摄影师/UP主 · Vincent Versace",
+      "usage": "黑白单色纪实、建筑与高反差光影创作",
+      "description": "BritFilmBW_Vincent黒白摄影一直是我的最爱。当我使用黒白胶片拍摄时，没有放之四海而皆准的解决方案。"
+    },
+    {
+      "name": "FadedBlue_Hinami_05ed95.NP3",
+      "sha256": "a1be0fdc3c71f8c48fb3a221665e41d428c5da27893aee5f76ec6675d5c26b00",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2025.9.25摄影师Kimura Hinami\\FadedBlue Hinami.NP3"
+      ],
+      "displayName": "FadedBlue Hinami",
+      "creator": "Kimura Hinami",
+      "sourceTag": "摄影师/UP主 · Kimura Hinami",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "这是一种具有胶片般效果的色彩方案，能产生怀旧的暗蓝色色调。对比度较低，阴影为具有怀旧色调的灰蓝色，以保持整体温暖氛围。"
+    },
+    {
+      "name": "fern_lanharland.NP3",
+      "sha256": "e6f26d84a5ba02fd21efd1e5238808325dfb6aba9e2606e3a55c6068a4594a12",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/fern lanharland.NP3"
+      ],
+      "displayName": "fern lanharland",
+      "creator": "IanHarland",
+      "originTag": "摄影师/UP主 · IanHarland",
+      "sourceTag": "云创灵活色彩",
+      "usage": "自然风光、建筑旅行与秋日季节氛围",
+      "description": "Honey_IanHarland该色彩方案为您的照片添加一丝暖意，非常适合背光场景。"
+    },
+    {
+      "name": "filmic_fabio.NP3",
+      "sha256": "a5842375eec8f432b6992dd0d52b42d279b6fecfc27ce1a29772b46cb5cce0a1",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/filmic fabio.NP3"
+      ],
+      "displayName": "filmic fabio",
+      "creator": "云创精选创作者",
+      "originTag": "云创精选库",
+      "sourceTag": "云创灵活色彩",
+      "usage": "电影感与视频调色，增强画面叙事氛围",
+      "description": "云创精选库 · 胶片预设（Schema 0310），电影感与视频调色，增强画面叙事氛围"
+    },
+    {
+      "name": "filmpop_leno.NP3",
+      "sha256": "59d13ce2573cb6ef69b19cebce34a473407ea167382736c5e26f05f532a03e63",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/filmpop leno.NP3"
+      ],
+      "displayName": "filmpop leno",
+      "creator": "内容创作者 Leno Cainelli",
+      "originTag": "摄影师/UP主 · 内容创作者 Leno Cainelli",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "Soft Film色彩方案使用柔和的对焦、微妙的色彩触感和平缓的对比度，赋予照片一种优雅而梦幻的氛围。"
+    },
+    {
+      "name": "FLEXIBLECOLOR-07.NP3",
+      "sha256": "71b8353a4b22cd5dcab398d4a848cbf93d6be61bf99fd1d63fe4cfe13e09199a",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/FLEXIBLECOLOR-07.NP3"
+      ],
+      "displayName": "FLEXIBLECOLOR-07",
+      "creator": "Fabio Oliveira",
+      "originTag": "摄影师/UP主 · Fabio Oliveira",
+      "sourceTag": "云创灵活色彩",
+      "usage": "电影感与视频调色，增强画面叙事氛围",
+      "description": "Filmic色彩方案从胶片摄影永恒的魅力中获取灵感，适用于您的多种拍摄类型。"
+    },
+    {
+      "name": "Glow_IanHarland_ea3fa7.NP3",
+      "sha256": "6da1a110b42c6dc1efdcd7e5f737e309c7b73939adfafe87cc821ba29f85929c",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2025.2.19摄影师 IanHarland\\Glow IanHarland.NP3"
+      ],
+      "displayName": "Glow IanHarland",
+      "creator": "IanHarland",
+      "sourceTag": "摄影师/UP主 · IanHarland",
+      "usage": "自然风光、建筑旅行与秋日季节氛围",
+      "description": "Honey_IanHarland该色彩方案为您的照片添加一丝暖意，非常适合背光场景。"
+    },
+    {
+      "name": "glow_lan_harland.NP3",
+      "sha256": "a1ef6f67db5ad80e9908f1aae92aac9b1d9e0bb1c07d4c6be51614725da5169c",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/glow lan harland.NP3"
+      ],
+      "displayName": "glow lan harland",
+      "creator": "云创精选创作者",
+      "originTag": "云创精选库",
+      "sourceTag": "云创灵活色彩",
+      "usage": "自然风光、建筑旅行与秋日季节氛围",
+      "description": "云创精选库 · 创意预设（Schema 0310），自然风光、建筑旅行与秋日季节氛围"
+    },
+    {
+      "name": "GLOW_LANHARLAND.NP3",
+      "sha256": "66e9148cb74eb8eeb0bbdd9897be156ae42f6299e2e6bd0cebaee0b4df940a29",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/GLOW LANHARLAND.NP3"
+      ],
+      "displayName": "GLOW LANHARLAND",
+      "creator": "云创精选创作者",
+      "originTag": "云创精选库",
+      "sourceTag": "云创灵活色彩",
+      "usage": "自然风光、建筑旅行与秋日季节氛围",
+      "description": "云创精选库 · 创意预设（Schema 0310），自然风光、建筑旅行与秋日季节氛围"
+    },
+    {
+      "name": "glowup_preston.NP3",
+      "sha256": "f3c37a1b54ba9a2d84d5ab0d7505994c7846d549016f9f14c2d28492ae243bf8",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/glowup preston.NP3"
+      ],
+      "displayName": "glowup preston",
+      "creator": "内容创作者Preston Luke",
+      "originTag": "摄影师/UP主 · 内容创作者Preston Luke",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "VintageVibe_Preston这是一种复古且具有电影感的色彩方案，通过沉稳的绿色调和舒适的暖色调，自然地营造出怀旧氛围。"
+    },
+    {
+      "name": "Golden_Grid_LKJ_bd5341.NP3",
+      "sha256": "441318ffcfbd8a5a007a08487008da137fa86b042d196f6ca716d514967dec6f",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/26.2.25新增滤镜五个\\Golden_Grid_LKJ\\Golden_Grid_LKJ.NP3"
+      ],
+      "displayName": "Golden_Grid_LKJ",
+      "creator": "LKJ",
+      "sourceTag": "云创社区更新",
+      "usage": "自然风光、建筑旅行与秋日季节氛围",
+      "description": "云创社区更新 · 风光风格预设，自然风光、建筑旅行与秋日季节氛围"
+    },
+    {
+      "name": "GoldenBrownSiinapse_b85c88.NP3",
+      "sha256": "febd9a3abdde8bab4dd63147e8e1f43d282a2df8384dfe6951358150989b80d7",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/更新至25.12.10（三个）\\GoldenBrownSiinapse\\GoldenBrownSiinapse.NP3"
+      ],
+      "displayName": "GoldenBrownSiinapse",
+      "creator": "云创社区",
+      "sourceTag": "云创社区更新",
+      "usage": "自然风光、建筑旅行与秋日季节氛围",
+      "description": "云创社区更新 · 风光风格预设，自然风光、建筑旅行与秋日季节氛围"
+    },
+    {
+      "name": "goldendusk_emili.NP3",
+      "sha256": "9baef65946f0abc5df742526278ba70f18d0892323e725528c12c273d54e69b5",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/goldendusk emili.NP3"
+      ],
+      "displayName": "goldendusk emili",
+      "creator": "云创社区",
+      "originTag": "秋日氛围 · 云创社区",
+      "sourceTag": "云创灵活色彩",
+      "usage": "秋日暖调氛围精选，夜景、蓝调时刻与城市霓虹低光环境",
+      "description": "秋日氛围 · 云创社区 · 夜景风格预设，秋日暖调氛围精选，夜景、蓝调时刻与城市霓虹低光环境"
+    },
+    {
+      "name": "GoldenHourGlow_DAnn_73aef4.NP3",
+      "sha256": "01c34d6ecfaed057cebd7619b4e44f5cd39ba044f919fe1f2657181f1c9ad43c",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2024.11.21人像摄影师、摄影工作者D‘Ann Boal\\GoldenHourGlow DAnn.NP3"
+      ],
+      "displayName": "GoldenHourGlow DAnn",
+      "creator": "摄影工作者D‘Ann Boal",
+      "sourceTag": "摄影师/UP主 · 摄影工作者D‘Ann Boal",
+      "usage": "人像肤色优化与温柔光影表现",
+      "description": "Golden Hour Glow色彩方案可在加强对比度的同时，为整个画面带来一抹金色的暖意。"
+    },
+    {
+      "name": "Green_Soul_Wong_224ab0.NP3",
+      "sha256": "4666c360495782eb9e87c314cc911bc0d300814f9c2e0cec47129bea04316745",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2025.9.25摄影师阿黄\\Green Soul Wong.NP3"
+      ],
+      "displayName": "Green Soul Wong",
+      "creator": "阿黄",
+      "sourceTag": "摄影师/UP主 · 阿黄",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "人物浓郁肤色与环境青绿色形成冷暖对比，更突出主体，同时让人物肤质富有质感，适合在白天户外的绿植场景中使用。"
+    },
+    {
+      "name": "hazy_memories_ju.NP3",
+      "sha256": "cd1a070edf59c1c1d2aa51203191a6da4f6135ea7ec6bef8969fd65bc4d9a5de",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/hazy memories ju.NP3"
+      ],
+      "displayName": "hazy memories ju",
+      "creator": "旅行、生活方式Julia Nimke",
+      "originTag": "摄影师/UP主 · 旅行、生活方式Julia Nimke",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "Sunkissed Warmth是一种优美的怀旧色彩方案，它将中间色调和阴影转化为舒适的橙色调，能极好地为您的图像添加一种模拟感和温暖氛…"
+    },
+    {
+      "name": "heartwarming_yoh.NP3",
+      "sha256": "767d6b1b2eaae6bd86c234e03c9c555e93b2e59d37685fd26ed9b6f6b12b14e7",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/heartwarming yoh.NP3"
+      ],
+      "displayName": "heartwarming yoh",
+      "creator": "Yohei Sawamura",
+      "originTag": "摄影师/UP主 · Yohei Sawamura",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "此色彩方案的创作灵感来自于对日常生活中温暖与善意的感悟。我喜欢简单行事，所以创建了一种通用性很强的色彩方案，适用于任何拍摄对象或场景。"
+    },
+    {
+      "name": "hidanaei_hanuka.NP3",
+      "sha256": "46aca923b2fe38b1df7b284e9456dfd0d0d568f46a38c693aebb90e72c8e70f0",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/hidanaei hanuka.NP3"
+      ],
+      "displayName": "hidanaei hanuka",
+      "creator": "Haruka Koharu",
+      "originTag": "摄影师/UP主 · Haruka Koharu",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "Hidamari_Haruka该色彩方案旨在营造出一种被柔和、温暖阳光包围的感觉。"
+    },
+    {
+      "name": "hk_reminisce_hiu.NP3",
+      "sha256": "33382fcc1ceb8c275e9e7a2eecd1d688c0cf7e10e2bfc813cb446f1fd120c924",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/hk reminisce hiu.NP3"
+      ],
+      "displayName": "hk reminisce hiu",
+      "creator": "作家、、策展人 林晓敏",
+      "originTag": "摄影师/UP主 · 作家、、策展人 林晓敏",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "该色彩方案适合夜景及室内灯光的生活场景，高饱和度的色彩配置，忧郁的蓝调灯光，加上对比感强烈的柔和暖色调，能轻易创造出港风电影的胶片色调…"
+    },
+    {
+      "name": "Honey_IanHarland_f316ef.NP3",
+      "sha256": "364b4ba2a7fb7643ff4f2459bad73ea0dd9e2deea82aff420d7339c66835fbb5",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2025.2.19摄影师 IanHarland\\Honey IanHarland.NP3"
+      ],
+      "displayName": "Honey IanHarland",
+      "creator": "IanHarland",
+      "sourceTag": "摄影师/UP主 · IanHarland",
+      "usage": "自然风光、建筑旅行与秋日季节氛围",
+      "description": "Honey_IanHarland该色彩方案为您的照片添加一丝暖意，非常适合背光场景。"
+    },
+    {
+      "name": "honey_lan_harland.NP3",
+      "sha256": "9ccc8b31e9ff35e442e14ab725f21df28fc24aaf68f509cfe41b5b569731a635",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/honey lan harland.NP3"
+      ],
+      "displayName": "honey lan harland",
+      "creator": "云创精选创作者",
+      "originTag": "云创精选库",
+      "sourceTag": "云创灵活色彩",
+      "usage": "自然风光、建筑旅行与秋日季节氛围",
+      "description": "云创精选库 · 创意预设（Schema 0310），自然风光、建筑旅行与秋日季节氛围"
+    },
+    {
+      "name": "HoneyTale_MASAYA_b44fb1.NP3",
+      "sha256": "ca7cecbc7e0fab8bfc137262f0b16a30b8175b4f33f49454ecab3494ea2fd7ce",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/26.9.4更新 （两个）\\HoneyTale_MASAYA\\HoneyTale_MASAYA.NP3"
+      ],
+      "displayName": "HoneyTale_MASAYA",
+      "creator": "MASAYA",
+      "sourceTag": "云创社区更新",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "云创社区更新 · 胶片风格预设，通用创意风格调色，适合多题材尝试"
+    },
+    {
+      "name": "ht_harmony_hana.NP3",
+      "sha256": "34a35f27c7d7f51d97852c9cc2cc57cc68f4543ac0c2f302901e844979347631",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/ht harmony hana.NP3"
+      ],
+      "displayName": "ht harmony hana",
+      "creator": "Hanaa Turkistani",
+      "originTag": "摄影师/UP主 · Hanaa Turkistani",
+      "sourceTag": "云创灵活色彩",
+      "usage": "自然风光、建筑旅行与秋日季节氛围",
+      "description": "HT Harmony_HanaaT为了以艺术的手法展现色彩的和谐，我选择使绿色和红色相得益彰，来描绘一种蓝色时刻。"
+    },
+    {
+      "name": "indoorharmony_ju.NP3",
+      "sha256": "7616ed67c01165ac39928ff87c59883f86752a1a436f150b1f94e5dbe3e4b0d6",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/indoorharmony ju.NP3"
+      ],
+      "displayName": "indoorharmony ju",
+      "creator": "旅行、生活方式Julia Nimke",
+      "originTag": "摄影师/UP主 · 旅行、生活方式Julia Nimke",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "Sunkissed Warmth是一种优美的怀旧色彩方案，它将中间色调和阴影转化为舒适的橙色调，能极好地为您的图像添加一种模拟感和温暖氛…"
+    },
+    {
+      "name": "japanesque_aras.NP3",
+      "sha256": "6117606429d7b2bd8f466eff67328afbca30773f0b0371190f8f30a490d81e27",
+      "favorite": true,
+      "favoriteName": "04_japanesque_aras.NP3",
+      "group": "精选 10 款日常",
+      "originGroup": "更新与季节合集",
+      "collection": "日系清新",
+      "sourcePaths": [
+        "云创色彩预设（库里）/japanesque aras.NP3"
+      ],
+      "displayName": "japanesque aras",
+      "creator": "Taishi Arashida",
+      "originTag": "摄影师/UP主 · Taishi Arashida",
+      "sourceTag": "云创灵活色彩",
+      "usage": "日系清新淡彩，适合日常随拍与淡雅光影",
+      "description": "此色彩方案可产生类似胶片的效果，非常契合日本的自然风光拍摄。相比热门冲印店的现代质感，我更希望实现一种让人联想到街头照相馆的效果。"
+    },
+    {
+      "name": "KOTA_CREEN_TAKA.NP3",
+      "sha256": "8b94690ee82de24fbe985919d550b8a336042f271823f97fef4b62eeeb93253b",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/KOTA CREEN TAKA.NP3"
+      ],
+      "displayName": "KOTA CREEN TAKA",
+      "creator": "云创精选创作者",
+      "originTag": "云创精选库",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "云创精选库 · 创意预设（Schema 0310），通用创意风格调色，适合多题材尝试"
+    },
+    {
+      "name": "kota_green_taka.NP3",
+      "sha256": "f4fd3141b1642e2ec734860d50e1a5cd5c9f52b881d9e33149ec7afa656a6991",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/kota green taka.NP3"
+      ],
+      "displayName": "kota green taka",
+      "creator": "在YouTube上分享乡村生活的TAKASU TILE",
+      "originTag": "摄影师/UP主 · 在YouTube上分享乡村生活的TAKASU TILE",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "Kota-Green_TAKASU该色彩方案旨在为您的图像营造出柔和的色调，创作灵感来自于乡村——我居住的幸田町，那里的人们热情温暖，乡…"
+    },
+    {
+      "name": "MateFilm_Choi_matae_fe6b53.NP3",
+      "sha256": "7ac428732c884fb042ff77e0721485fe69c78ac6ac16c98d4b74814ddc1f06ad",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/26.10.18更新（两个）\\MateFilm_Choi matae\\MateFilm_Choi matae.NP3"
+      ],
+      "displayName": "MateFilm_Choi matae",
+      "creator": "Choi matae",
+      "sourceTag": "云创社区更新",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "云创社区更新 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "Mattebluegray.NP3",
+      "sha256": "7c7fdcfe871c66e27166bb366bcde9aa29dc2e8fb803a15bf7ffc8c858f27c66",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/Mattebluegray.NP3"
+      ],
+      "displayName": "Mattebluegray",
+      "creator": "tanco",
+      "originTag": "摄影师/UP主 · tanco",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "MatteBlueGray_tanco色彩柔和，并且质感呈现出哑光效果。我创建该色彩方案是为了使阴影变得柔和，并稍带蓝色调。"
+    },
+    {
+      "name": "Mid-Spring_Yinukhi_5a3ec9.NP3",
+      "sha256": "625b0323250afce9cf179107ca0656582db76837fcc56e302b7646848d69ab96",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/26.10.18更新（两个）\\Mid-Spring_Yinukhi\\Mid-Spring_Yinukhi.NP3"
+      ],
+      "displayName": "Mid-Spring_Yinukhi",
+      "creator": "Yinukhi",
+      "sourceTag": "云创社区更新",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "云创社区更新 · 胶片风格预设，通用创意风格调色，适合多题材尝试"
+    },
+    {
+      "name": "mninght_blush.NP3",
+      "sha256": "f86c53878b94d3698df5f1686844ac232012b8c8de783102fcfa3c650cfd5946",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/mninght blush.NP3"
+      ],
+      "displayName": "mninght blush",
+      "creator": "内容创作者Preston Luke",
+      "originTag": "摄影师/UP主 · 内容创作者Preston Luke",
+      "sourceTag": "云创灵活色彩",
+      "usage": "夜景、蓝调时刻与城市霓虹低光环境",
+      "description": "VintageVibe_Preston这是一种复古且具有电影感的色彩方案，通过沉稳的绿色调和舒适的暖色调，自然地营造出怀旧氛围。"
+    },
+    {
+      "name": "MoistureGn_HirokiN_6cd545.NP3",
+      "sha256": "99a74ced09b3e4e362b70c1df9e0739fa89219006f3da08f85836c47c7217eed",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2024.10.24摄像师Hiroki Nose\\MoistureGn HirokiN.NP3"
+      ],
+      "displayName": "MoistureGn HirokiN",
+      "creator": "Hiroki Nose",
+      "sourceTag": "摄影师/UP主 · Hiroki Nose",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "MoistureGn_HirokiN除了深色调外，这一色彩方案在柔和度上的变化也能清晰体现。"
+    },
+    {
+      "name": "moody_gr_brittanyk.NP3",
+      "sha256": "71ca9fe9d7afe6eab33094a521c3135bf4bf6d9ff66b2f2a1797517e17a0843f",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/moody gr brittanyk.NP3"
+      ],
+      "displayName": "moody gr brittanyk",
+      "creator": "Brittany Eliza Kunkel",
+      "originTag": "摄影师/UP主 · Brittany Eliza Kunkel",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "MoodyGr_BrittanyK该色彩方案强化了深邃、沉稳的绿色，让图像显得丰富且具有氛围感。"
+    },
+    {
+      "name": "moodyshadows.NP3",
+      "sha256": "cd4001092f8f2d77c7e7f10ecaf79970eb79272fbbef6bd98bec98219e9504a6",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/moodyshadows.NP3"
+      ],
+      "displayName": "moodyshadows",
+      "creator": "云创精选库",
+      "originTag": "云创精选库",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "云创精选库 · 创意预设（Schema 0310），通用创意风格调色，适合多题材尝试"
+    },
+    {
+      "name": "moodyshadows_g.NP3",
+      "sha256": "f02c01c403f1661668d88106bb9b6bea6e6e680690737a8ba729a080ae3ce1c6",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/moodyshadows g.NP3"
+      ],
+      "displayName": "moodyshadows g",
+      "creator": "云创精选创作者",
+      "originTag": "云创精选库",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "云创精选库 · 创意预设（Schema 0310），通用创意风格调色，适合多题材尝试"
+    },
+    {
+      "name": "MoodyShadows_Gilmar_70a2d2.NP3",
+      "sha256": "24a2a73ea01631961c07ffa70f02952b3da3bb00b6498b3fa46b1dda93c60459",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2024.11.21摄影师Gilmar Smith\\MoodyShadows Gilmar.NP3"
+      ],
+      "displayName": "MoodyShadows Gilmar",
+      "creator": "Gilmar Smith",
+      "sourceTag": "摄影师/UP主 · Gilmar Smith",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "Color Splash可为各种色相瞬间添加柔和而鲜艳的饱和度，使照片色彩生动且均衡。"
+    },
+    {
+      "name": "MOSS_Nagisa_486d06.NP3",
+      "sha256": "ab99f7980ef1f5c2547db7fb02ab9afe9f09224810d37f6a966e69817656393b",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/26.2.25新增滤镜五个\\MOSS_Nagisa\\MOSS_Nagisa.NP3"
+      ],
+      "displayName": "MOSS_Nagisa",
+      "creator": "Nagisa",
+      "sourceTag": "云创社区更新",
+      "usage": "日系清新淡彩，适合日常随拍与淡雅光影",
+      "description": "云创社区更新 · 日系风格预设，日系清新淡彩，适合日常随拍与淡雅光影"
+    },
+    {
+      "name": "MovieG_O_InstantF_ca5c0f.NP3",
+      "sha256": "1df03b612be0072d98f670244a76c462fd7b53e50454fd8fc66e33c4a0149436",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/更新至25.12.10（三个）\\MovieG&O InstantF\\MovieG&O InstantF.NP3"
+      ],
+      "displayName": "MovieG&O InstantF",
+      "creator": "云创社区",
+      "sourceTag": "云创社区更新",
+      "usage": "电影感与视频调色，增强画面叙事氛围",
+      "description": "云创社区更新 · 电影风格预设，电影感与视频调色，增强画面叙事氛围"
+    },
+    {
+      "name": "MSLT-Portra400-V1.NP3",
+      "sha256": "1be54af9be2e0403524d16d1c64d02fe1832c0d4fde6ca30e0c83c4d9f32a301",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "人像肤色",
+      "sourcePaths": [
+        "云创色彩预设（库里）/MSLT-Portra400-V1.NP3"
+      ],
+      "displayName": "MSLT-Portra400-V1",
+      "creator": "云创精选库",
+      "originTag": "云创精选库",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "云创精选库 · 创意预设（Schema 0310），模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "mv_green_orange.NP3",
+      "sha256": "a4c992d4b373692692f66889ac6284566947a3c9e67ec2309afdd7d3b3e10a80",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "青橙对比",
+      "sourcePaths": [
+        "云创色彩预设（库里）/mv green orange.NP3"
+      ],
+      "displayName": "mv green orange",
+      "creator": "吴噪音",
+      "originTag": "摄影师/UP主 · 吴噪音",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "MV Green Orange_Woo蓝色向青色偏移，黄色向橙色偏移，冷暖对比，突出反差吸引眼球。适合城市蓝调时刻拍的风景照。"
+    },
+    {
+      "name": "nature_links.NP3",
+      "sha256": "e427f04afb57c5fa8301a596874d7fb8ac3af434a7c0b0d52c6ff3055ae2b992",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/nature links.NP3"
+      ],
+      "displayName": "nature links",
+      "creator": "Links",
+      "originTag": "摄影师/UP主 · Links",
+      "sourceTag": "云创灵活色彩",
+      "usage": "自然风光、建筑旅行与秋日季节氛围",
+      "description": "Links nature非常适合自然光下的日常生活场景，不论是阴天，晴天，还是雾天，具体场景如绿草，蓝天，木头等场景。"
+    },
+    {
+      "name": "NEG_YECY_01A.NP3",
+      "sha256": "2e0a11ef2c4063b3da190e8815c633e195e34f3523704ae851d65f314ce7c31b",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/NEG YECY 01A.NP3"
+      ],
+      "displayName": "NEG YECY 01A",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "NEGA_BU_01A.NP3",
+      "sha256": "0b14358afd8090e6b6af3605826c1ddb365d7413da64896244d2fcfae60212ec",
+      "favorite": true,
+      "favoriteName": "02_NEGA_BU_01A.NP3",
+      "group": "精选 10 款日常",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/NEGA BU 01A.NP3"
+      ],
+      "displayName": "NEGA BU 01A",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "NEGA_BU_01B.NP3",
+      "sha256": "e08066c538455c74391c5711c937d476472cf0d2a701f5bcce34ef446a37f795",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/NEGA BU 01B.NP3"
+      ],
+      "displayName": "NEGA BU 01B",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "NEGA_CY_01A.NP3",
+      "sha256": "6589fe70d5362bb0e2b5f21c7d82610d07f087b4600fd772efdf2329146ddef6",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/NEGA CY 01A.NP3"
+      ],
+      "displayName": "NEGA CY 01A",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 创意预设（Schema 0310），模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "NEGA_CYBU_01A.NP3",
+      "sha256": "ef9a14f7d2815acbb6d01cf03c463fa582445f9b171db9ccd0dcab9085efa166",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/NEGA CYBU 01A.NP3"
+      ],
+      "displayName": "NEGA CYBU 01A",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 创意预设（Schema 0310），模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "NEGA_CYBU_01B.NP3",
+      "sha256": "1647cc4c6eb6cba8f6f7f2129ca0d512c0efb7fe1fc59dc2ee8b422eddefa6f6",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/NEGA CYBU 01B.NP3"
+      ],
+      "displayName": "NEGA CYBU 01B",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "NEGA_GNCY_01A.NP3",
+      "sha256": "76dde55b92a950d9fe288e919eaaa8bb02e4054b0144b73627321201d77e858b",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/NEGA GNCY 01A.NP3"
+      ],
+      "displayName": "NEGA GNCY 01A",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "NEGA_GNCY_01B.NP3",
+      "sha256": "75196a4c8f9f4df191e6c3e97c8d133867c3cfc6887025a7874eff07e92a3c17",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/NEGA GNCY 01B.NP3"
+      ],
+      "displayName": "NEGA GNCY 01B",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "NEGA_RDCY01A.NP3",
+      "sha256": "c35e458aa2673b8d1968497d5c18a03351f1d4cc1635b0b7d5fad7f54805ad42",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/NEGA RDCY01A.NP3"
+      ],
+      "displayName": "NEGA RDCY01A",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "NEGA_RDCY_01B.NP3",
+      "sha256": "a1892836d6de84cd7ea65cd955735609515567db6acdedad023c0937b51820ee",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/NEGA RDCY 01B.NP3"
+      ],
+      "displayName": "NEGA RDCY 01B",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "NEGA_T01A.NP3",
+      "sha256": "e5b262787ebfece2b216b5de95a5504cd771a1de57fe681531f3232fa9de4af3",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/NEGA T01A.NP3"
+      ],
+      "displayName": "NEGA T01A",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "NEGA_T_01B.NP3",
+      "sha256": "f51a73b4fdb60bef63a39d6795a90b497c637a730713506fa17a250722043081",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/NEGA T 01B.NP3"
+      ],
+      "displayName": "NEGA T 01B",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "NEGA_YE_01A.NP3",
+      "sha256": "5de3177f64e5ecf17f834c8e15e6b2032566f52595d80f2e55fb0cf0047f57cb",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/NEGA YE 01A.NP3"
+      ],
+      "displayName": "NEGA YE 01A",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "NEGA_YE_01B.NP3",
+      "sha256": "f2ec874745033a927325587f7d9c41ae3df53f6cce441a8f34887c91f5f6ce2c",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/NEGA YE 01B.NP3"
+      ],
+      "displayName": "NEGA YE 01B",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "NEGA_YE_02A.NP3",
+      "sha256": "32184d99df35adeccb63d06d504c4e76a7830acf86710cbd0f1c108f3e3d35ab",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/NEGA YE 02A.NP3"
+      ],
+      "displayName": "NEGA YE 02A",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "NEGA_YE_02B.NP3",
+      "sha256": "9490e7cf5f28bc4a937e160bd4701ce841b5784eb24bcacf81de87ce9c9a149c",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/NEGA YE 02B.NP3"
+      ],
+      "displayName": "NEGA YE 02B",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "NEGA_YE_03A.NP3",
+      "sha256": "c750bd30a6b411504251e687aef473fdcc664c9db638633fe9d9eb3ff4a341a3",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/NEGA YE 03A.NP3"
+      ],
+      "displayName": "NEGA YE 03A",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "NEGA_YE_03B.NP3",
+      "sha256": "5f7df69ae530977d9672c9e867ae2861f0462c99ccb575c660c5ac8babe7c24f",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/NEGA YE 03B.NP3"
+      ],
+      "displayName": "NEGA YE 03B",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "NEGA_YECY_02A.NP3",
+      "sha256": "154312962afc38d217a3f0062997262066f93c232e4beddb483a9c5b28a5185a",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/NEGA YECY 02A.NP3"
+      ],
+      "displayName": "NEGA YECY 02A",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "NEGA_YEGN_01A.NP3",
+      "sha256": "ec02d8e5c7df424e08bab9372750e6ed57a9461e85a62aaafbd92047079af42f",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/NEGA YEGN 01A.NP3"
+      ],
+      "displayName": "NEGA YEGN 01A",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "NEGA_YEGN_01B.NP3",
+      "sha256": "06adfef2efe4af370e49c2b6e8a5f8af5f3f53a833f9094b992e88f17e47e3af",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/NEGA YEGN 01B.NP3"
+      ],
+      "displayName": "NEGA YEGN 01B",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "NEGATIVE_CY_BU.NP3",
+      "sha256": "aedf6af16ff7e9e1ec0844d3752b727870fed3afcbe18bd9d118f85584428302",
+      "favorite": true,
+      "favoriteName": "01_NEGATIVE_CY_BU.NP3",
+      "group": "精选 10 款日常",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/NEGATIVE CY BU.NP3"
+      ],
+      "displayName": "NEGATIVE CY BU",
+      "creator": "云创精选创作者",
+      "originTag": "云创精选库",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "云创精选库 · 创意预设（Schema 0310），模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "Negative_Cyan01a_.NP3",
+      "sha256": "c8452f89a25be6768d97bb36b6cab5facc2fd339eccb75d42ae24875ad5438aa",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/Negative Cyan01a .NP3"
+      ],
+      "displayName": "Negative Cyan01a ",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "negative_cybu_01a.NP3",
+      "sha256": "d0839278ca7adc64cce11b5f9b0f9f94df8cab30ccd6b5a7e5088bc452155066",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/negative cybu 01a.NP3"
+      ],
+      "displayName": "negative cybu 01a",
+      "creator": "Nikon 官方",
+      "originTag": "尼康官方 · 云创",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "尼康官方 · 云创 · 胶片风格预设，模拟经典胶片色彩与暗部颗粒质感"
+    },
+    {
+      "name": "neon_glow_brando.NP3",
+      "sha256": "368cee2695b080ba209c9255c0bffeed997ad96902795db0f102a0317845d716",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/neon glow brando.NP3"
+      ],
+      "displayName": "neon glow brando",
+      "creator": "Brandon Woelfel",
+      "originTag": "摄影师/UP主 · Brandon Woelfel",
+      "sourceTag": "云创灵活色彩",
+      "usage": "人像肤色优化与温柔光影表现",
+      "description": "Cinematic Blue色彩方案非常适合在蓝调时段拍摄带有环境的镜头。当您追求电影氛围的时刻，它的效果极佳。"
+    },
+    {
+      "name": "nighta_like_dondre.NP3",
+      "sha256": "b10e41e69620292d3f9e425a74643c1f5eafb85e7ced685da607e8bfd2cc6a8d",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/nighta like dondre.NP3"
+      ],
+      "displayName": "nighta like dondre",
+      "creator": "Dondre Green",
+      "originTag": "摄影师/UP主 · Dondre Green",
+      "sourceTag": "云创灵活色彩",
+      "usage": "人像肤色优化与温柔光影表现",
+      "description": "Summertime Shine色彩方案使用温暖的黄色和橙色调，营造出一种复古且令人难忘的夏日感觉。"
+    },
+    {
+      "name": "painterly_light_da.NP3",
+      "sha256": "c5b1ff3bc5e76992e03263fef2f0ee6ac272b23444492f5a38754712619227d4",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/painterly light da.NP3"
+      ],
+      "displayName": "painterly light da",
+      "creator": "摄影工作者D‘Ann Boal",
+      "originTag": "摄影师/UP主 · 摄影工作者D‘Ann Boal",
+      "sourceTag": "云创灵活色彩",
+      "usage": "人像肤色优化与温柔光影表现",
+      "description": "Golden Hour Glow色彩方案可在加强对比度的同时，为整个画面带来一抹金色的暖意。"
+    },
+    {
+      "name": "Pale_Tale_Yuri_512ab5.NP3",
+      "sha256": "2939c397d8d91a590242825a5c0954adf8365a22804c097c5ed332a0f73c5154",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2025.7.9摄影师Yuri\\Pale Tale Yuri.NP3"
+      ],
+      "displayName": "Pale Tale Yuri",
+      "creator": "Yuri",
+      "sourceTag": "摄影师/UP主 · Yuri",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "我创建此色彩方案旨在提供一种柔和而温馨的视角，观众仿佛正凝视着梦中仙境。"
+    },
+    {
+      "name": "PastelNos_TSakai_cb9b8f.NP3",
+      "sha256": "ea8451de6388d7bfac2855ed28d5a0d00c83ad9469a534794010972fa649b0b1",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "日系清新",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2024.10.24人像、生活方式摄影师 Takahiro Sakai\\PastelNos TSakai.NP3"
+      ],
+      "displayName": "PastelNos TSakai",
+      "creator": "Takahiro Sakai",
+      "sourceTag": "摄影师/UP主 · Takahiro Sakai",
+      "usage": "人像肤色优化与温柔光影表现",
+      "description": "Pastel Nostalgia色彩方案为您的图像披上一层浅黄色调的面纱，引发一种微妙的怀旧和温暖感。"
+    },
+    {
+      "name": "pastelpink_yuki.NP3",
+      "sha256": "bd36bef9d4cea13ad0430b0ba39a98567622d1ae8e81b5b381f3855d0bbd0978",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "日系清新",
+      "sourcePaths": [
+        "云创色彩预设（库里）/pastelpink yuki.NP3"
+      ],
+      "displayName": "pastelpink yuki",
+      "creator": "Yuki Hirotani",
+      "originTag": "摄影师/UP主 · Yuki Hirotani",
+      "sourceTag": "云创灵活色彩",
+      "usage": "日系清新淡彩，适合日常随拍与淡雅光影",
+      "description": "Turquoise Blue是一种多功能色彩方案，可以用于各种主题和场景，包括人像和快照街拍。实现一种清新而具透明感的效果。"
+    },
+    {
+      "name": "PinkWater_HYEYA_3a6d6d.NP3",
+      "sha256": "f238aa59f9677e515186eb16c14e285f72f1d2b064f1636a2aff39a9386fbfd2",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/26.2.25新增滤镜五个\\PinkWater_HYEYA\\PinkWater_HYEYA.NP3"
+      ],
+      "displayName": "PinkWater_HYEYA",
+      "creator": "HYEYA",
+      "sourceTag": "云创社区更新",
+      "usage": "日系清新淡彩，适合日常随拍与淡雅光影",
+      "description": "云创社区更新 · 日系风格预设，日系清新淡彩，适合日常随拍与淡雅光影"
+    },
+    {
+      "name": "primarypop_gilmar.NP3",
+      "sha256": "52ed68bc85f639b768f962860d61baded590d3701767709e2f9efcd60f1156d1",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/primarypop gilmar.NP3"
+      ],
+      "displayName": "primarypop gilmar",
+      "creator": "云创精选创作者",
+      "originTag": "云创精选库",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "云创精选库 · 创意预设（Schema 0310），通用创意风格调色，适合多题材尝试"
+    },
+    {
+      "name": "PrimaryPop_Gilmar_832acf.NP3",
+      "sha256": "9f9bc867ac64368564dc52ebd83c27526a31c1317334d221cc41eec502dc7218",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2024.11.21摄影师Gilmar Smith\\PrimaryPop Gilmar.NP3"
+      ],
+      "displayName": "PrimaryPop Gilmar",
+      "creator": "Gilmar Smith",
+      "sourceTag": "摄影师/UP主 · Gilmar Smith",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "Color Splash可为各种色相瞬间添加柔和而鲜艳的饱和度，使照片色彩生动且均衡。"
+    },
+    {
+      "name": "PurpleM_LUIZCLAS_b46abb.NP3",
+      "sha256": "8745b22fdfc221fa92473ffd4e72ca226c46b81dde0e29dd89a7ab4a8f829a9c",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2024.10.24人像摄影师 LUIZCLAS\\PurpleM LUIZCLAS.NP3"
+      ],
+      "displayName": "PurpleM LUIZCLAS",
+      "creator": "LUIZCLAS",
+      "sourceTag": "摄影师/UP主 · LUIZCLAS",
+      "usage": "人像肤色优化与温柔光影表现",
+      "description": "Red Mood色彩方案的灵感来源于香港电影美学，利用红色的基调，构建一种忧郁且浪漫的情感，展现20世纪60年代的氛围。"
+    },
+    {
+      "name": "QUIET_Nagisa_716ea6.NP3",
+      "sha256": "54ec29d9398244df8c46f32582ecac07f650267dae8cc5fe04bb970b214e7efa",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/26.2.25新增滤镜五个\\QUIET_Nagisa\\QUIET_Nagisa.NP3"
+      ],
+      "displayName": "QUIET_Nagisa",
+      "creator": "Nagisa",
+      "sourceTag": "云创社区更新",
+      "usage": "日系清新淡彩，适合日常随拍与淡雅光影",
+      "description": "云创社区更新 · 日系风格预设，日系清新淡彩，适合日常随拍与淡雅光影"
+    },
+    {
+      "name": "redm_luizclas.NP3",
+      "sha256": "584f82bad501871fffe56717f678762696354bccf354274ee663e9ab2fa8fcaa",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/redm luizclas.NP3"
+      ],
+      "displayName": "redm luizclas",
+      "creator": "LUIZCLAS",
+      "originTag": "摄影师/UP主 · LUIZCLAS",
+      "sourceTag": "云创灵活色彩",
+      "usage": "电影感与视频调色，增强画面叙事氛围",
+      "description": "Red Mood色彩方案的灵感来源于香港电影美学，利用红色的基调，构建一种忧郁且浪漫的情感，展现20世纪60年代的氛围。"
+    },
+    {
+      "name": "rose_old_film_hina.NP3",
+      "sha256": "2a00641ffda460ae5184bef8fd0f34b8d0f1d5ce2d890a6a1de6fbfb56532dce",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/rose old film hina.NP3"
+      ],
+      "displayName": "rose old film hina",
+      "creator": "Fujikawa hinano",
+      "originTag": "摄影师/UP主 · Fujikawa hinano",
+      "sourceTag": "云创灵活色彩",
+      "usage": "复古胶片怀旧色调，适合日常与人像记录",
+      "description": "此色彩方案采用洋红色调，给人一种使用过期胶卷所拍画面的印象。我想通过照片营造出一种褪色而又令人难忘的场景。"
+    },
+    {
+      "name": "setouchiblue_noci.NP3",
+      "sha256": "8cb0fba31ff25f7434d7f1c753f5d3e1e1ed41784539770a6ec4adc6bdd0bad3",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/setouchiblue noci.NP3"
+      ],
+      "displayName": "setouchiblue noci",
+      "creator": "Noci Kosho",
+      "originTag": "摄影师/UP主 · Noci Kosho",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "SetouchiBlue_Noci创建此色彩方案时，我希望它能充分体现“如濑户内海*般的平静柔和”，充分诠释了我的个人喜好。"
+    },
+    {
+      "name": "shadefall_brittany.NP3",
+      "sha256": "aaec449c1518b1097077173f6667aed39ced64ef77d8a6b49c621821df628534",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/shadefall brittany.NP3"
+      ],
+      "displayName": "shadefall brittany",
+      "creator": "Brittany Eliza Kunkel",
+      "originTag": "摄影师/UP主 · Brittany Eliza Kunkel",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "MoodyGr_BrittanyK该色彩方案强化了深邃、沉稳的绿色，让图像显得丰富且具有氛围感。"
+    },
+    {
+      "name": "sky_mistfilm_hinano.NP3",
+      "sha256": "b2d9b01ed879a45eec531d0228fb02a850ad7b823a2860214b95404ced6da01a",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/sky mistfilm hinano.NP3"
+      ],
+      "displayName": "sky mistfilm hinano",
+      "creator": "Fujikawa hinano",
+      "originTag": "摄影师/UP主 · Fujikawa hinano",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "此色彩方案采用洋红色调，给人一种使用过期胶卷所拍画面的印象。我想通过照片营造出一种褪色而又令人难忘的场景。"
+    },
+    {
+      "name": "soft_vivid_vijay.NP3",
+      "sha256": "0220d05d084f3b8e680355821eba228f283d9494ac4fbfbcf22ca9043e6b061f",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "日系清新",
+      "sourcePaths": [
+        "云创色彩预设（库里）/soft vivid vijay.NP3"
+      ],
+      "displayName": "soft vivid vijay",
+      "creator": "婚礼Vijay Eesam",
+      "originTag": "摄影师/UP主 · 婚礼Vijay Eesam",
+      "sourceTag": "云创灵活色彩",
+      "usage": "人像肤色优化与温柔光影表现",
+      "description": "色彩方案“Soft Vivid”具有出色的优化校准效果，在保持优雅和氛围的同时，能够轻微加强自然色调，温和地突出绿色，保留柔和的光线效果…"
+    },
+    {
+      "name": "softfilm_leno.NP3",
+      "sha256": "b93eade0b6468c28d94659a92601752151a6150cb648d5edb6cbfa1eba059754",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/softfilm leno.NP3"
+      ],
+      "displayName": "softfilm leno",
+      "creator": "内容创作者 Leno Cainelli",
+      "originTag": "摄影师/UP主 · 内容创作者 Leno Cainelli",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "Soft Film色彩方案使用柔和的对焦、微妙的色彩触感和平缓的对比度，赋予照片一种优雅而梦幻的氛围。"
+    },
+    {
+      "name": "softglow_harpreet.NP3",
+      "sha256": "386409e289a1665487902351685a45eb17d5f283aec88339f7227d2c26917526",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "日系清新",
+      "sourcePaths": [
+        "云创色彩预设（库里）/softglow harpreet.NP3"
+      ],
+      "displayName": "softglow harpreet",
+      "creator": "Harpreet Singh",
+      "originTag": "摄影师/UP主 · Harpreet Singh",
+      "sourceTag": "云创灵活色彩",
+      "usage": "人像肤色优化与温柔光影表现",
+      "description": "SOFT GLOW AURA色彩方案旨在为您的影像赋予宁静优雅的粉彩色调。建议将其应用于米色舒缓的背景或是柔和的色调场景中。"
+    },
+    {
+      "name": "summershine_do.NP3",
+      "sha256": "6af069753603335fd2880c19d3bb834a864c2cc1cfd258958ad90ea6a1187537",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/summershine do.NP3"
+      ],
+      "displayName": "summershine do",
+      "creator": "Dondre Green",
+      "originTag": "摄影师/UP主 · Dondre Green",
+      "sourceTag": "云创灵活色彩",
+      "usage": "人像肤色优化与温柔光影表现",
+      "description": "Summertime Shine色彩方案使用温暖的黄色和橙色调，营造出一种复古且令人难忘的夏日感觉。"
+    },
+    {
+      "name": "Summertime_Zerletti_b495ad.NP3",
+      "sha256": "ff74272b94bcfe26bf9438283485230bbc4ab46eb27998b7df82edb52f353dd9",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2025.9.25摄影师、内容创作者、图书作者Marcello Zerletti\\Summertime Zerletti.NP3"
+      ],
+      "displayName": "Summertime Zerletti",
+      "creator": "Marcello Zerletti",
+      "sourceTag": "摄影师/UP主 · Marcello Zerletti",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "这种外观赋予图像略带柔和、梦幻般的风格，带有微妙的复古感。色彩柔和饱满，尤其是绿色和蓝色。"
+    },
+    {
+      "name": "sunkissedcool.NP3",
+      "sha256": "1b0b37b884574266b7fbb2cf3565a7011da48551a80e1146fdded0ddc11335fb",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/sunkissedcool.NP3"
+      ],
+      "displayName": "sunkissedcool",
+      "creator": "旅行、生活方式Julia Nimke",
+      "originTag": "摄影师/UP主 · 旅行、生活方式Julia Nimke",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "Sunkissed Warmth是一种优美的怀旧色彩方案，它将中间色调和阴影转化为舒适的橙色调，能极好地为您的图像添加一种模拟感和温暖氛…"
+    },
+    {
+      "name": "sunkisssedwarm.NP3",
+      "sha256": "f7575f53f0b0d86f98dda815ba8d04a81baebfec34444aed2fc3ce33f3ad1739",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/sunkisssedwarm.NP3"
+      ],
+      "displayName": "sunkisssedwarm",
+      "creator": "旅行、生活方式Julia Nimke",
+      "originTag": "摄影师/UP主 · 旅行、生活方式Julia Nimke",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "Sunkissed Warmth是一种优美的怀旧色彩方案，它将中间色调和阴影转化为舒适的橙色调，能极好地为您的图像添加一种模拟感和温暖氛…"
+    },
+    {
+      "name": "sunlight_happy_da.NP3",
+      "sha256": "6f9cd8aa625d8349bb16d55a7b64ad72c77ed0a60a8555748228e3c5211ca3af",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/sunlight happy da.NP3"
+      ],
+      "displayName": "sunlight happy da",
+      "creator": "DAnn",
+      "originTag": "秋日氛围 · DAnn",
+      "sourceTag": "云创灵活色彩",
+      "usage": "秋日暖调氛围精选，自然风光、建筑旅行与秋日季节氛围",
+      "description": "秋日氛围 · DAnn · 风光风格预设，秋日暖调氛围精选，自然风光、建筑旅行与秋日季节氛围"
+    },
+    {
+      "name": "sunsetfilm_jkboy.NP3",
+      "sha256": "bd2cf970979bfdf15f125ef46fd0ff233fd576029d41effdeec4708af1e083bd",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/sunsetfilm jkboy.NP3"
+      ],
+      "displayName": "sunsetfilm jkboy",
+      "creator": "人像Jatenipat Ketpradit (JKBoy)",
+      "originTag": "摄影师/UP主 · 人像Jatenipat Ketpradit (JKBoy)",
+      "sourceTag": "云创灵活色彩",
+      "usage": "人像肤色优化与温柔光影表现",
+      "description": "这种优化校准非常适合日落时分的人像拍摄，能加强暖橙色调，同时弱化不必要的色彩，并添加戏剧性色调，从而获得更加精致且颇具魅力的效果。"
+    },
+    {
+      "name": "sunsetglow_mikan.NP3",
+      "sha256": "877a7c1d0051c3cf06eef1ebe66e2d33da87bd628d999f68eb9036f20a343e3d",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/sunsetglow mikan.NP3"
+      ],
+      "displayName": "sunsetglow mikan",
+      "creator": "云创社区",
+      "originTag": "秋日氛围 · 云创社区",
+      "sourceTag": "云创灵活色彩",
+      "usage": "秋日暖调氛围精选，自然风光、建筑旅行与秋日季节氛围",
+      "description": "秋日氛围 · 云创社区 · 风光风格预设，秋日暖调氛围精选，自然风光、建筑旅行与秋日季节氛围"
+    },
+    {
+      "name": "sunsetreaet_baek.NP3",
+      "sha256": "845912fe587dcd090f56f8948803819e10404172a37df032bb2130da490cc968",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/sunsetreaet baek.NP3"
+      ],
+      "displayName": "sunsetreaet baek",
+      "creator": "设计师 Baek Jaekwang",
+      "originTag": "摄影师/UP主 · 设计师 Baek Jaekwang",
+      "sourceTag": "云创灵活色彩",
+      "usage": "自然风光、建筑旅行与秋日季节氛围",
+      "description": "Sunset Reset是一个以“冰冷数字世界中的心灵家园”为主题的色彩方案，它可为您的照片营造出一种温暖、柔和而舒缓的氛围。"
+    },
+    {
+      "name": "t&o_brandonw.NP3",
+      "sha256": "1b4e7591203a4326dc91835945553aee5df39094c16565467b97628ecec0a33b",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/t&o brandonw.NP3"
+      ],
+      "displayName": "t&o brandonw",
+      "creator": "Brandon Woelfel",
+      "originTag": "摄影师/UP主 · Brandon Woelfel",
+      "sourceTag": "云创灵活色彩",
+      "usage": "人像肤色优化与温柔光影表现",
+      "description": "Cinematic Blue色彩方案非常适合在蓝调时段拍摄带有环境的镜头。当您追求电影氛围的时刻，它的效果极佳。"
+    },
+    {
+      "name": "tenderclera.NP3",
+      "sha256": "4a4665eca8d71848bc09c1279e8e7412e4c16c3076b4d5aa09608cebfba00e33",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/tenderclera.NP3"
+      ],
+      "displayName": "tenderclera",
+      "creator": "Fuka Kamata",
+      "originTag": "摄影师/UP主 · Fuka Kamata",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "TenderClear_FukaK该色彩方案是基于我自己柔和而具透明感的摄影风格而创建的。以强调蓝色和绿色的色彩为基础，阴影略带蓝色调。"
+    },
+    {
+      "name": "textured_docmntry.NP3",
+      "sha256": "b5a749b33523c69e404cdce80fa4ba1891fbba4e49811e72fa87c24b7553acb8",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/textured docmntry.NP3"
+      ],
+      "displayName": "textured docmntry",
+      "creator": "影视飓风",
+      "originTag": "摄影师/UP主 · 影视飓风",
+      "sourceTag": "云创灵活色彩",
+      "usage": "电影感与视频调色，增强画面叙事氛围",
+      "description": "TexturedDocmntry_MS这种色彩配方适合旅游中的人文纪实拍摄，适用于颜色丰富的建筑物和街景人文等，它对于提升画面的反差和提…"
+    },
+    {
+      "name": "turquoise_blue_yu.NP3",
+      "sha256": "b125d4cf8ad4ad26580b9e1f1cdde75dd90c878f33aac9bc575b409bf05e7b72",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/turquoise blue yu.NP3"
+      ],
+      "displayName": "turquoise blue yu",
+      "creator": "云创精选创作者",
+      "originTag": "云创精选库",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "云创精选库 · 创意预设（Schema 0310），通用创意风格调色，适合多题材尝试"
+    },
+    {
+      "name": "Turquoise_Blue_Yuki_0ed6e1.NP3",
+      "sha256": "cec9a1a21f967038902a2e6daf5195dc1dc9d787d0304ecae5331f45942fc509",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "官方创作",
+      "originGroup": "官方创作",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/9个云创滤镜\\Turquoise_Blue_Yuki.NP3"
+      ],
+      "displayName": "Turquoise_Blue_Yuki",
+      "creator": "Yuki",
+      "sourceTag": "云创社区更新",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "云创社区更新 · 胶片风格预设，通用创意风格调色，适合多题材尝试"
+    },
+    {
+      "name": "USAFilmBW_Vincent_a96730.NP3",
+      "sha256": "ba9d8e37d12f7d59a7790a652f7185e0942580c3c55030245ed1bcf4d06a4f37",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "黑白胶片",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2025.2.19摄影师、作家Vincent Versace\\USAFilmBW Vincent.NP3"
+      ],
+      "displayName": "USAFilmBW Vincent",
+      "creator": "Vincent Versace",
+      "sourceTag": "摄影师/UP主 · Vincent Versace",
+      "usage": "黑白单色纪实、建筑与高反差光影创作",
+      "description": "BritFilmBW_Vincent黒白摄影一直是我的最爱。当我使用黒白胶片拍摄时，没有放之四海而皆准的解决方案。"
+    },
+    {
+      "name": "Vibrant_Lamoureux_1390e6.NP3",
+      "sha256": "9548f5866c79bcd040102ad87e06b173711b8ccbd136b8d6e25c0fef1f0f8345",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2025.9.25制片人、摄影师Francois Lamoureux\\Vibrant Lamoureux.NP3"
+      ],
+      "displayName": "Vibrant Lamoureux",
+      "creator": "Francois Lamoureux",
+      "sourceTag": "摄影师/UP主 · Francois Lamoureux",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "该色彩方案专为寻求充满力量与生机的电影观感的创作者而设计，灵感来自电影中使用的复古胶片卷的色调。"
+    },
+    {
+      "name": "vintage_a_brittanyk.NP3",
+      "sha256": "80129ed6d97807540db8a7274d8845c7371843bb7d8b12cf4437c5e3f5a3c1fa",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/vintage a brittanyk.NP3"
+      ],
+      "displayName": "vintage a brittanyk",
+      "creator": "云创社区",
+      "originTag": "秋日氛围 · 云创社区",
+      "sourceTag": "云创灵活色彩",
+      "usage": "秋日暖调氛围精选，自然风光、建筑旅行与秋日季节氛围",
+      "description": "秋日氛围 · 云创社区 · 风光风格预设，秋日暖调氛围精选，自然风光、建筑旅行与秋日季节氛围"
+    },
+    {
+      "name": "VINTAGE_FILM_Ludwig_1587a2.NP3",
+      "sha256": "8629373e6a11dfd67ac6406cc14de393145981f2331d74eb701670a41e9ca3ed",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/更新至25.12.10（三个）\\VINTAGE FILM_Ludwig\\VINTAGE FILM_Ludwig.NP3"
+      ],
+      "displayName": "VINTAGE FILM_Ludwig",
+      "creator": "Ludwig",
+      "sourceTag": "云创社区更新",
+      "usage": "复古胶片怀旧色调，适合日常与人像记录",
+      "description": "云创社区更新 · 复古风格预设，复古胶片怀旧色调，适合日常与人像记录"
+    },
+    {
+      "name": "VINTAGEFla_Fuji_51fdaf.NP3",
+      "sha256": "dfa1edf95be99fd4db866166b7478dfc35d6e32f1fda312579ede3b582497b8d",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2025.9.25摄影师Kazu Fujisawa\\VINTAGEFla Fuji.NP3"
+      ],
+      "displayName": "VINTAGEFla Fuji",
+      "creator": "Kazu Fujisawa",
+      "sourceTag": "摄影师/UP主 · Kazu Fujisawa",
+      "usage": "复古胶片怀旧色调，适合日常与人像记录",
+      "description": "该色彩方案本于我自己的摄影风格，通常具有深沉、复古的范儿。它能产生强烈、独特的色彩，但用途极为广泛。"
+    },
+    {
+      "name": "vintagem_tsakai.NP3",
+      "sha256": "a9888e7ba4dafdee202cda8dcb3fedaabc85cafa65f2f888fa7ecc820fbdea6c",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/vintagem tsakai.NP3"
+      ],
+      "displayName": "vintagem tsakai",
+      "creator": "Takahiro Sakai",
+      "originTag": "摄影师/UP主 · Takahiro Sakai",
+      "sourceTag": "云创灵活色彩",
+      "usage": "人像肤色优化与温柔光影表现",
+      "description": "Pastel Nostalgia色彩方案为您的图像披上一层浅黄色调的面纱，引发一种微妙的怀旧和温暖感。"
+    },
+    {
+      "name": "VINTAGEPort_Fuji_ad40b6.NP3",
+      "sha256": "43aa6c1cc6f6f0cac1c22486722aa8bef71052c9840422a82e8c397905be9d16",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2025.9.25摄影师Kazu Fujisawa\\VINTAGEPort Fuji.NP3"
+      ],
+      "displayName": "VINTAGEPort Fuji",
+      "creator": "Kazu Fujisawa",
+      "sourceTag": "摄影师/UP主 · Kazu Fujisawa",
+      "usage": "复古胶片怀旧色调，适合日常与人像记录",
+      "description": "该色彩方案本于我自己的摄影风格，通常具有深沉、复古的范儿。它能产生强烈、独特的色彩，但用途极为广泛。"
+    },
+    {
+      "name": "VintageTouch_Amy_25e1aa.NP3",
+      "sha256": "82e334b74a16a8f3afd06acb9919d49efe1ca3af2560707a7707eccfaa45e290",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/26.9.4更新 （两个）\\VintageTouch_Amy\\VintageTouch_Amy.NP3"
+      ],
+      "displayName": "VintageTouch_Amy",
+      "creator": "Amy",
+      "sourceTag": "云创社区更新",
+      "usage": "复古胶片怀旧色调，适合日常与人像记录",
+      "description": "云创社区更新 · 复古风格预设，复古胶片怀旧色调，适合日常与人像记录"
+    },
+    {
+      "name": "vintagevibe_prest.NP3",
+      "sha256": "80d9bd7f210f3f55480b4fbb928763b94c3c26a4364ff20d896ab37d75c1cce3",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/vintagevibe prest.NP3"
+      ],
+      "displayName": "vintagevibe prest",
+      "creator": "内容创作者Preston Luke",
+      "originTag": "摄影师/UP主 · 内容创作者Preston Luke",
+      "sourceTag": "云创灵活色彩",
+      "usage": "复古胶片怀旧色调，适合日常与人像记录",
+      "description": "VintageVibe_Preston这是一种复古且具有电影感的色彩方案，通过沉稳的绿色调和舒适的暖色调，自然地营造出怀旧氛围。"
+    },
+    {
+      "name": "vitality_film_pman.NP3",
+      "sha256": "980ff2d2de250f347009d61079be1ee889bb3b925e49b0b35c5e9aa143ab14c1",
+      "favorite": true,
+      "favoriteName": "03_vitality_film_pman.NP3",
+      "group": "精选 10 款日常",
+      "originGroup": "更新与季节合集",
+      "collection": "电影与负片",
+      "sourcePaths": [
+        "云创色彩预设（库里）/vitality film pman.NP3"
+      ],
+      "displayName": "vitality film pman",
+      "creator": "芒果小明",
+      "originTag": "摄影师/UP主 · 芒果小明",
+      "sourceTag": "云创灵活色彩",
+      "usage": "模拟经典胶片色彩与暗部颗粒质感",
+      "description": "该色彩方案模拟了胶片的风格，对比度适中，色彩较浓郁。"
+    },
+    {
+      "name": "warm_street_ben.NP3",
+      "sha256": "5dcf969ef130443ea2fae42027db15800eb2c58d96b4ce8ca2cf69bda6c26429",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "风光街拍",
+      "sourcePaths": [
+        "云创色彩预设（库里）/warm street ben.NP3"
+      ],
+      "displayName": "warm street ben",
+      "creator": "包恩在拍照",
+      "originTag": "摄影师/UP主 · 包恩在拍照",
+      "sourceTag": "云创灵活色彩",
+      "usage": "街头抓拍、城市人文与纪实扫街",
+      "description": "扫街光影暖调 这个方案非常适合色彩浓郁的风景画面以及日常光影的街头影像，是一种浓郁但不明艳，具有独特氛围感的暖蓝色，意在把平淡的色彩画面…"
+    },
+    {
+      "name": "warmdimlight_lu.NP3",
+      "sha256": "3b3a55d016485725f311dbc20eb9417606362186143559c4814ab376469efb81",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/warmdimlight lu.NP3"
+      ],
+      "displayName": "warmdimlight lu",
+      "creator": "Luna Atlantis",
+      "originTag": "摄影师/UP主 · Luna Atlantis",
+      "sourceTag": "云创灵活色彩",
+      "usage": "通用创意风格调色，适合多题材尝试",
+      "description": "BlueHour_Luna蓝调时刻 高对比和高饱和度，适合晴天外景海边或者蓝调时刻的调色。"
+    },
+    {
+      "name": "warmportrait_y2.NP3",
+      "sha256": "c3ed7d80ab4b91f56b32f591454c0298c332cf4eaf8dea2b4b4e415e9153d5a7",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "人像肤色",
+      "sourcePaths": [
+        "云创色彩预设（库里）/warmportrait y2.NP3"
+      ],
+      "displayName": "warmportrait y2",
+      "creator": "Y2",
+      "originTag": "摄影师/UP主 · Y2",
+      "sourceTag": "云创灵活色彩",
+      "usage": "电影感与视频调色，增强画面叙事氛围",
+      "description": "CloudyForest_Y2这是一个电影风格的色彩方案，特别为阴天或森林中等户外场景设计。"
+    },
+    {
+      "name": "warmtoned_ptt.NP3",
+      "sha256": "5039ec776c133ceeab61fbd3f7ec62b8df454ec42817cdba880c4f375d4abc22",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "云创色彩预设（库里）/warmtoned ptt.NP3"
+      ],
+      "displayName": "warmtoned ptt",
+      "creator": "瓦子卡",
+      "originTag": "摄影师/UP主 · 瓦子卡",
+      "sourceTag": "云创灵活色彩",
+      "usage": "人像肤色优化与温柔光影表现",
+      "description": "WarmtonedPtt_Wazika适合室内棚拍和室外光线比较充足的环境，整体色彩细腻细节丰富。"
+    },
+    {
+      "name": "Winter_Hues_Eeva_823788.NP3",
+      "sha256": "29c818fde71e2f7e420e49e76328952899f95419b9ab2f71fc55a4c367cd52ab",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "UP主自创",
+      "originGroup": "UP主自创",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/博主自创\\滤镜文件\\2025.9.25自然摄影师Eeva Makinen\\Winter Hues Eeva.NP3"
+      ],
+      "displayName": "Winter Hues Eeva",
+      "creator": "Eeva Makinen",
+      "sourceTag": "摄影师/UP主 · Eeva Makinen",
+      "usage": "自然风光、建筑旅行与秋日季节氛围",
+      "description": "一种旨在加强柔和冬日色调的预设。此预设是为突显粉色天空和北极光的照片而专门设计的，以展现极光那神奇、梦幻般的质感。"
+    },
+    {
+      "name": "Yuragi-Hinami_b4e954.NP3",
+      "sha256": "c690985c79ccda36562c01cf2d9663346f49f15d0f857d31b6da48f223735121",
+      "favorite": false,
+      "favoriteName": null,
+      "group": "更新与季节合集",
+      "originGroup": "更新与季节合集",
+      "collection": "经典预设",
+      "sourcePaths": [
+        "Z8 Z9云创全滤镜（26.10.18更新)/更新至25.10.19（最新九个）\\Yuragi-Hinami.NP3"
+      ],
+      "displayName": "Yuragi-Hinami",
+      "creator": "Hinami",
+      "sourceTag": "云创社区更新",
+      "usage": "日系清新淡彩，适合日常随拍与淡雅光影",
+      "description": "云创社区更新 · 日系风格预设，日系清新淡彩，适合日常随拍与淡雅光影"
+    }
+  ],
+  "count": 161
+}

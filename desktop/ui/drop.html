@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'">
+<title>悬浮导入</title>
+<link rel="stylesheet" href="drop.css">
+</head>
+<body>
+<button id="drop" type="button" title="打开 Nikon Flow。拖入 RAW 或 NP3 可导入，右键隐藏" aria-label="打开 Nikon Flow 或拖放 RAW 和 NP3">
+  <img src="../../assets/icon.svg" alt="">
+  <span class="indicator" aria-hidden="true"></span>
+</button>
+<span id="status" role="status" aria-live="polite"></span>
+<script src="drop.js"></script>
+</body>
+</html>

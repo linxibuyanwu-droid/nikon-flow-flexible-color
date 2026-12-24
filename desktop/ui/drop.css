@@ -1,0 +1,12 @@
+:root{color-scheme:light;--capsule:#f7f7f7;--rim:#d7d7d7;--dot:#6f7680;--active:#346fc5}
+:root[data-theme=dark]{color-scheme:dark;--capsule:#252525;--rim:#555;--dot:#b1b7bf;--active:#91baff}
+body{margin:0;width:100vw;height:100vh;display:grid;place-items:center;background:transparent;overflow:hidden}
+#drop{box-sizing:border-box;width:46px;height:84px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;border-radius:999px;border:1px solid var(--rim);background:var(--capsule);box-shadow:0 3px 8px #0005;cursor:pointer;touch-action:none;user-select:none}
+#drop img{width:30px;height:30px;border-radius:50%;pointer-events:none}
+#drop .indicator{width:4px;height:12px;border-radius:999px;background:var(--dot);pointer-events:none}
+#drop.drag,#drop:hover,#drop:focus-visible{border-color:var(--active)}
+#drop.drag .indicator,#drop.busy .indicator,#drop.done .indicator{background:var(--active)}
+#drop.busy .indicator{animation:pulse 700ms ease-in-out infinite alternate}
+#drop.error .indicator{background:#db5359}
+@keyframes pulse{to{opacity:.3}}
+#status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

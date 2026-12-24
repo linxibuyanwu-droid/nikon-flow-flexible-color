@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "role": "color-bridge",
+  "apiVersion": 1,
+  "minAppVersionCode": 597,
+  "localMode": "libraw-approximate-raw",
+  "officialMode": "windows-nikon-sdk",
+  "officialRenderReady": false,
+  "pairUri": "nfpair://v2",
+  "executablePayload": false,
+  "entries": ["instant-backup", "plain-backup", "filter-backup", "monitor", "local-editor"],
+  "note": "资源包启用新APK的Windows配对入口，不包含官方SDK或LibRaw二进制。官方显影能否使用必须以连接后主机健康检查为准。"
+}
