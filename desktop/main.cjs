@@ -1532,7 +1532,7 @@ function bind(channel, fn, window = () => null) {
  initZ30Sdk();
  initSdkLut();
  const snapshot=app.isPackaged?path.resolve(path.dirname(app.getPath('exe')),'../BundledCloudArchive'):path.resolve(__dirname,'../assets/bundled-cloud-archive');
- const cloudDir=fs.existsSync(snapshot)||app.isPackaged?snapshot:null;
+ const cloudDir=fs.existsSync(snapshot)?snapshot:null;
  const bundledFilterDir = cloudDir?null:[path.resolve(path.dirname(app.getPath('exe')), '../BundledFilters'), path.resolve(__dirname, '../../../../滤镜包/全部滤镜_原版NP3')].find(x => fs.existsSync(x));
 
  queue = new Queue(path.join(root, 'jobs.json'), async job => {
