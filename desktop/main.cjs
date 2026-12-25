@@ -16,6 +16,7 @@ const { createNp3LutConverter } = require('./np3-lut-converter.cjs');
 const { createSdkLutRuntime } = require('./sdk-lut-runtime.cjs');
 const { exportSdkLutPack, importSdkLutPack } = require('./sdk-lut-pack.cjs');
 const { registerLutIpc } = require('./ipc-lut.cjs');
+const { createUpdateChecker, validateUpdateUrl } = require('./update-check.cjs');
 const { atomic, read, within, digest } = require('./core.cjs');
 
 if (process.platform === 'win32') app.setAppUserModelId('com.nikonflow.flexiblecolor');
@@ -1412,7 +1413,9 @@ function inspectLegacyData(directory, currentRoot) {
  const {parseNp3}=require('./np3.cjs');
  let totalBytes=0;
  const filters=oldItems.filter(item=>item?.kind==='filter').map(item=>{
-  const file=plainPath(item.file,'file');
+  const rawRef=typeof item.file==='string'?item.file:'';
+  const resolvedRef=rawRef&&!path.isAbsolute(rawRef)?path.resolve(libRoot,rawRef):rawRef;
+  const file=plainPath(resolvedRef,'file');
   if(!within(libRoot,file)||!/\.np3$/i.test(file)||fs.statSync(file).size>4*1024*1024)throw Error('旧版滤镜路径或大小无效');
   const bytes=fs.readFileSync(file);
   totalBytes+=bytes.length;
@@ -1528,7 +1531,9 @@ function bind(channel, fn, window = () => null) {
  sdk.gradedHistogram=require('./sdk-manager.cjs').gradedHistogram;
  applySdkMode();
  const bundledCandidates = [path.resolve(path.dirname(app.getPath('exe')), '../SdkRuntime'), path.resolve(__dirname, '../../../../SdkRuntime')];
- sdk.bundledRuntime = bundledCandidates.find(folder => fs.existsSync(path.join(folder, 'Bin/x64/Release/sdk-worker.exe'))) || null;
+ const detectedBundled = bundledCandidates.find(folder => fs.existsSync(path.join(folder, 'Bin/x64/Release/sdk-worker.exe'))) || null;
+ if (typeof sdk.setBundledRuntime === 'function') sdk.setBundledRuntime(detectedBundled);
+ else sdk.bundledRuntime = detectedBundled;
  initZ30Sdk();
  initSdkLut();
  const snapshot=app.isPackaged?path.resolve(path.dirname(app.getPath('exe')),'../BundledCloudArchive'):path.resolve(__dirname,'../assets/bundled-cloud-archive');
@@ -1793,7 +1798,8 @@ function bind(channel, fn, window = () => null) {
    const rel=within(library.root,item.file)?path.relative(library.root,item.file):path.join(String(item.id||crypto.randomUUID()),path.basename(item.file));
    const dst=path.join(libOut,rel);
    if(copySingle(item.file,dst,catFilterLut)){
-    exportedItems.push({...item,file:dst});
+    const relPosix=path.relative(libOut,dst).split(path.sep).join('/');
+    exportedItems.push({...item,file:relPosix});
    }
   }
   const libIdxDst=path.join(libOut,'library.json');
@@ -3029,6 +3035,26 @@ function bind(channel, fn, window = () => null) {
   journal,
   broadcast,
  });
+ const updateChecker = createUpdateChecker({
+  dataDir: root,
+  currentVersion: app.getVersion(),
+ });
+ bind('update:getState', () => updateChecker.getState(), () => main);
+ bind('update:checkNow', async opts => {
+  const force = opts?.silent === true ? false : true;
+  const res = await updateChecker.checkNow({ force });
+  if (opts?.silent === true && res?.shouldPrompt && res?.primary?.tag) {
+   updateChecker.markPrompted(res.primary.tag);
+   return { ...res, promptNow: true };
+  }
+  return { ...res, promptNow: false };
+ }, () => main);
+ bind('update:ignoreTag', tag => updateChecker.ignoreTag(tag), () => main);
+ bind('update:openUrl', async rawUrl => {
+  const safeUrl = validateUpdateUrl(rawUrl);
+  await shell.openExternal(safeUrl);
+  return { opened: true, url: safeUrl };
+ }, () => main);
  bind('np3-lut-reveal', filePath => {
   if (!filePath || !np3Lut.isKnownOutputFile(filePath)) throw Error('仅允许定位本工具生成的 .cube 输出文件');
   if (!fs.existsSync(filePath)) throw Error('输出文件已移动或不存在');

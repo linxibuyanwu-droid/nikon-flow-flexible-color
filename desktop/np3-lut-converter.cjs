@@ -401,11 +401,56 @@ function createNp3LutConverter({
   let cachedPython = null;
   let lastEmitTs = 0;
 
+  function remapDataPath(val, mode) {
+    if (typeof val !== 'string' || !val) return val;
+    if (mode === 'toRel') {
+      if (path.isAbsolute(val)) {
+        const rel = path.relative(dataRoot, val);
+        if (rel && !rel.startsWith('..') && !path.isAbsolute(rel)) return rel.split(path.sep).join('/');
+      }
+      return val;
+    }
+    if (!path.isAbsolute(val)) {
+      if (/^(lut_exports|np3-lut)[\\/]/i.test(val)) {
+        return path.resolve(dataRoot, val.replace(/[\\/]+/g, path.sep));
+      }
+      return val;
+    }
+    const m = /[\\/]NikonFlowData[\\/]((?:lut_exports|np3-lut)[\\/].+)$/i.exec(val);
+    if (m) {
+      const candidate = path.resolve(dataRoot, m[1].replace(/[\\/]+/g, path.sep));
+      const relCheck = path.relative(dataRoot, candidate);
+      if (relCheck && !relCheck.startsWith('..') && !path.isAbsolute(relCheck) && fs.existsSync(candidate)) {
+        return candidate;
+      }
+    }
+    return val;
+  }
+
+  function transformHistoryEntry(entry, mode) {
+    if (!entry || typeof entry !== 'object') return entry;
+    const out = { ...entry };
+    for (const key of ['batchDir', 'outPath', 'outputPath', 'cubePath', 'manifestPath']) {
+      if (typeof out[key] === 'string') out[key] = remapDataPath(out[key], mode);
+    }
+    if (Array.isArray(out.outputPaths)) {
+      out.outputPaths = out.outputPaths.map(p => remapDataPath(p, mode));
+    }
+    if (Array.isArray(out.outputs)) {
+      out.outputs = out.outputs.map(o => (o && typeof o === 'object'
+        ? { ...o, ...(typeof o.path === 'string' ? { path: remapDataPath(o.path, mode) } : {}) }
+        : o));
+    }
+    return out;
+  }
+
   function loadHistory() {
     try {
       if (fs.existsSync(stateFile)) {
         const parsed = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
-        if (Array.isArray(parsed?.history)) history = parsed.history.slice(0, 200);
+        if (Array.isArray(parsed?.history)) {
+          history = parsed.history.slice(0, 200).map(e => transformHistoryEntry(e, 'toAbs'));
+        }
       }
     } catch {
       history = [];
@@ -416,7 +461,8 @@ function createNp3LutConverter({
     try {
       fs.mkdirSync(storeDir, { recursive: true });
       const tmp = stateFile + '.tmp';
-      fs.writeFileSync(tmp, JSON.stringify({ history: history.slice(0, 200) }, null, 2), 'utf8');
+      const serialized = history.slice(0, 200).map(e => transformHistoryEntry(e, 'toRel'));
+      fs.writeFileSync(tmp, JSON.stringify({ history: serialized }, null, 2), 'utf8');
       fs.renameSync(tmp, stateFile);
     } catch {
       // 保留内存态，不阻断转换流程

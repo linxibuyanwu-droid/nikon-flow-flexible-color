@@ -129,6 +129,7 @@ class SdkManager {
   this.root = path.resolve(root);
   fs.mkdirSync(this.root, { recursive: true });
   const old = read(path.join(this.root, 'sdk.json'), {});
+  this.bundledRuntime = null;
   this.config = { folder: old.folder || null, status: 'unverified', version: null };
   this.localRawReady = false;
   this.activeWorkerCount = 0;
@@ -471,12 +472,30 @@ class SdkManager {
    }
  }
 
+ setBundledRuntime(folder) {
+  this.bundledRuntime = folder || null;
+  if (!this.bundledRuntime) return this.config.folder;
+  const cur = this.config.folder;
+  const isPortableMarker = cur === 'app:SdkRuntime';
+  const isStalePortable = typeof cur === 'string' &&
+   /NikonFlow-FlexibleColor-[^\\/]+[\\/]SdkRuntime[\\/]?$/i.test(cur) &&
+   path.resolve(cur).toLowerCase() !== path.resolve(this.bundledRuntime).toLowerCase();
+  if (isPortableMarker || isStalePortable) {
+   this.config = { ...this.config, folder: this.bundledRuntime };
+  }
+  return this.config.folder;
+ }
+
  commitConfig(update, markReady = false) {
   const file = path.join(this.root,'sdk.json');
   return this.withLock(this.configLocks,file,()=>{
    const next = update(this.config);
    if (!next) return;
-   atomic(file,next);
+   const disk = (this.bundledRuntime && next.folder && path.isAbsolute(next.folder) &&
+    path.resolve(next.folder).toLowerCase() === path.resolve(this.bundledRuntime).toLowerCase())
+    ? { ...next, folder: 'app:SdkRuntime' }
+    : next;
+   atomic(file,disk);
    this.config = next;
    if (markReady) this.localRawReady = true;
   });

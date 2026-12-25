@@ -32,7 +32,7 @@
       <button data-nav="files"><span aria-hidden="true">▤</span> 本地文件</button>
     </div>
     <div class="nav-group nav-group-last">
-      <button data-nav="settings"><span aria-hidden="true">⚙</span> 日志与设置</button>
+      <button data-nav="settings"><span aria-hidden="true">⚙</span> <span class="nav-output-label">日志与设置<span id="settings-update-dot" class="nav-unread-dot" hidden aria-label="发现新版本"></span></span></button>
       <button id="open-donation" type="button"><span aria-hidden="true">♥</span> 捐赠</button>
     </div>
   </nav>
@@ -548,6 +548,17 @@
         </div>
       </div>
     </div>
+    <div class="card sdk-settings-card collab-settings-card" id="update-check-card">
+      <div class="card-heading"><h2>版本与多端更新</h2><span class="badge" id="update-status-badge">未检查</span></div>
+      <div class="setting">
+        <span>当前 Windows V5 版本与检查状态<small id="update-check-summary">启动后将静默检查一次静态更新清单（6 小时冷却），不会自动覆盖安装或修改用户数据。</small></span>
+        <div class="actions sync-controls">
+          <button id="update-check-now" type="button">立即检查更新</button>
+          <button id="update-open-center" type="button">打开下载中心 ↗</button>
+        </div>
+      </div>
+      <div id="update-platform-list" class="update-platform-list"></div>
+    </div>
     <div class="section-heading"><h2>运行与传输日志</h2><button id="logs">打开日志目录 ↗</button></div>
     <div class="toolbar card"><input id="log-search" type="search" placeholder="搜索事件、文件或错误…" aria-label="搜索日志"><select id="log-kind" aria-label="日志类型"><option value="">全部日志</option><option value="general">运行</option><option value="transfer">传输</option><option value="render">显影</option><option value="error">包含错误</option></select><span class="muted" id="log-count"></span></div><div id="log-error" class="notice error" role="alert" hidden></div><div class="card log-list" id="logs-list"></div>
   </section>
@@ -590,6 +601,18 @@
   </div>
   <div id="tag-manage-list" class="dialog-list"></div>
   <div class="actions"><button id="tag-manage-done" type="button" autofocus>完成</button></div>
+</dialog>
+<dialog id="update-prompt-dialog" aria-labelledby="update-prompt-title">
+  <div class="card-heading"><h2 id="update-prompt-title">发现新版本</h2><button id="update-prompt-close" type="button" aria-label="关闭">×</button></div>
+  <p class="update-prompt-meta"><b id="update-prompt-version"></b></p>
+  <div id="update-prompt-notes" class="update-prompt-notes"></div>
+  <p class="muted update-prompt-sha"><span>SHA-256：</span><code id="update-prompt-sha">-</code></p>
+  <div class="actions">
+    <button id="update-prompt-ignore" type="button">忽略此版本</button>
+    <button id="update-prompt-later" type="button" autofocus>稍后</button>
+    <button id="update-prompt-repo" type="button">查看仓库</button>
+    <button id="update-prompt-download" type="button" class="primary">打开下载中心</button>
+  </div>
 </dialog>
 <dialog id="donation-dialog" aria-labelledby="donation-title">
   <div class="card-heading"><h2 id="donation-title">支持 Nikon Flow</h2><button id="donation-close" aria-label="关闭" autofocus>×</button></div>

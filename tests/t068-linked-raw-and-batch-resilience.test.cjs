@@ -49,7 +49,7 @@ test('T068 原位 RAW 与 NKSC 保留原片，发送手机时单独生成中转�
  const rawPath=path.join(home,'photo.NEF');
  fs.writeFileSync(rawPath,'摄影原片');
  const sha=await digest(rawPath);
- const np3Path=path.resolve(__dirname,'../../../.tmp/t068-pc/baseline/BundledFilters/07_FUFU_Cinematic_Contrast.np3');
+ const np3Path=path.join(__dirname,'../assets/bundled-cloud-archive/np3/At Dusk_Woo.NP3');
  const iccPath=path.join(home,'sRGB.icm');
  const icc=Buffer.alloc(128);icc.write('RGB ',16);icc.write('acsp',36);fs.writeFileSync(iccPath,icc);
  const output=path.join(home,'output');
@@ -106,7 +106,7 @@ test('T068 OpenSession 短重试成功，持续失败的单张不污染同批',a
    flags_verified:true,max_difference:0,parameters}));
   return {stdout:'NP3_OUTPUT_SUCCESS',stderr:''};
  };
- const np3Path=path.resolve(__dirname,'../../../.tmp/t068-pc/baseline/BundledFilters/07_FUFU_Cinematic_Contrast.np3');
+ const np3Path=path.join(__dirname,'../assets/bundled-cloud-archive/np3/At Dusk_Woo.NP3');
  const out=await sdk.runExportJob({rawPaths,np3Path,formats:'raw_nksc_only',routing:{rawTarget:'pc',pcOutputDir:dir}});
  assert.deepEqual([...attempts],[['retry',2],['broken',2],['later',1]]);
  assert.deepEqual(out.results.map(r=>r.source.name),['retry.NEF','later.NEF']);

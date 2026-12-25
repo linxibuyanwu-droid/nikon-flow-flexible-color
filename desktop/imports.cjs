@@ -344,11 +344,38 @@ class Library {
   this.log = log;
   fs.mkdirSync(root, { recursive: true });
   this.index = path.join(root, 'library.json');
-  this.items = read(this.index, []);
+  this.items = read(this.index, []).map(item => this.hydrateItem(item));
+ }
+
+ hydrateItem(item) {
+  if (!item || typeof item !== 'object' || item.linked || typeof item.file !== 'string' || !item.file) return item;
+  const raw = item.file;
+  if (!path.isAbsolute(raw)) {
+   const resolved = path.resolve(this.root, raw);
+   if (within(this.root, resolved)) return { ...item, file: resolved };
+   return item;
+  }
+  if (!within(this.root, raw)) {
+   const m = /[\\/]NikonFlowData[\\/]library[\\/](.+)$/i.exec(raw);
+   if (m) {
+    const candidate = path.resolve(this.root, m[1].replace(/[\\/]+/g, path.sep));
+    if (within(this.root, candidate) && fs.existsSync(candidate)) return { ...item, file: candidate };
+   }
+  }
+  return item;
+ }
+
+ serializeItem(item) {
+  if (!item || typeof item !== 'object' || item.linked || typeof item.file !== 'string' || !item.file) return item;
+  if (path.isAbsolute(item.file) && within(this.root, item.file)) {
+   const rel = path.relative(this.root, item.file).split(path.sep).join('/');
+   if (rel && !rel.startsWith('..')) return { ...item, file: rel };
+  }
+  return item;
  }
 
  save() {
-  atomic(this.index, this.items);
+  atomic(this.index, this.items.map(item => this.serializeItem(item)));
  }
 
  list() {

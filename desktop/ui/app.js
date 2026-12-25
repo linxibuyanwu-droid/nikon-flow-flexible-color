@@ -3711,3 +3711,127 @@ const histogramResize=()=>{
 new ResizeObserver(histogramResize).observe(histogramHost);
 window.addEventListener('resize',histogramResize);
 
+// --- 多端静态清单更新检查（静默启动 3s 后检查 + 红点 + 单次弹窗 + 设置页卡片） ---
+(function initMultiPlatformUpdateCheck(){
+ if(!flow.updateGetState||!flow.updateCheckNow)return;
+ const dot=$('#settings-update-dot');
+ const badge=$('#update-status-badge');
+ const summary=$('#update-check-summary');
+ const list=$('#update-platform-list');
+ const checkBtn=$('#update-check-now');
+ const centerBtn=$('#update-open-center');
+ const dlg=$('#update-prompt-dialog');
+ let lastState=null;
+
+ const fmtTime=isoOrMs=>{
+  if(!isoOrMs)return '未知';
+  const d=new Date(isoOrMs);
+  return Number.isNaN(d.getTime())?'未知':d.toLocaleString('zh-CN',{hour12:false});
+ };
+ const openSafe=url=>{
+  if(!url||!flow.updateOpenUrl)return;
+  flow.updateOpenUrl(url).catch(err=>toast(errorText(err)));
+ };
+
+ function renderUpdateState(st){
+  if(!st)return;
+  lastState=st;
+  if(dot)dot.hidden=!st.hasUpdate;
+  if(badge){
+   if(st.hasUpdate)badge.textContent='发现新版本 '+st.primary.tag;
+   else if(st.updateAvailable&&st.ignoredTag===st.primary?.tag)badge.textContent='已忽略 '+st.primary.tag;
+   else if(st.lastCheckedMs>0&&!st.lastError)badge.textContent='已检查';
+   else if(st.lastError)badge.textContent='离线 / 暂不可用';
+   else badge.textContent='未检查';
+  }
+  if(summary){
+   const cur='当前版本：v'+String(st.currentVersion||'');
+   const last=st.lastCheckedMs>0?'最近检查：'+fmtTime(st.lastCheckedMs):'尚未完成在线检查';
+   const note=st.lastError?'（最近失败：'+st.lastError+'）':'（仅打开下载中心，不自动覆盖安装或修改用户数据）';
+   summary.textContent=[cur,last,note].join(' · ');
+  }
+  if(list){
+   const platforms=Array.isArray(st.platforms)&&st.platforms.length?st.platforms:[
+    {name:'nikon-flow-flexible-color',label:'Windows V5 桌面端',hasRelease:false,pushedAt:null,repoUrl:st.repoUrl},
+    {name:'nikon-flow-linux-arm64',label:'Linux ARM64 服务端',hasRelease:false,pushedAt:null,repoUrl:'https://github.com/linxibuyanwu-droid/nikon-flow-linux-arm64'},
+    {name:'nikon-flow-android',label:'Android 客户端',hasRelease:false,pushedAt:null,repoUrl:'https://github.com/linxibuyanwu-droid/nikon-flow-android'}
+   ];
+   list.replaceChildren(...platforms.map(p=>{
+    const row=document.createElement('div');
+    row.className='update-platform-row';
+    const info=document.createElement('div');
+    const title=document.createElement('strong');
+    title.textContent=p.label||p.name;
+    const meta=document.createElement('small');
+    if(p.hasRelease&&p.tag){
+     const tagText=p.isNewer?'发现新版本 '+p.tag:'最新 Release：'+p.tag;
+     const pub=p.publishedAt?' · 发布于 '+fmtTime(p.publishedAt):'';
+     meta.textContent=tagText+pub;
+    }else{
+     const pushed=p.pushedAt?'最近推送：'+fmtTime(p.pushedAt):'暂无已发布信息';
+     meta.textContent='暂无 Release（仅源码） · '+pushed;
+    }
+    info.append(title,meta);
+    const actions=document.createElement('div');
+    actions.className='actions';
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.textContent=p.hasRelease?'查看 Release ↗':'查看仓库 ↗';
+    btn.onclick=()=>openSafe(p.releaseUrl||p.repoUrl);
+    actions.append(btn);
+    row.append(info,actions);
+    return row;
+   }));
+  }
+ }
+
+ function showPromptIfNeeded(st){
+  if(!st?.promptNow||!st?.primary?.tag||!dlg||dlg.open)return;
+  if($('#update-prompt-title'))$('#update-prompt-title').textContent='发现新版本：'+st.primary.tag;
+  if($('#update-prompt-version'))$('#update-prompt-version').textContent='当前 v'+st.currentVersion+' → 最新 '+st.primary.tag+(st.primary.releaseTitle?' · '+st.primary.releaseTitle:'');
+  if($('#update-prompt-notes'))$('#update-prompt-notes').textContent=st.primary.releaseNotes||'暂无详细更新说明，可前往下载中心或仓库查看。';
+  if($('#update-prompt-sha'))$('#update-prompt-sha').textContent=st.primary.sha256||'请以发布页 SHA256SUMS.txt 为准';
+  try{dlg.showModal();}catch(_){}
+ }
+
+ if(checkBtn){
+  checkBtn.onclick=async()=>{
+   checkBtn.disabled=true;
+   const prevText=checkBtn.textContent;
+   checkBtn.textContent='检查中…';
+   try{
+    const st=await flow.updateCheckNow({silent:false});
+    renderUpdateState(st);
+    if(st?.ok===false)toast('检查更新失败：'+(st.lastError||'网络不可用'));
+    else if(st?.hasUpdate)toast('发现新版本 '+st.primary.tag);
+    else toast('当前已是最新状态（或暂无新 Release）');
+   }catch(_err){
+    toast('检查更新暂不可用');
+   }finally{
+    checkBtn.disabled=false;
+    checkBtn.textContent=prevText;
+   }
+  };
+ }
+ if(centerBtn)centerBtn.onclick=()=>openSafe(lastState?.downloadCenterUrl||'https://linxibuyanwu-droid.github.io/');
+ if($('#update-prompt-close'))$('#update-prompt-close').onclick=()=>dlg?.close();
+ if($('#update-prompt-later'))$('#update-prompt-later').onclick=()=>dlg?.close();
+ if($('#update-prompt-download'))$('#update-prompt-download').onclick=()=>{openSafe(lastState?.downloadCenterUrl||'https://linxibuyanwu-droid.github.io/');dlg?.close();};
+ if($('#update-prompt-repo'))$('#update-prompt-repo').onclick=()=>{openSafe(lastState?.primary?.releaseUrl||lastState?.repoUrl||'https://github.com/linxibuyanwu-droid/nikon-flow-flexible-color');dlg?.close();};
+ if($('#update-prompt-ignore'))$('#update-prompt-ignore').onclick=async()=>{
+  const tag=lastState?.primary?.tag;
+  if(tag&&flow.updateIgnoreTag){
+   try{renderUpdateState(await flow.updateIgnoreTag(tag));}catch(_){}
+  }
+  dlg?.close();
+ };
+
+ flow.updateGetState().then(renderUpdateState).catch(()=>{});
+ setTimeout(()=>{
+  flow.updateCheckNow({silent:true}).then(st=>{
+   renderUpdateState(st);
+   showPromptIfNeeded(st);
+  }).catch(()=>{});
+ },3000);
+})();
+

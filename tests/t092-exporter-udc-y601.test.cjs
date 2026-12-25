@@ -74,7 +74,7 @@ test('T092 applyUdcLuma601Lut16：校验、只读、灰阶一致性与 BT.601 �
   assert.ok(viaExporter.equals(outY601), 'exporter.maybeApplyUdc 必须使用 applyUdcLuma601Lut16');
 });
 
-test('T092 版本号 5.0.0-preview.38 契约', () => {
+test('T092 版本号 5.0.0-preview.40 契约', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '../package.json'), 'utf8'));
-  assert.equal(pkg.version, '5.0.0-preview.38');
+  assert.equal(pkg.version, '5.0.0-preview.40');
 });

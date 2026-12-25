@@ -470,6 +470,15 @@ main,.recipe,.outputs-scroll-box,.dialog-list,.log-list{scrollbar-gutter:stable}
 .device-poll-warning,.expired-cache{color:var(--danger);font-weight:700}
 .nav-output-label{position:relative}
 .sidebar .nav-unread-dot{position:absolute;top:-1px;right:-8px;width:6px;height:6px;border-radius:50%;background:#e5484d}
+.update-platform-list{display:grid;gap:8px;margin-top:10px}
+.update-platform-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.update-platform-row strong{font-size:13.5px}
+.update-platform-row small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.update-platform-row .actions{flex:none;gap:6px}
+.update-prompt-meta{margin:6px 0 8px}
+.update-prompt-notes{max-height:180px;overflow-y:auto;white-space:pre-wrap;font-size:13px;line-height:1.5;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);margin-bottom:10px}
+.update-prompt-sha{font-size:12px;word-break:break-all;margin:0 0 12px}
+.update-prompt-sha code{font-family:Consolas,monospace;font-size:11.5px}
 .tag-drag-handle{font-size:21px;cursor:grab;line-height:1;min-width:33px}
 .tag-drag-handle:active{cursor:grabbing}
 body{--window-title-height:34px;padding-top:var(--window-title-height)}

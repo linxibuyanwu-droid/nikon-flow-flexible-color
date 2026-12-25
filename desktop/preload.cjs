@@ -109,6 +109,10 @@ contextBridge.exposeInMainWorld('flow', Object.freeze({
  pair: opts => ipcRenderer.invoke('pair-code', opts),
  logs: () => ipcRenderer.invoke('logs'),
  onTransferProgress: fn => ipcRenderer.on('transfer-progress', (_, changes) => fn(changes)),
+ updateGetState: () => ipcRenderer.invoke('update:getState'),
+ updateCheckNow: opts => ipcRenderer.invoke('update:checkNow', opts),
+ updateIgnoreTag: tag => ipcRenderer.invoke('update:ignoreTag', tag),
+ updateOpenUrl: url => ipcRenderer.invoke('update:openUrl', url),
  onState: fn => {
   const listener = (_, v) => fn(v);
   ipcRenderer.on('state', listener);
