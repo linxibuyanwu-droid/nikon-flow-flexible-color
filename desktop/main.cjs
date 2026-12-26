@@ -106,6 +106,7 @@ let settings = {
  np3LutTotalWorkers: 'auto',
  np3LutParallelPresets: 'auto',
  np3LutAllowCurve: false,
+ np3LutAutoCleanCache72h: true,
  customGroups: [],
  customCollections: [],
  hiddenGroups: [],
@@ -1482,6 +1483,7 @@ function bind(channel, fn, window = () => null) {
   np3LutTotalWorkers: 'auto',
   np3LutParallelPresets: 'auto',
   np3LutAllowCurve: false,
+  np3LutAutoCleanCache72h: true,
   customGroups: [],
   customCollections: [],
   hiddenGroups: [],
@@ -1491,6 +1493,7 @@ function bind(channel, fn, window = () => null) {
  settings.autoLaunch=getAutoLaunchState();
  if (!['official', 'z30'].includes(settings.renderEngine)) settings.renderEngine = 'official';
  settings.z30Cam2nx = settings.z30Cam2nx !== false;
+ settings.np3LutAutoCleanCache72h = settings.np3LutAutoCleanCache72h !== false;
  for(const dirKey of ['workspaceDir','defaultPcOutputDir','phonePcOutputDir','lastOutputDir']){
   if(!settings[dirKey])continue;
   const remembered=rememberedDirectory(settings[dirKey],true);
@@ -1709,6 +1712,7 @@ function bind(channel, fn, window = () => null) {
    }
   }
   if (patch.np3LutAllowCurve !== undefined) settings.np3LutAllowCurve = !!patch.np3LutAllowCurve;
+  if (patch.np3LutAutoCleanCache72h !== undefined) settings.np3LutAutoCleanCache72h = !!patch.np3LutAutoCleanCache72h;
   if (patch.liveShootGapMinutes !== undefined) {
    const mins = Number(patch.liveShootGapMinutes);
    if (!Number.isInteger(mins) || mins < 1 || mins > 240) throw Error('断连新建间隔须为 1..240 分钟整数');
@@ -2967,7 +2971,8 @@ function bind(channel, fn, window = () => null) {
    sampleCount: Number(settings.np3LutSampleCount) || 100,
    totalWorkers: settings.np3LutTotalWorkers ?? 'auto',
    parallelPresets: settings.np3LutParallelPresets ?? 'auto',
-   allowCurve: Boolean(settings.np3LutAllowCurve)
+   allowCurve: Boolean(settings.np3LutAllowCurve),
+   autoCleanCache72h: settings.np3LutAutoCleanCache72h !== false
   }),
   onUpdate: snap => {
    if (main && !main.isDestroyed()) main.webContents.send('np3-lut-update', snap);
@@ -3300,6 +3305,17 @@ function bind(channel, fn, window = () => null) {
   };
   checkCloud();
   setInterval(checkCloud,86400000).unref();
+  const runNp3CacheAutoClean=()=>{
+   if(quitting||smoke||settings.np3LutAutoCleanCache72h===false)return;
+   try{
+    const res=np3Lut.cleanExpiredCache();
+    if(res&&!res.skippedBusy&&res.deletedFiles>0){
+     journal.write('render','np3lut.cache.auto_cleaned',{deletedFiles:res.deletedFiles,freedBytes:res.freedBytes,remainingFiles:res.remainingFiles});
+    }
+   }catch(_){}
+  };
+  setTimeout(runNp3CacheAutoClean,10000).unref();
+  setInterval(runNp3CacheAutoClean,6*60*60*1000).unref();
  };
  const servicesReady=new Promise((resolve,reject)=>{
   main.webContents.once('did-finish-load',()=>setImmediate(()=>initializeServices().then(resolve,reject)));

@@ -1,6 +1,6 @@
 # Nikon Flow - 灵活色彩（Windows V5） / Nikon Flow Flexible Color
 
-面向尼康 Z 系列相机（以 **Nikon Z30** 为主要实测机型）的桌面端 **RAW / `.NP3` 灵活色彩显影工作台与跨端桥接服务**（Electron + Node.js HTTPS + 独立 x64 C++ Nikon Image SDK Worker 架构，当前版本 **`v5.0.0-preview.40`**）。
+面向尼康 Z 系列相机（以 **Nikon Z30** 为主要实测机型）的桌面端 **RAW / `.NP3` 灵活色彩显影工作台与跨端桥接服务**（Electron + Node.js HTTPS + 独立 x64 C++ Nikon Image SDK Worker 架构，当前版本 **`v5.0.0-preview.41`**）。
 
 > ⚠️ **版权与合规声明**  
 > 本仓库与 Release **仅包含开源代码与纯净便携程序包（不含商业组件）**，**不包含**：
@@ -15,7 +15,7 @@
 如果你只是下载成品来使用，**不需要安装 Node.js 或 Visual Studio**，只需 3 步：
 
 ### 第 1 步：下载并解压便携版
-从本仓库 [Releases](https://github.com/linxibuyanwu-droid/nikon-flow-flexible-color/releases)（或 [Nikon Flow 下载中心](https://linxibuyanwu-droid.github.io/)）下载 **`NikonFlow-FlexibleColor-v5.0.0-preview.40-win-x64-oss.zip`** 并完整解压到本地文件夹（**不要**在压缩包里直接双击运行）。
+从本仓库 [Releases](https://github.com/linxibuyanwu-droid/nikon-flow-flexible-color/releases)（或 [Nikon Flow 下载中心](https://linxibuyanwu-droid.github.io/)）下载 **`NikonFlow-FlexibleColor-v5.0.0-preview.41-win-x64-oss.zip`** 并完整解压到本地文件夹（**不要**在压缩包里直接双击运行）。
 
 ### 第 2 步：启动程序
 双击解压目录里的 **`NikonFlow-FlexibleColor.exe`**（若被拦截或想看日志，双击 **`启动 Nikon Flow-灵活色彩.cmd`**）。
@@ -98,13 +98,14 @@ npm test
 
 - **跨端色彩桥接**：配合 [Android 版 Nikon Flow](https://github.com/linxibuyanwu-droid/nikon-flow-android) 实现局域网 HTTPS 分块上传、自动配对、任务调度与显影返图。
 - **RAW / `.NP3` 显影工作台**：支持多文件拖入、受管副本库、模糊搜索、配方锁定与成品编码导出。
+- **`NP3 → LUT` 中间缓存 `>72h` 自动清理与 UI 精简**：默认开启 `72h` 未使用中间缓存自动清理开关与「立即清理过期缓存」按钮（严禁删 `.cube`、运行中自动跳过、拒绝符号链接与目录重叠）；移除冗余手机包 UI 入口，设置页保留同源 LUT 备份与高级 `.cube` 绑定。
 - **高还原度 UDC 曲线域**：含 `978 B` UDC 曲线的 `.NP3` 在 `desktop/exporter.cjs` 中切换至 **`Rec.601 Y` 亮度域叠加**（`applyUdcLuma601Lut16`），保持 `Cb`/`Cr` 色度分量不被暗部黑位抬升歪曲。
 
 | 目录 / 文件 | 说明 |
 | --- | --- |
 | `desktop/` | Electron 主进程、HTTPS 桥接服务、`.NP3` 解析与导出逻辑 |
 | `native/` | x64 C++ Nikon Image SDK Worker 源码（`sdk-worker.cpp`） |
-| `scripts/` | `build-sdk-worker.ps1`、打包与回归工具脚本 |
+| `scripts/` | `build-sdk-worker.ps1`、`package-oss.ps1`（自动剥离生成 OSS Release 包并做合规扫描）、打包与回归工具脚本 |
 | `tests/` | 单元测试与集成测试 |
 | `docs/` | SDK 验证、UDC 可行性、桥接协议与更新记录 |
 | `resources/` | 桥接协议与接口文档（见 `resources/bridge-pack/bridge/`） |

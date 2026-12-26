@@ -60,6 +60,7 @@ contextBridge.exposeInMainWorld('flow', Object.freeze({
  np3LutRemoveHistory: id => ipcRenderer.invoke('np3-lut-remove-history', id),
  np3LutConfirmLowRes: shas => ipcRenderer.invoke('np3-lut-confirm-lowres', shas),
  np3LutDismissLowRes: () => ipcRenderer.invoke('np3-lut-dismiss-lowres'),
+ np3LutCleanCache: opts => ipcRenderer.invoke('np3-lut-clean-cache', opts),
  sdkLutList: () => ipcRenderer.invoke('sdk-lut-list'),
  sdkLutExportPack: input => ipcRenderer.invoke('sdk-lut-export-pack', input),
  sdkLutImportPack: input => ipcRenderer.invoke('sdk-lut-import-pack', input),

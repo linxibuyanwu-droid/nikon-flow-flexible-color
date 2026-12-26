@@ -147,6 +147,10 @@
     if (allowCurveCb && typeof env.allowCurve === 'boolean' && !allowCurveCb.dataset.userTouched) {
       allowCurveCb.checked = env.allowCurve;
     }
+    const autoCleanCb = q('#np3lut-auto-clean-cache');
+    if (autoCleanCb && typeof env.autoCleanCache72h === 'boolean' && !autoCleanCb.dataset.userTouched) {
+      autoCleanCb.checked = env.autoCleanCache72h;
+    }
     renderHardwareControls(env);
     renderEstimate();
   }
@@ -400,16 +404,12 @@
     return idx > 0 ? filePath.slice(0, idx) : '';
   }
 
-  function selectedPhoneSize() {
-    return Number(q('#np3lut-phone-size')?.value) === 65 ? 65 : 33;
-  }
-
   async function runExportPack(payload) {
     try {
-      const size = selectedPhoneSize();
+      const size = Number(payload?.size) === 65 ? 65 : 33;
       const res = await window.flow.sdkLutExportPack({ ...payload, size });
       if (!res || res.canceled) return;
-      window.toast?.(`已导出 ${res.count} 款 (${res.size}³ · ${formatBytesLocal(res.bytes)})：${res.outputPath}`);
+      window.toast?.(`已导出 ${res.count} 款同源 LUT 备份 (${res.size}³ · ${formatBytesLocal(res.bytes)})：${res.outputPath}`);
     } catch (err) {
       window.toast?.(err.message || String(err));
     }
@@ -465,15 +465,7 @@
       const openBatchBtn = el('button', '打开本批文件夹');
       openBatchBtn.type = 'button';
       openBatchBtn.onclick = () => window.flow.np3LutOpenDir('dir', group.batchDir).catch(err => window.toast?.(err.message));
-      const exportBatchBtn = el('button', '导出本批手机包 (.zip)');
-      exportBatchBtn.type = 'button';
-      exportBatchBtn.onclick = () => {
-        const shas = group.items.map(r => r.sha256).filter(Boolean);
-        runExportPack({ mode: 'batch', np3Sha256s: shas });
-      };
-      const gActs = el('div', null, 'actions');
-      gActs.append(exportBatchBtn);
-      gHead.append(gMeta, openBatchBtn, gActs);
+      gHead.append(gMeta, openBatchBtn);
       wrap.append(gHead);
 
       for (const rec of group.items) {
@@ -524,14 +516,6 @@
           acts.append(revealBtn, copyBtn, addBtn);
           line.append(meta, acts);
           outList.append(line);
-        }
-        if (rec.sha256 && window.flow?.sdkLutExportPack) {
-          const singleRow = el('div', null, 'actions np3lut-pack-row');
-          const singleBtn = el('button', '导出手机单文件 (.nflut)');
-          singleBtn.type = 'button';
-          singleBtn.onclick = () => runExportPack({ mode: 'single', np3Sha256: rec.sha256 });
-          singleRow.append(singleBtn);
-          outList.append(singleRow);
         }
         info.append(outList);
         item.append(info);
@@ -626,6 +610,30 @@
     });
     q('#np3lut-pick-cache')?.addEventListener('click', async () => {
       try { applyStatus(await window.flow.np3LutPickDir('cache')); } catch (err) { window.toast?.(err.message || String(err)); }
+    });
+    q('#np3lut-auto-clean-cache')?.addEventListener('change', async e => {
+      e.target.dataset.userTouched = '1';
+      const checked = Boolean(e.target.checked);
+      if (lutStatus?.env) lutStatus.env.autoCleanCache72h = checked;
+      await window.flow.setSettings?.({ np3LutAutoCleanCache72h: checked }).catch(() => {});
+      window.toast?.(checked ? '已开启 >72h 未用中间缓存自动清理（不删 .cube）' : '已关闭 >72h 未用中间缓存自动清理');
+    });
+    q('#np3lut-clean-cache-now')?.addEventListener('click', async e => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      try {
+        const res = await window.flow.np3LutCleanCache?.();
+        if (res?.skippedBusy) {
+          window.toast?.('当前转换进行中，已跳过清理以保护任务');
+        } else if (res) {
+          window.toast?.(`已清理 ${res.deletedFiles || 0} 个过期缓存文件，释放 ${formatBytesLocal(res.freedBytes || 0)}`);
+        }
+        await refreshStatus();
+      } catch (err) {
+        window.toast?.(err.message || String(err));
+      } finally {
+        btn.disabled = false;
+      }
     });
     q('#np3lut-pick-out')?.addEventListener('click', async () => {
       try { applyStatus(await window.flow.np3LutPickDir('out')); } catch (err) { window.toast?.(err.message || String(err)); }
@@ -722,8 +730,7 @@
           totalWorkers: selectedWorkerMode(),
           parallelPresets: selectedParallelMode(),
           autoImportInstant: q('#np3lut-auto-import-instant') ? Boolean(q('#np3lut-auto-import-instant').checked) : true,
-          autoExportPhonePack: Boolean(q('#np3lut-auto-export-phone')?.checked),
-          phonePackSize: Number(q('#np3lut-auto-phone-size')?.value) === 65 ? 65 : 33,
+          autoExportPhonePack: false,
         });
         applyStatus(next);
       } catch (err) {
@@ -736,8 +743,6 @@
     q('#np3lut-go-btn')?.addEventListener('click', () => {
       document.querySelector('[data-nav="np3lut"]')?.click();
     });
-    q('#np3lut-import-pack')?.addEventListener('click', () => runImportPack('pack'));
-    q('#np3lut-export-all')?.addEventListener('click', () => runExportPack({ mode: 'all' }));
     q('#sdklut-import-pack')?.addEventListener('click', () => runImportPack('pack'));
     q('#sdklut-import-cube')?.addEventListener('click', () => runImportPack('cube'));
     q('#sdklut-export-all')?.addEventListener('click', () => runExportPack({ mode: 'all' }));

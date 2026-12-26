@@ -336,6 +336,28 @@ function makeShortAsciiSubdir(tmpRoot, seed) {
   return path.join(tmpRoot, `r_${hash}`);
 }
 
+const DEFAULT_CACHE_TTL_MS = 72 * 60 * 60 * 1000;
+const CACHE_CLEAN_SUBDIRS = ['base_u16', 'filters_u16', '_tmp', '_params', '_udc'];
+
+function touchFileQuiet(filePath, nowDate = new Date()) {
+  try {
+    if (filePath && fs.existsSync(filePath)) fs.utimesSync(filePath, nowDate, nowDate);
+  } catch {}
+}
+
+function pathsOverlap(a, b) {
+  if (!a || !b) return false;
+  const na = path.resolve(a).toLowerCase();
+  const nb = path.resolve(b).toLowerCase();
+  return na === nb || na.startsWith(nb + path.sep) || nb.startsWith(na + path.sep);
+}
+
+function hasPathSegment(dirPath, targetLower) {
+  if (!dirPath) return false;
+  const parts = path.resolve(dirPath).split(/[\\/]+/).filter(Boolean).map(s => s.toLowerCase());
+  return parts.includes(targetLower);
+}
+
 function isValidCachedRender(dstNpy, nefPath, srcStat) {
   const dstMeta = dstNpy.replace(/\.npy$/i, '.json');
   if (!fs.existsSync(dstNpy) || !fs.existsSync(dstMeta)) return false;
@@ -540,6 +562,7 @@ function createNp3LutConverter({
       totalWorkersMode: rawTotal === 'auto' || rawTotal === undefined || rawTotal === null || rawTotal === '' ? 'auto' : 'manual',
       parallelPresetsMode: rawParallel === 'auto' || rawParallel === undefined || rawParallel === null || rawParallel === '' ? 'auto' : 'manual',
       allowCurve: override.allowCurve !== undefined ? Boolean(override.allowCurve) : Boolean(cfg.allowCurve),
+      autoCleanCache72h: override.autoCleanCache72h !== undefined ? Boolean(override.autoCleanCache72h) : (cfg.autoCleanCache72h !== false),
       workers: totalWorkers,
       hardware: hw,
     };
@@ -600,6 +623,7 @@ function createNp3LutConverter({
       totalWorkersMode: p.totalWorkersMode,
       parallelPresetsMode: p.parallelPresetsMode,
       allowCurve: p.allowCurve,
+      autoCleanCache72h: p.autoCleanCache72h,
       hardware: p.hardware,
       freeBytes,
       estimatedBaseMinutes: baseMin,
@@ -757,6 +781,9 @@ function createNp3LutConverter({
         return resolve({ ok: false, elapsed: 0, note: `FAIL: RAW 无法读取：${err.message}` });
       }
       if (resume && isValidCachedRender(dstNpy, nefPath, srcStat)) {
+        const nowDate = new Date();
+        touchFileQuiet(dstNpy, nowDate);
+        touchFileQuiet(dstNpy.replace(/\.npy$/i, '.json'), nowDate);
         return resolve({ ok: true, elapsed: 0, note: 'cached' });
       }
       try {
@@ -1252,7 +1279,12 @@ function createNp3LutConverter({
               baseDone++;
               if (res?.ok) {
                 baseOkKeys.add(sampleKey);
-                if (res.note === 'cached') baseCached++;
+                if (res.note === 'cached') {
+                  baseCached++;
+                  const nowDate = new Date();
+                  touchFileQuiet(dstNpy, nowDate);
+                  touchFileQuiet(dstNpy.replace(/\.npy$/i, '.json'), nowDate);
+                }
               } else if (res?.note !== 'cancelled') {
                 baseFailed++;
                 if (!firstBaseError && res?.note) firstBaseError = res.note;
@@ -1521,7 +1553,12 @@ function createNp3LutConverter({
                   ps.done++;
                   if (res?.ok) {
                     ps.okKeys.add(task.sampleKey);
-                    if (res.note === 'cached') ps.cached++;
+                    if (res.note === 'cached') {
+                      ps.cached++;
+                      const nowDate = new Date();
+                      touchFileQuiet(task.dstNpy, nowDate);
+                      touchFileQuiet(task.dstNpy.replace(/\.npy$/i, '.json'), nowDate);
+                    }
                     else ps.fresh++;
                   } else if (res?.note !== 'cancelled') {
                     ps.failed++;
@@ -1671,6 +1708,107 @@ function createNp3LutConverter({
     return snapshot();
   }
 
+  function cleanExpiredCache({ maxAgeMs = DEFAULT_CACHE_TTL_MS, now = Date.now(), cacheDir } = {}) {
+    const p = resolvedPaths(cacheDir ? { cacheDir } : {});
+    const targetCacheDir = path.resolve(p.cacheDir);
+    if (activeJob && activeJob.status === 'running') {
+      return { skippedBusy: true, deletedFiles: 0, freedBytes: 0, remainingFiles: 0, skippedSymlinks: 0, cacheDir: targetCacheDir };
+    }
+    const rawAge = Number(maxAgeMs);
+    const ttlMs = Number.isFinite(rawAge) && rawAge >= 0 ? rawAge : DEFAULT_CACHE_TTL_MS;
+    const cutoffMs = Number(now) - ttlMs;
+    if (!targetCacheDir || path.parse(targetCacheDir).root === targetCacheDir) {
+      throw Error('缓存目录路径无效，拒绝清理');
+    }
+    if (hasPathSegment(targetCacheDir, 'lut_exports')) {
+      throw Error('拒绝清理包含 lut_exports 的目录');
+    }
+    const guardDirs = [p.outDir, defaultOutDir, p.sampleDir].filter(Boolean);
+    for (const guard of guardDirs) {
+      if (pathsOverlap(targetCacheDir, guard)) {
+        throw Error('缓存目录与输出目录或样本目录重叠，拒绝清理');
+      }
+    }
+    if (!fs.existsSync(targetCacheDir)) {
+      return { skippedBusy: false, deletedFiles: 0, freedBytes: 0, remainingFiles: 0, skippedSymlinks: 0, cacheDir: targetCacheDir };
+    }
+    const rootStat = fs.lstatSync(targetCacheDir);
+    if (rootStat.isSymbolicLink() || !rootStat.isDirectory()) {
+      throw Error('拒绝清理符号链接或非目录缓存路径');
+    }
+    const realCacheDir = fs.realpathSync(targetCacheDir);
+    if (hasPathSegment(realCacheDir, 'lut_exports')) {
+      throw Error('拒绝清理包含 lut_exports 的真实目录');
+    }
+    for (const guard of guardDirs) {
+      let realGuard = path.resolve(guard);
+      try { if (fs.existsSync(realGuard)) realGuard = fs.realpathSync(realGuard); } catch {}
+      if (pathsOverlap(realCacheDir, realGuard)) {
+        throw Error('缓存目录真实路径与输出目录或样本目录重叠，拒绝清理');
+      }
+    }
+
+    let deletedFiles = 0;
+    let freedBytes = 0;
+    let remainingFiles = 0;
+    let skippedSymlinks = 0;
+
+    const walkClean = (dirPath, isWhitelistRoot) => {
+      let entries = [];
+      try { entries = fs.readdirSync(dirPath); } catch { return; }
+      for (const name of entries) {
+        const fullPath = path.join(dirPath, name);
+        let st;
+        try { st = fs.lstatSync(fullPath); } catch { continue; }
+        if (st.isSymbolicLink()) {
+          skippedSymlinks++;
+          continue;
+        }
+        if (st.isDirectory()) {
+          walkClean(fullPath, false);
+          continue;
+        }
+        if (!st.isFile()) continue;
+        if (path.extname(name).toLowerCase() === '.cube') {
+          remainingFiles++;
+          continue;
+        }
+        const lastUsedMs = Math.max(Number(st.atimeMs) || 0, Number(st.mtimeMs) || 0);
+        if (lastUsedMs < cutoffMs) {
+          try {
+            fs.unlinkSync(fullPath);
+            deletedFiles++;
+            freedBytes += Number(st.size) || 0;
+          } catch {
+            remainingFiles++;
+          }
+        } else {
+          remainingFiles++;
+        }
+      }
+      if (!isWhitelistRoot) {
+        try {
+          if (fs.readdirSync(dirPath).length === 0) fs.rmdirSync(dirPath);
+        } catch {}
+      }
+    };
+
+    for (const sub of CACHE_CLEAN_SUBDIRS) {
+      const subPath = path.join(realCacheDir, sub);
+      if (!fs.existsSync(subPath)) continue;
+      let subStat;
+      try { subStat = fs.lstatSync(subPath); } catch { continue; }
+      if (subStat.isSymbolicLink()) {
+        skippedSymlinks++;
+        continue;
+      }
+      if (!subStat.isDirectory()) continue;
+      walkClean(subPath, true);
+    }
+
+    return { skippedBusy: false, deletedFiles, freedBytes, remainingFiles, skippedSymlinks, cacheDir: targetCacheDir };
+  }
+
   return {
     defaultOutDir,
     defaultCacheDir,
@@ -1684,12 +1822,14 @@ function createNp3LutConverter({
     removeHistory,
     confirmLowRes,
     dismissLowRes,
+    cleanExpiredCache,
     probePython,
   };
 }
 
 module.exports = {
   createNp3LutConverter,
+  DEFAULT_CACHE_TTL_MS,
   sanitizeOutBaseName,
   sanitizeCubeBaseName,
   makeBatchDirName,

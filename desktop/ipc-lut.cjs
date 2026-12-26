@@ -108,6 +108,21 @@ function registerLutIpc({
   bind('np3-lut-remove-history', id => np3Lut.removeHistory(id), getMain);
   bind('np3-lut-confirm-lowres', shas => np3Lut.confirmLowRes(shas), getMain);
   bind('np3-lut-dismiss-lowres', () => np3Lut.dismissLowRes(), getMain);
+  bind('np3-lut-clean-cache', opts => {
+    const cleanOpts = {};
+    if (opts && typeof opts === 'object' && opts.maxAgeMs !== undefined) {
+      const n = Number(opts.maxAgeMs);
+      if (Number.isFinite(n) && n >= 0) cleanOpts.maxAgeMs = n;
+    }
+    const res = np3Lut.cleanExpiredCache(cleanOpts);
+    journal.write('render', 'np3lut.cache.cleaned', {
+      skippedBusy: Boolean(res?.skippedBusy),
+      deletedFiles: Number(res?.deletedFiles) || 0,
+      freedBytes: Number(res?.freedBytes) || 0,
+      remainingFiles: Number(res?.remainingFiles) || 0,
+    });
+    return res;
+  }, getMain);
 
   bind('sdk-lut-list', () => {
     if (!sdkLut) return { status: { available: false, builtInCount: 0, userCount: 0, totalCount: 0 }, entries: [] };
