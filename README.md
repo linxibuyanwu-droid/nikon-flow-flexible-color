@@ -1,5 +1,7 @@
 # Nikon Flow - 灵活色彩（Windows V5） / Nikon Flow Flexible Color
 
+![Nikon Flow - 灵活色彩 V5 宣传横幅](docs/assets/promo-banner.jpg)
+
 面向尼康 Z 系列相机（以 **Nikon Z30** 为主要实测机型）的桌面端 **RAW / `.NP3` 灵活色彩显影工作台与跨端桥接服务**（Electron + Node.js HTTPS + 独立 x64 C++ Nikon Image SDK Worker 架构，当前版本 **`v5.0.0-preview.41`**）。
 
 > ⚠️ **版权与合规声明**  
@@ -109,3 +111,14 @@ npm test
 | `tests/` | 单元测试与集成测试 |
 | `docs/` | SDK 验证、UDC 可行性、桥接协议与更新记录 |
 | `resources/` | 桥接协议与接口文档（见 `resources/bridge-pack/bridge/`） |
+
+---
+
+## 四、视觉宣传与产品海报
+
+> 以下为功能主题宣传视觉示意，设备界面非逐像素截图，实际功能以机型与版本为准。
+
+- **横版宣传图（16:9 · 1344×756）**：[查看原图](https://raw.githubusercontent.com/linxibuyanwu-droid/nikon-flow-flexible-color/main/docs/assets/promo-banner.jpg)
+- **竖版产品海报（3:4 · 864×1152）**：[查看原图](https://raw.githubusercontent.com/linxibuyanwu-droid/nikon-flow-flexible-color/main/docs/assets/poster-main.jpg)
+
+![Nikon Flow - 灵活色彩 V5 产品海报](docs/assets/poster-main.jpg)
