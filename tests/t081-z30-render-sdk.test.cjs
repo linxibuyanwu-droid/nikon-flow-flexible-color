@@ -71,7 +71,7 @@ async function electronUiBehaviorCheck() {
   const calls = { sdkPreview: [], z30Preview: [], z30FilterThumb: [], setSettings: [], setRawLock: [] };
   const state = {
     name: 'Nikon Flow-灵活色彩',
-    version: '5.0.0-preview.42',
+    version: '5.0.0-preview.43',
     settings: { renderEngine: 'official', z30Cam2nx: true, autoApprovePairing: true, autoLaunch: false },
     sdk: { status: 'np3-validated', message: '官方 SDK 就绪', busy: false, localRawReady: true, autoReady: true, exportReady: true },
     z30Sdk: { available: true, version: '1.0.0-whitebox65', gridSize: 65, license: 'MIT-NC', message: '已就绪 · 1.0.0-whitebox65（白盒 65³ · MIT-NC 非商用许可）' },
@@ -415,7 +415,7 @@ if (process.versions.electron) {
 
   test('T081 main/preload/UI/package 静态契约与版本号', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-    assert.equal(pkg.version, '5.0.0-preview.42');
+    assert.equal(pkg.version, '5.0.0-preview.43');
     const main = fs.readFileSync(path.join(root, 'desktop/main.cjs'), 'utf8');
     const preload = fs.readFileSync(path.join(root, 'desktop/preload.cjs'), 'utf8');
     const html = fs.readFileSync(path.join(root, 'desktop/ui/index.html'), 'utf8');

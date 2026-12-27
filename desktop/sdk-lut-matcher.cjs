@@ -50,6 +50,8 @@ function readCubeMetadata(cubePath) {
   let title = '';
   let np3Sha256 = '';
   let np3File = '';
+  let domainMin = [0, 0, 0];
+  let domainMax = [1, 1, 1];
   const lines = head.split(/\r?\n/);
   for (const rawLine of lines) {
     const line = rawLine.trim();
@@ -71,11 +73,26 @@ function readCubeMetadata(cubePath) {
       size = Number(mSize[1]);
       continue;
     }
+    const mMin = line.match(/^DOMAIN_MIN\s+(\S+)\s+(\S+)\s+(\S+)$/i);
+    if (mMin) {
+      domainMin = [Number(mMin[1]), Number(mMin[2]), Number(mMin[3])];
+      continue;
+    }
+    const mMax = line.match(/^DOMAIN_MAX\s+(\S+)\s+(\S+)\s+(\S+)$/i);
+    if (mMax) {
+      domainMax = [Number(mMax[1]), Number(mMax[2]), Number(mMax[3])];
+      continue;
+    }
     if (/^[+-]?\d/.test(line)) break;
   }
 
   if (![33, 65].includes(size)) {
     throw Error(`仅支持 33³ 或 65³ 同源 3D LUT（当前 ${size || '未知'}）`);
+  }
+  const isUnitDomain = domainMin.every(v => Number.isFinite(v) && Math.abs(v) <= 1e-6)
+    && domainMax.every(v => Number.isFinite(v) && Math.abs(v - 1) <= 1e-6);
+  if (!isUnitDomain) {
+    throw Error(`仅支持标准 [0..1] 输入域的 3D LUT（当前 DOMAIN_MIN=${domainMin.join(',')} / DOMAIN_MAX=${domainMax.join(',')}）`);
   }
   return {
     cubePath,
@@ -85,6 +102,8 @@ function readCubeMetadata(cubePath) {
     title,
     np3Sha256,
     np3File,
+    domainMin,
+    domainMax,
   };
 }
 
@@ -246,9 +265,10 @@ function importMatchedCubeFiles({ paths, np3Items, sdkLut, forceDowngrade = fals
   const shas = [];
   const matchedItems = [];
 
+  let dirty = false;
   for (const [sha, rec] of chosenBySha.entries()) {
     const existing = sdkLut.lookupBySha256(sha, { preferHighestSize: true });
-    if (existing && existing.origin === 'user' && existing.size > rec.meta.size && !forceDowngrade) {
+    if (existing && existing.size > rec.meta.size && !forceDowngrade) {
       skippedExistingHigher++;
       continue;
     }
@@ -258,7 +278,9 @@ function importMatchedCubeFiles({ paths, np3Items, sdkLut, forceDowngrade = fals
         np3Name: rec.item.name,
         cubePath: rec.meta.cubePath,
         size: rec.meta.size,
+        deferSave: true,
       });
+      dirty = true;
       shas.push(sha);
       if (entry.size === 65) size65Count++;
       else if (entry.size === 33) size33Count++;
@@ -277,6 +299,113 @@ function importMatchedCubeFiles({ paths, np3Items, sdkLut, forceDowngrade = fals
       invalid++;
       errors.push(`${rec.meta.fileName}: ${err.message || err}`);
     }
+  }
+  if (dirty && typeof sdkLut.saveUserIndex === 'function') sdkLut.saveUserIndex();
+
+  return {
+    scanned: cubeFiles.length,
+    imported,
+    upgraded,
+    replaced,
+    totalBound: imported + upgraded + replaced,
+    skippedExistingHigher,
+    unmatched: unmatchedFiles.length,
+    invalid,
+    size65Count,
+    size33Count,
+    shas,
+    matchedItems,
+    unmatchedFiles: unmatchedFiles.slice(0, 20),
+    errors: errors.slice(0, 20),
+  };
+}
+
+async function importMatchedCubeFilesAsync({ paths, np3Items, sdkLut, forceDowngrade = false, onProgress = null } = {}) {
+  if (!sdkLut) throw Error('同源 LUT 引擎未初始化');
+  const cubeFiles = collectCubeFiles(paths);
+  const index = buildNp3Index(np3Items);
+
+  const chosenBySha = new Map();
+  const unmatchedFiles = [];
+  const errors = [];
+  let invalid = 0;
+
+  for (let i = 0; i < cubeFiles.length; i++) {
+    const fp = cubeFiles[i];
+    if (i > 0 && i % 16 === 0) await new Promise(r => setImmediate(r));
+    let meta;
+    try {
+      meta = readCubeMetadata(fp);
+    } catch (err) {
+      invalid++;
+      errors.push(`${path.basename(fp)}: ${err.message || err}`);
+      continue;
+    }
+    const matched = matchCubeToNp3(meta, index);
+    if (!matched) {
+      unmatchedFiles.push(meta.fileName);
+      continue;
+    }
+    const sha = String(matched.item.sha256).toLowerCase();
+    const prev = chosenBySha.get(sha);
+    if (!prev || meta.size > prev.meta.size) {
+      chosenBySha.set(sha, { meta, item: matched.item, matchedBy: matched.matchedBy });
+    }
+  }
+
+  let imported = 0;
+  let upgraded = 0;
+  let replaced = 0;
+  let skippedExistingHigher = 0;
+  let size65Count = 0;
+  let size33Count = 0;
+  const shas = [];
+  const matchedItems = [];
+  const total = chosenBySha.size;
+  let done = 0;
+  let dirty = false;
+
+  try {
+    for (const [sha, rec] of chosenBySha.entries()) {
+      done++;
+      if (done > 1) await new Promise(r => setImmediate(r));
+      const existing = sdkLut.lookupBySha256(sha, { preferHighestSize: true });
+      if (existing && existing.size > rec.meta.size && !forceDowngrade) {
+        skippedExistingHigher++;
+        onProgress?.({ done, total, fileName: rec.meta.fileName });
+        continue;
+      }
+      try {
+        const entry = sdkLut.registerCubeFile({
+          np3Sha256: sha,
+          np3Name: rec.item.name,
+          cubePath: rec.meta.cubePath,
+          size: rec.meta.size,
+          deferSave: true,
+        });
+        dirty = true;
+        shas.push(sha);
+        if (entry.size === 65) size65Count++;
+        else if (entry.size === 33) size33Count++;
+        if (!existing || existing.origin !== 'user') imported++;
+        else if (entry.size > existing.size) upgraded++;
+        else replaced++;
+        matchedItems.push({
+          np3Id: rec.item.id,
+          np3Name: rec.item.name,
+          np3Sha256: sha,
+          cubeFile: rec.meta.fileName,
+          size: entry.size,
+          matchedBy: rec.matchedBy,
+        });
+      } catch (err) {
+        invalid++;
+        errors.push(`${rec.meta.fileName}: ${err.message || err}`);
+      }
+      onProgress?.({ done, total, fileName: rec.meta.fileName });
+    }
+  } finally {
+    if (dirty && typeof sdkLut.saveUserIndex === 'function') sdkLut.saveUserIndex();
   }
 
   return {
@@ -305,4 +434,5 @@ module.exports = {
   matchCubeToNp3,
   collectCubeFiles,
   importMatchedCubeFiles,
+  importMatchedCubeFilesAsync,
 };

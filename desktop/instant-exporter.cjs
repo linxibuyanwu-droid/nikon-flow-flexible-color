@@ -15,6 +15,7 @@ const {
   makeNksc,
   makeBatchFolderName,
   readCamera,
+  cameraMetadata,
 } = require('./exporter.cjs');
 
 function wicEncode(bitmap, info, exe) {
@@ -60,8 +61,7 @@ function findDefaultSrgbIcc(sdkFolder) {
 
 function embedInstantMetadata(jpeg, iccBuf, camera = {}, dims = {}) {
   if (!Buffer.isBuffer(jpeg) || jpeg[0] !== 255 || jpeg[1] !== 216) throw Error('编码器未返回JPEG');
-  const ifd0 = new Map(camera.exif?.ifd0);
-  const meta = { ...camera.exif, ifd0 };
+  const meta = cameraMetadata(camera);
   const parts = [jpeg.subarray(0, 2), buildExifSegment(meta, { ...dims, orientation: 1 })];
   if (Buffer.isBuffer(iccBuf) && iccBuf.length >= 128) {
     const size = 65519;
@@ -186,6 +186,7 @@ async function runInstantExportJob(
     jpegQuality,
     applyCam2nx = true,
     sdkFolder = null,
+    appVersion = '5.0.0-preview.43',
   },
   deps = {}
 ) {
@@ -233,6 +234,9 @@ async function runInstantExportJob(
     const hintDirs = rawItem.sourceDir ? [rawItem.sourceDir] : [];
     const inPlaceLinkedRaw = sourceType === 'desktop' && Boolean(rawItem.linked);
 
+    const linkedLocalOnly = inPlaceLinkedRaw && !plan.outputs.some(x => x.kind === 'raw' && x.phone);
+    const createdFiles = [];
+    let createdCacheDir = null;
     try {
       onProgress?.({
         index: i + 1,
@@ -244,7 +248,6 @@ async function runInstantExportJob(
         engine: 'instant',
       });
 
-      const linkedLocalOnly = inPlaceLinkedRaw && !plan.outputs.some(x => x.kind === 'raw' && x.phone);
       const sourceStat = () => fs.lstatSync(rawPath, { bigint: true });
       const initialStat = linkedLocalOnly ? sourceStat() : null;
       if (initialStat && (!initialStat.isFile() || initialStat.isSymbolicLink())) throw Error('原片路径无效');
@@ -313,7 +316,7 @@ async function runInstantExportJob(
       const stem = path.parse(baseName).name;
       const needCache = !(skipCacheForPcOnly && plan.outputs.every(x => x.pc && !x.phone));
       const cache = needCache ? path.join(managedRoot, id) : null;
-      if (cache) fs.mkdirSync(cache, { recursive: true });
+      if (cache) { fs.mkdirSync(cache, { recursive: true }); createdCacheDir = cache; }
       const pc = plan.outputs.some(x => x.pc && (!inPlaceLinkedRaw || !['raw', 'nksc'].includes(x.kind)))
         ? (batchPcDir || path.join(plan.pcOutputDir, 'NikonFlow-' + id))
         : null;
@@ -334,7 +337,7 @@ async function runInstantExportJob(
           : route.kind === 'tiff16'
             ? tiff16
             : route.kind === 'nksc'
-              ? makeNksc(fs.readFileSync(np3Path))
+              ? makeNksc(fs.readFileSync(np3Path), appVersion)
               : null;
 
         let stagedPath = null;
@@ -348,6 +351,7 @@ async function runInstantExportJob(
           fs.mkdirSync(path.dirname(stagedPath), { recursive: true });
           if (route.kind === 'raw') fs.copyFileSync(rawPath, stagedPath, fs.constants.COPYFILE_EXCL);
           else fs.writeFileSync(stagedPath, payload, { flag: 'wx' });
+          createdFiles.push(stagedPath);
           sha256 = await digest(stagedPath);
           if (route.kind === 'raw' && sha256 !== before) throw Error('RAW复制校验失败');
           bytes = fs.statSync(stagedPath).size;
@@ -379,10 +383,12 @@ async function runInstantExportJob(
           fs.mkdirSync(path.dirname(pcPath), { recursive: true });
           if (stagedPath) {
             fs.copyFileSync(stagedPath, pcPath, fs.constants.COPYFILE_EXCL);
+            createdFiles.push(pcPath);
             if (await digest(pcPath) !== sha256) throw Error('电脑成品复制校验失败');
           } else {
             if (route.kind === 'raw') fs.copyFileSync(rawPath, pcPath, fs.constants.COPYFILE_EXCL);
             else fs.writeFileSync(pcPath, payload, { flag: 'wx' });
+            createdFiles.push(pcPath);
             sha256 = await digest(pcPath);
             if (route.kind === 'raw' && sha256 !== before) throw Error('RAW复制校验失败');
             bytes = fs.statSync(pcPath).size;
@@ -432,6 +438,7 @@ async function runInstantExportJob(
         height: finalHeight,
         orientation: 1,
         bitDepth: plan.outputs.some(x => x.kind === 'tiff16') ? 16 : 8,
+        tiff16Source: plan.outputs.some(x => x.kind === 'tiff16') ? 'embedded-jpeg-8bit-interpolated' : null,
         jpegQualityPreset,
         jpegSubsampling: wicPath ? quality.subsampling : '420-fallback',
         jpegQuality: plan.outputs.some(x => x.kind === 'jpg') ? quality.quality : null,
@@ -479,6 +486,16 @@ async function runInstantExportJob(
         engine: 'instant',
       });
     } catch (err) {
+      for (const f of createdFiles) {
+        try { if (fs.existsSync(f)) fs.unlinkSync(f); } catch {}
+        try {
+          const parent = path.dirname(f);
+          if (path.basename(parent) === 'NKSC_PARAM' && fs.existsSync(parent) && fs.readdirSync(parent).length === 0) fs.rmdirSync(parent);
+        } catch {}
+      }
+      if (createdCacheDir && fs.existsSync(createdCacheDir)) {
+        try { fs.rmSync(createdCacheDir, { recursive: true, force: true }); } catch {}
+      }
       failedItems.push({ fileName, error: err.message || String(err) });
     }
   }

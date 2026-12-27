@@ -170,10 +170,10 @@ function encodeParameters(profile){validateValues(profile.values);return 'NIKONF
 module.exports={parseNp3,readNp3,encodeParameters,validateValues,fieldNames,parseUdcBlock,buildUdcLut16,applyUdcLut16,applyUdcLuma601Lut16};
 
 // Adobe/Iridas 三维表以红通道为最快变化的轴。计算全过程保持浮点，最后一次量化为 RGB16。
-const cubeLimit=16*1024*1024;
+const cubeLimit=24*1024*1024;
 function parseCubeLut(input){
  if(typeof input!=='string'&&!Buffer.isBuffer(input))throw Error('需要文本或 Buffer');
- if(Buffer.byteLength(input)>cubeLimit)throw Error('LUT 超过 16 MiB');
+ if(Buffer.byteLength(input)>cubeLimit)throw Error('LUT 超过 24 MiB');
  const text=new TextDecoder('utf-8',{fatal:true}).decode(Buffer.from(input));
  let title='',size=0,data,count=0;
  const seen=new Set(),domain={DOMAIN_MIN:[0,0,0],DOMAIN_MAX:[1,1,1]};
@@ -214,7 +214,7 @@ function parseCubeLut(input){
 }
 function readCubeLut(file){
  const st=fs.lstatSync(file);
- if(!st.isFile()||st.isSymbolicLink()||!st.size||st.size>cubeLimit)throw Error('须为 16 MiB 以内普通 .cube 文件');
+ if(!st.isFile()||st.isSymbolicLink()||!st.size||st.size>cubeLimit)throw Error('须为 24 MiB 以内普通 .cube 文件');
  return parseCubeLut(fs.readFileSync(file));
 }
 const cubeProfiles=new Map();

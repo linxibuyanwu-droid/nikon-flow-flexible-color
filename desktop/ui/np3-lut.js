@@ -215,7 +215,7 @@
     const visible = filteredQueue();
     summary.textContent = inspectedItems.length
       ? `共 ${inspectedItems.length} 项（当前显示 ${visible.length}）· 可转换 ${counts.ready} · 风险 ${counts.risk} · 曲线待验证 ${counts.curve_pending} · 已生成 ${counts.exists}`
-      : '尚未导入 .NP3 文件，可一键载入内置 141 款或拖入文件';
+      : '尚未导入 .NP3 文件，可载入滤镜库 .NP3 或拖入文件';
 
     const navBadge = q('#np3lut-nav-badge');
     if (navBadge) {
@@ -226,7 +226,7 @@
 
     if (!visible.length) {
       const tr = el('tr');
-      const td = el('td', inspectedItems.length ? '当前筛选/搜索条件下无匹配项。' : '暂无待检测文件，点击“一键载入内置 141 款”或拖入 .NP3 文件。', 'muted np3lut-empty-cell');
+      const td = el('td', inspectedItems.length ? '当前筛选/搜索条件下无匹配项。' : '暂无待检测文件，点击“载入滤镜库 .NP3”或拖入 .NP3 文件。', 'muted np3lut-empty-cell');
       td.colSpan = 5;
       tr.append(td);
       tbody.replaceChildren(tr);
@@ -616,7 +616,7 @@
       const checked = Boolean(e.target.checked);
       if (lutStatus?.env) lutStatus.env.autoCleanCache72h = checked;
       await window.flow.setSettings?.({ np3LutAutoCleanCache72h: checked }).catch(() => {});
-      window.toast?.(checked ? '已开启 >72h 未用中间缓存自动清理（不删 .cube）' : '已关闭 >72h 未用中间缓存自动清理');
+      window.toast?.(checked ? '已开启过期中间缓存与孤儿临时文件自动清理（绝不删 .cube / .np3 / 在册 LUT）' : '已关闭过期中间缓存自动清理');
     });
     q('#np3lut-clean-cache-now')?.addEventListener('click', async e => {
       const btn = e.currentTarget;

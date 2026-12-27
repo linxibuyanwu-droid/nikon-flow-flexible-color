@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const { BridgeServer, resolvePhoneGroup } = require('../desktop/server.cjs');
 const { Storage } = require('../desktop/storage.cjs');
 const { Pairing } = require('../desktop/pairing.cjs');
-const { within } = require('../desktop/core.cjs');
+const { within, digest } = require('../desktop/core.cjs');
 
 const read = file => fs.readFileSync(path.join(__dirname, '../desktop', file), 'utf8');
 const main = read('main.cjs');
@@ -28,7 +28,7 @@ function fixture(root, { jobs = [], desktopBatches = [], phoneWorkers = new Map(
  const canceledSends = [];
  const handlers = {};
  const context = vm.createContext({
-  root, fs, path, within, queue, pairing, server, storage: cache, desktopBatches, phoneWorkers,
+  root, fs, path, within, digest, queue, pairing, server, storage: cache, desktopBatches, phoneWorkers,
   phoneBatchCleanup: new Map(), activeTransfers: new Map(), journal: log, library: { items: [] },
   batchProgress: null, exportResults: [], exportFolders: [root], desktopDrain: null,
   outputFolders: results => ({ cacheFolder: results[0]?.cacheFolder }),
@@ -104,9 +104,10 @@ test('T071 等待态可直接删记录与文件，保护同批原片和其它文
  const dir = temporaryRoot(t);
  const raw = path.join(dir, 'original.NEF'), jpg = path.join(dir, 'generated.jpg');
  fs.writeFileSync(raw, 'RAW');
- fs.writeFileSync(jpg, 'JPG');
+ const jpgBytes = Buffer.from('JPG');
+ fs.writeFileSync(jpg, jpgBytes);
  const job = phoneJob({ rawPath: raw, result: { artifacts: [
-  { path: jpg, phone: true, acknowledged: true }, { path: raw, inPlaceRaw: true }
+  { path: jpg, phone: true, acknowledged: true, bytes: jpgBytes.length, sha256: await digest(jpg) }, { path: raw, inPlaceRaw: true }
  ] } });
  const view = fixture(dir, { jobs: [job] });
  assert.equal(await view.handlers['delete-batch'](view.state()[0].id, true), true);

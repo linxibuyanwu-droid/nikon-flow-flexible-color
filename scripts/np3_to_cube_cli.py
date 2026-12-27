@@ -25,9 +25,11 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from threading import Event
+from threading import Event, Lock
 
 STOP_EVENT = Event()
+_ACTIVE_PROCS_LOCK = Lock()
+_ACTIVE_PROCS: set = set()
 POOL_FACTOR = 4
 EDGE_SIGMA = 0.045
 SAMPLE_EXTS = {".nef", ".nrw"}
@@ -50,8 +52,19 @@ def _emit(payload: dict) -> None:
     sys.stdout.flush()
 
 
+def _kill_active_procs() -> None:
+    with _ACTIVE_PROCS_LOCK:
+        procs = list(_ACTIVE_PROCS)
+    for proc in procs:
+        try:
+            proc.kill()
+        except Exception:
+            pass
+
+
 def _handle_stop(_signum, _frame) -> None:
     STOP_EVENT.set()
+    _kill_active_procs()
 
 
 def cmd_probe() -> int:
@@ -435,18 +448,36 @@ def _render_one(sdk_root: Path, sdk_worker: Path, tmp_root: Path, nef_path: Path
         env["TMP"] = str(sub)
         t0 = time.perf_counter()
         try:
-            r = subprocess.run(
+            proc = subprocess.Popen(
                 [str(sdk_worker), str(sdk_root), str(nef_path), str(prefix), param_arg],
-                capture_output=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
                 text=True,
                 encoding="utf-8",
                 errors="replace",
                 env=env,
-                timeout=240,
             )
+            with _ACTIVE_PROCS_LOCK:
+                _ACTIVE_PROCS.add(proc)
+            try:
+                if STOP_EVENT.is_set():
+                    proc.kill()
+                    proc.communicate(timeout=5)
+                    return (False, 0.0, "cancelled")
+                _stdout, stderr_txt = proc.communicate(timeout=240)
+                rc = proc.returncode
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.communicate(timeout=5)
+                raise RuntimeError("sdk-worker timed out (240s)")
+            finally:
+                with _ACTIVE_PROCS_LOCK:
+                    _ACTIVE_PROCS.discard(proc)
             dt = time.perf_counter() - t0
-            if r.returncode != 0:
-                raise RuntimeError(f"sdk-worker rc={r.returncode} {r.stderr[-240:]}")
+            if STOP_EVENT.is_set():
+                return (False, 0.0, "cancelled")
+            if rc != 0:
+                raise RuntimeError(f"sdk-worker rc={rc} {(stderr_txt or '')[-240:]}")
             meta = json.loads(Path(str(prefix) + ".json").read_text(encoding="utf-8"))
             dtype = np.uint16 if meta["bytes_per_component"] == 2 else np.uint8
             arr = np.fromfile(Path(str(prefix) + ".rgb"), dtype=dtype).reshape(meta["height"], meta["width"], 3)
@@ -682,8 +713,9 @@ def cmd_convert(args) -> int:
     done = cached = fresh = 0
     base_ok: dict[str, Path] = {}
     failed = []
-    with ThreadPoolExecutor(max_workers=max(1, min(6, args.workers))) as ex:
-        futs = {ex.submit(_render_one, sdk_root, sdk_worker, tmp_root, nef, "base", param, dst, resume): (nef.name, skey, dst) for nef, skey, param, dst in base_tasks}
+    ex_base = ThreadPoolExecutor(max_workers=max(1, min(6, args.workers)))
+    try:
+        futs = {ex_base.submit(_render_one, sdk_root, sdk_worker, tmp_root, nef, "base", param, dst, resume): (nef.name, skey, dst) for nef, skey, param, dst in base_tasks}
         for fut in as_completed(futs):
             name, skey, dst = futs[fut]
             ok, _dt, note = fut.result()
@@ -702,7 +734,10 @@ def cmd_convert(args) -> int:
             pct = int(28 * done / total_base)
             _emit({"event": "progress", "stage": "base", "done": done, "total": total_base, "cached": cached, "percent": pct, "elapsed_s": round(elapsed, 1), "eta_s": round(max(0.0, eta), 1), "detail": f"基底底图 {done}/{total_base}（缓存 {cached}）· {name}"})
             if STOP_EVENT.is_set():
+                _kill_active_procs()
                 break
+    finally:
+        ex_base.shutdown(wait=not STOP_EVENT.is_set(), cancel_futures=True)
 
     if STOP_EVENT.is_set():
         _emit({"event": "cancelled", "slug": args.slug, "elapsed_s": round(time.perf_counter() - t_start, 2)})
@@ -714,8 +749,9 @@ def cmd_convert(args) -> int:
     done = cached = fresh = 0
     flt_ok: dict[str, Path] = {}
     t_flt = time.perf_counter()
-    with ThreadPoolExecutor(max_workers=max(1, min(6, args.workers))) as ex:
-        futs = {ex.submit(_render_one, sdk_root, sdk_worker, tmp_root, nef, args.slug, param, dst, resume): (nef.name, skey, dst) for nef, skey, param, dst in flt_tasks}
+    ex_flt = ThreadPoolExecutor(max_workers=max(1, min(6, args.workers)))
+    try:
+        futs = {ex_flt.submit(_render_one, sdk_root, sdk_worker, tmp_root, nef, args.slug, param, dst, resume): (nef.name, skey, dst) for nef, skey, param, dst in flt_tasks}
         for fut in as_completed(futs):
             name, skey, dst = futs[fut]
             ok, _dt, note = fut.result()
@@ -735,7 +771,10 @@ def cmd_convert(args) -> int:
             pct = 28 + int(37 * done / total_flt)
             _emit({"event": "progress", "stage": "render", "done": done, "total": total_flt, "cached": cached, "percent": pct, "elapsed_s": round(elapsed, 1), "eta_s": round(max(0.0, eta), 1), "detail": f"渲染目标配方 {done}/{total_flt}（缓存 {cached}）· {name}"})
             if STOP_EVENT.is_set():
+                _kill_active_procs()
                 break
+    finally:
+        ex_flt.shutdown(wait=not STOP_EVENT.is_set(), cancel_futures=True)
 
     if STOP_EVENT.is_set():
         _emit({"event": "cancelled", "slug": args.slug, "elapsed_s": round(time.perf_counter() - t_start, 2)})

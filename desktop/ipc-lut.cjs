@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { importMatchedCubeFiles } = require('./sdk-lut-matcher.cjs');
+const { importMatchedCubeFilesAsync } = require('./sdk-lut-matcher.cjs');
 
 /**
  * Modular IPC registration for NP3 -> LUT (.cube) and cross-platform SDK LUT packs (.nflut/.zip).
@@ -20,6 +20,7 @@ function registerLutIpc({
   cloud,
   np3Lut,
   sdkLut,
+  sdk,
   readNp3,
   exportSdkLutPack,
   importSdkLutPack,
@@ -116,13 +117,47 @@ function registerLutIpc({
       if (Number.isFinite(n) && n >= 0) cleanOpts.maxAgeMs = n;
     }
     const res = np3Lut.cleanExpiredCache(cleanOpts);
+    let sdkLutDeleted = 0, sdkLutFreed = 0, renderTempDeleted = 0, renderTempFreed = 0, renderEvicted = 0;
+    if (!res?.skippedBusy) {
+      try {
+        if (sdkLut?.cleanOrphanFiles) {
+          const orphanRes = sdkLut.cleanOrphanFiles();
+          sdkLutDeleted = Number(orphanRes?.deletedFiles) || 0;
+          sdkLutFreed = Number(orphanRes?.freedBytes) || 0;
+        }
+      } catch (_) {}
+      try {
+        if (sdk?.renderCache?.cleanStaleTemps) {
+          const rcRes = sdk.renderCache.cleanStaleTemps();
+          renderTempDeleted = Number(rcRes?.deletedFiles) || 0;
+          renderTempFreed = Number(rcRes?.freedBytes) || 0;
+        }
+        if (sdk?.renderCache?.prune) {
+          const prRes = sdk.renderCache.prune();
+          const pr = prRes && typeof prRes.then === 'function' ? null : prRes;
+          renderEvicted = Number(pr?.evicted) || 0;
+        }
+      } catch (_) {}
+    }
+    const merged = {
+      ...res,
+      deletedFiles: (Number(res?.deletedFiles) || 0) + sdkLutDeleted + renderTempDeleted,
+      freedBytes: (Number(res?.freedBytes) || 0) + sdkLutFreed + renderTempFreed,
+      np3LutDeleted: Number(res?.deletedFiles) || 0,
+      sdkLutOrphanDeleted: sdkLutDeleted,
+      renderTempDeleted,
+      renderEvicted,
+    };
     journal.write('render', 'np3lut.cache.cleaned', {
-      skippedBusy: Boolean(res?.skippedBusy),
-      deletedFiles: Number(res?.deletedFiles) || 0,
-      freedBytes: Number(res?.freedBytes) || 0,
+      skippedBusy: Boolean(merged.skippedBusy),
+      deletedFiles: merged.deletedFiles,
+      freedBytes: merged.freedBytes,
+      np3LutDeleted: merged.np3LutDeleted,
+      sdkLutOrphanDeleted: merged.sdkLutOrphanDeleted,
+      renderTempDeleted: merged.renderTempDeleted,
       remainingFiles: Number(res?.remainingFiles) || 0,
     });
-    return res;
+    return merged;
   }, getMain);
 
   bind('sdk-lut-list', () => {
@@ -227,7 +262,7 @@ function registerLutIpc({
     if (!sdkLut) throw Error('同源 LUT 引擎未初始化');
     const np3Items = library.items.filter(x => x.kind === 'filter' && x.presetType !== 'cube');
     if (!np3Items.length) throw Error('当前滤镜库中暂无 .NP3 配方，请先同步云创或导入 .NP3');
-    const res = importMatchedCubeFiles({
+    const res = await importMatchedCubeFilesAsync({
       paths: inputPaths,
       np3Items,
       sdkLut,

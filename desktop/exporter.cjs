@@ -216,12 +216,13 @@ function encodeTiff16(rgb16, width, height, icc, camera = {}) {
  return tiffMetadata(cameraMetadata(camera),{width,height,orientation:camera.orientation||1,raster,pixels:rgb16});
 }
 
-function makeNksc(np3) {
+function makeNksc(np3, appVersion = '5.0.0-preview.43') {
+ const ver = String(appVersion || '5.0.0-preview.43').replace(/[<>&"']/g, '');
  // 字段结构取自本地 NX Studio 1.11 官方输出；不复制原片相关的其他编辑。
  const b64 = np3.toString('base64'), size = np3.length;
  const edits = '<userData><filter id="nikon::PictureControl"><active>true</active><parameters><Export><ExportData>' + b64 + '</ExportData><ExportDataSize>' + size + '</ExportDataSize></Export><SelectedPictureControl>0</SelectedPictureControl><AutoContrast>255</AutoContrast><AutoSaturation>255</AutoSaturation><Custom><CustomData>' + b64 + '</CustomData><CustomDataSize>' + size + '</CustomDataSize></Custom><SelectedPictureControlVersion2>0</SelectedPictureControlVersion2><SavedPicConProcess>0</SavedPicConProcess><PictureControl>1</PictureControl></parameters></filter></userData>';
  const escaped = edits.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
- return '<?xml version="1.0" encoding="UTF-8"?><?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:sdc="http://ns.nikon.com/sdc/1.0/" xmlns:nine="http://ns.nikon.com/nine/1.0/"><sdc:about>nikon sidecar/1.0</sdc:about><sdc:version>1.1.0</sdc:version><sdc:appname>Nikon Flow</sdc:appname><sdc:appversion>5.0.0-preview.1</sdc:appversion><nine:about>nine-tags</nine:about><nine:version>2.0.0</nine:version><nine:NineEdits>' + escaped + '</nine:NineEdits><nine:Label>0</nine:Label><nine:Rating>0</nine:Rating><nine:Trim>/////////////////////w==</nine:Trim></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>';
+ return '<?xml version="1.0" encoding="UTF-8"?><?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:sdc="http://ns.nikon.com/sdc/1.0/" xmlns:nine="http://ns.nikon.com/nine/1.0/"><sdc:about>nikon sidecar/1.0</sdc:about><sdc:version>1.1.0</sdc:version><sdc:appname>Nikon Flow</sdc:appname><sdc:appversion>' + ver + '</sdc:appversion><nine:about>nine-tags</nine:about><nine:version>2.0.0</nine:version><nine:NineEdits>' + escaped + '</nine:NineEdits><nine:Label>0</nine:Label><nine:Rating>0</nine:Rating><nine:Trim>/////////////////////w==</nine:Trim></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>';
 }
 
 function recipeFolderSuffix(name) {
@@ -445,6 +446,7 @@ module.exports = {
  makeBatchFolderName,
  recipeFolderSuffix,
  readCamera,
+ cameraMetadata,
  encodeRendered,
  encodeRenderedTiff16,
  exportRendered

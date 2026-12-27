@@ -304,12 +304,22 @@ function sdkAvailableForUser(){
  return Boolean(state?.sdk?.localRawReady||state?.sdk?.autoReady);
 }
 
+function batchStateLabel(batch){
+ if(batch?.state==='waiting')return '等待剩余 '+Math.max(0,batch.total-batch.uploadedCount)+' 张';
+ if(batch?.renderEngine==='z30'&&(batch.state==='running'||batch.state==='rendering'))return '即刻 LUT 显影中';
+ return batchStateNames[batch?.state]||batch?.state||'';
+}
+
 function exportGapHint(canRender){
  const raws=rawList();
  if(!raws.length)return '提示：请先导入至少 1 张 RAW（NEF / NRW）照片';
  if(raws.every(file=>file.recipeLocked))return '全部照片已锁定配方，请先解锁至少 1 张后再批量输出';
  if(!recipeId)return '提示：请在上方“灵活色彩配方”中选择一套 NP3 / LUT 滤镜';
- if(!canRender)return '提示：请先完成官方 SDK 初始化/预览验收';
+ if(!canRender){
+  return currentPreviewEngine()==='z30'
+   ?'提示：即刻引擎未就绪，请先在滤镜库导入同源 .cube 或切回「官方」'
+   :'提示：请先在「日志与设置」导入官方 SDK 文件夹，或切至「即刻」配合同源 .cube 使用';
+ }
  const fmt=$('#output-format')?.value||'raw_nksc_jpg';
  const parts=formatParts(fmt);
  const jpgT=$('#jpg-target')?.value||'pc',tiffT=$('#tiff-target')?.value||jpgT,rawT=$('#raw-target')?.value||'pc';
@@ -361,14 +371,14 @@ function syncSelection(){
  const isZ30=previewEngine==='z30';
  const canRenderOfficial=Boolean(state?.sdk?.exportReady||state?.sdk?.autoReady);
  const canRenderInstant=Boolean(state?.z30Sdk?.available);
- const canRender=isZ30?(canRenderInstant||canRenderOfficial):canRenderOfficial;
+ const canRender=isZ30?(canRenderInstant||cube):canRenderOfficial;
  const raws=rawList();
  const unlockedRaws=raws.filter(file=>!file.recipeLocked);
  const lockedCount=raws.length-unlockedRaws.length;
  if(raws.some(x=>x.recipeLocked&&/\.cube$/i.test(x.lockedFilter?.np3Name||'')))$('#cube-notice').hidden=false;
  const hasTargetRaw=unlockedRaws.length>0;
  $('#export').disabled=!hasTargetRaw||!recipeId||!canRender;
- $('#export-locked').disabled=!canRender||!raws.some(file=>file.recipeLocked&&file.lockedFilter);
+ $('#export-locked').disabled=!(isZ30?canRenderInstant:canRenderOfficial)||!raws.some(file=>file.recipeLocked&&file.lockedFilter);
  const exportPrefix=isZ30?'开始即刻显影输出':'开始官方 SDK 显影输出';
  $('#export').textContent=raws.length?`${exportPrefix} (${raws.length} 张)`:exportPrefix;
  if(lockedCount)$('#export').textContent=`${exportPrefix} (仅未锁 ${unlockedRaws.length} 张 · 跳过 ${lockedCount} 张已锁)`;
@@ -376,16 +386,21 @@ function syncSelection(){
  if(!sdkPreviewActive){
   $('#sdk-preview').textContent=isZ30?'Z30 即刻效果预览':'官方 SDK 效果预览';
  }
- $('#sdk-preview').disabled=sdkPreviewActive||!selected||(locked?(!applied&&!activeLockedManualId(selected)):(!recipeId&&!applied))||(isZ30?!flow.z30Preview:(!sdkAvailableForUser()&&!applied?.hasJpgArtifact));
- $('#sdk-preview').title=isZ30?'当前为「即刻」模式：优先使用已导入的同源 3D LUT（65³→33³）+ 白盒兜底进行即时预览与快速导出':'使用官方 Nikon Image SDK 14/16-bit 精渲预览与导出';
+ $('#sdk-preview').disabled=sdkPreviewActive||!selected||(locked?(!applied&&!activeLockedManualId(selected)):(!recipeId&&!applied))||(isZ30?(!flow.z30Preview||!canRenderInstant):(!sdkAvailableForUser()&&!applied?.hasJpgArtifact));
+ $('#sdk-preview').title=isZ30?'当前为「即刻」模式：优先使用已导入的同源 3D LUT（65³→33³）+ 白盒兜底进行即时预览与快速导出（TIFF16 基于内嵌 8-bit 图源插值输出）':'使用官方 Nikon Image SDK 14/16-bit 精渲预览与导出';
  if($('#raw-capability')&&state){
   if(isZ30){
    const lutCnt=state.z30Sdk?.sdkLutCount||0;
-   $('#raw-capability').textContent=canRenderInstant?`即刻模式就绪 · 同源 LUT ${lutCnt} 款${state.z30Sdk?.whiteboxAvailable?' + 白盒兜底':''}`:'即刻引擎未就绪，请导入同源 .cube 或切回官方 SDK';
-  }else if(state.sdk?.exportReady){
+   const tiffNote=format.value.includes('tiff16')?' · TIFF16 为内嵌图源插值':'';
+   $('#raw-capability').textContent=canRenderInstant?`即刻模式就绪 · 同源 LUT ${lutCnt} 款${state.z30Sdk?.whiteboxAvailable?' + 白盒兜底':''}${tiffNote}`:'即刻引擎未就绪，请导入同源 .cube 或切回官方 SDK';
+  }else if(state.sdk?.busy){
+   $('#raw-capability').textContent='正在初始化官方 SDK…';
+  }else if(state.sdk?.localRawReady){
    $('#raw-capability').textContent='官方 SDK 已就绪';
   }else if(state.sdk?.autoReady){
-   $('#raw-capability').textContent='随包 SDK 默认就绪';
+   $('#raw-capability').textContent=state.sdk?.bundledRuntime?'随包 SDK 默认就绪':'官方 SDK 目录已就绪';
+  }else{
+   $('#raw-capability').textContent='请先在「日志与设置」导入官方 SDK 文件夹';
   }
  }
  if($('#open-output'))$('#open-output').disabled=!outputFolder;
@@ -694,6 +709,7 @@ function sdkPreviewFromFilterCard(np3Id){
  navigate('work');
  if(!targetRaw){toast('请先在显影工作台导入至少 1 张 RAW 照片');return;}
  if(!sdkAvailableForUser()){toast('请先在“日志与设置”确认官方 SDK 就绪');return;}
+ if(currentPreviewEngine()==='z30')toast('当前为「即刻」模式：本次强制使用官方 SDK 实显预览（批量导出将按左下角引擎执行）');
  run(()=>officialPreview({forceOfficial:true}));
 }
 
@@ -1404,8 +1420,7 @@ function updateOutputUnread(batches){
 const liveBatchStates=new Set(['queued','running','rendering','packaging','receiving']);
 const timedBatchStates=new Set(['running','rendering','packaging','receiving']);
 function batchStateText(batch){
- if(batch?.state==='waiting')return '等待剩余 '+Math.max(0,batch.total-batch.uploadedCount)+' 张';
- return batchStateNames[batch?.state]||batch?.state||'';
+ return batchStateLabel(batch);
 }
 function formatBatchElapsed(seconds){
  const pad=value=>String(value).padStart(2,'0');
@@ -1497,7 +1512,7 @@ function renderBatches(value, listOnly=false){
    $('#batch-float-bar').style.width=(total?Math.round(done/total*100):0)+'%';
    $('#batch-float-bar').classList.toggle('running',active.length>0);
    if($('#batch-float-popover')){
-    const summaryLines=targets.slice(0,3).map(t=>`${t.batchFolderName} · ${t.np3Name||'NP3'} · ${t.completedCount}/${t.total} 张 · ${batchStateNames[t.state]||t.state}`+(t.folder?`\n目录：${t.folder}`:''));
+    const summaryLines=targets.slice(0,3).map(t=>`${t.batchFolderName} · ${t.np3Name||'NP3'} · ${t.completedCount}/${t.total} 张 · ${batchStateLabel(t)}`+(t.folder?`\n目录：${t.folder}`:''));
     $('#batch-float-popover').textContent=(summaryLines.join('\n\n')||'当前无活跃传输');
    }
    if(latest){
@@ -1518,7 +1533,7 @@ function renderBatches(value, listOnly=false){
   const p=value.exportProgress;
   if(running&&p)$('#export-progress').textContent=`后台显影 ${p.batchFolderName||''} (${p.completedCount??p.index}/${p.total})`;
   else if(running)$('#export-progress').textContent=`后台显影 ${running.batchFolderName} (${running.completedCount}/${running.total})`;
-  else if(batches[0])$('#export-progress').textContent=`最近：${batches[0].batchFolderName}（${batchStateNames[batches[0].state]||batches[0].state}）`;
+  else if(batches[0])$('#export-progress').textContent=`最近：${batches[0].batchFolderName}（${batchStateLabel(batches[0])}）`;
   else $('#export-progress').textContent='等待提交任务';
  }
 
@@ -1533,6 +1548,10 @@ function renderBatches(value, listOnly=false){
   const cur=['running','rendering'].includes(b.state)&&b.currentFileName?` · 正在处理：${b.currentFileName}`:'';
   const active=liveBatchStates.has(b.state),start=Number(b.startedAt||b.created);
   const title=element('b',b.batchFolderName);
+  if(b.sourceType!=='android'){
+   const engBadge=element('span',b.renderEngine==='z30'?'即刻':'官方','engine-badge'+(b.renderEngine==='z30'?' is-instant':''));
+   title.prepend(engBadge);
+  }
   if(b.sourceType==='android'&&b.sourceLabel)title.append(document.createTextNode(' · '),element('strong',b.sourceLabel,'source-entry-badge'));
   title.append(document.createTextNode(' · '+(b.np3Name||'NP3')+' · '+b.completedCount+'/'+b.total+' 张'+sec));
   if(active){
@@ -1703,11 +1722,29 @@ function render(value){
  if($('#connection-summary'))$('#connection-summary').textContent=(online?'HTTPS 已启动':'局域网服务不可用')+' · '+authorized+' 台已授权设备';
  $('#sdk-chip').textContent=sdk.busy?'SDK 处理中':sdk.localRawReady?'RAW 验证通过':sdk.autoReady?'官方 SDK 已就绪':'SDK 待选择';
  $('#sdk-chip').classList.toggle('good',!!(sdk.localRawReady||sdk.autoReady));
- $('#sdk-notice').hidden=!(sdk.status==='failed');
- $('#sdk-notice').textContent=sdk.status==='failed'?sdk.message:'';
+ $('#sdk-notice').hidden=!(sdk.status==='failed'||(!sdk.localRawReady&&!sdk.autoReady));
+ if(sdk.status==='failed'){
+  $('#sdk-notice').textContent=sdk.message;
+ }else if(!sdk.localRawReady&&!sdk.autoReady){
+  const btn=element('button','导入 SDK 文件夹','sdk-missing-btn');
+  btn.type='button';
+  btn.onclick=()=>navigate('settings');
+  $('#sdk-notice').replaceChildren(document.createTextNode('当前未配置官方 Nikon SDK（开源纯净版需手动导入）。可导入 SDK 启用 14/16-bit 精渲，或切至左下角「即刻」配合同源 .cube 预览与导出。'),btn);
+ }else{
+  $('#sdk-notice').textContent='';
+ }
  $('#sdk-status').textContent=sdk.message;
+ if($('#sdk-dir-hint')){
+  $('#sdk-dir-hint').textContent=sdk.bundledRuntime
+   ?'软件已内置随包 SDK，默认自动调用并校验完整性；仅在需要更新或替换官方 SDK 版本时，选择新的 SDK 文件夹即可。'
+   :'当前为纯净版（未内置商业 SDK）：请选择本机官方 Nikon Image SDK 文件夹（含 Bin/x64/Release 与 Profiles）即可启用官方精渲。';
+ }
  $('#sdk').disabled=!!sdk.busy;
- $('#raw-capability').textContent=sdk.busy?'正在初始化官方 SDK…':sdk.localRawReady?'官方 SDK 已就绪':sdk.autoReady?'随包 SDK 默认就绪（首次显影自动调用）':'请先在设置中选择 SDK 文件夹';
+ $('#raw-capability').textContent=sdk.busy?'正在初始化官方 SDK…':sdk.localRawReady?'官方 SDK 已就绪':sdk.autoReady?(sdk.bundledRuntime?'随包 SDK 默认就绪（首次显影自动调用）':'官方 SDK 目录已就绪'):'请先在设置中选择 SDK 文件夹';
+ if($('#np3lut-load-library')){
+  const np3Count=(value.files||[]).filter(x=>x.kind==='filter'&&x.presetType!=='cube'&&/\.np3$/i.test(x.name||'')).length;
+  $('#np3lut-load-library').textContent=np3Count?`载入滤镜库 ${np3Count} 款 .NP3`:'载入滤镜库 .NP3';
+ }
  if($('#bridge-capability'))$('#bridge-capability').textContent=value.network.renderReady?'HTTPS/UDP 发现、原片分块上传、官方 SDK 显影与逐件返图 ACK 均已就绪，手机可直接提交显影任务。':sdk.autoReady?'配对与分块上传已就绪；选定 RAW 与配方后即可预览并开放手机显影任务。':'配对、授权与分块上传已就绪；请先在「日志与设置」选择 SDK 文件夹。';
 
  if($('#allow-passwordless-pair'))$('#allow-passwordless-pair').checked=value.settings?.allowPasswordlessPairing===true;
@@ -2008,9 +2045,40 @@ if($('#back-to-work'))$('#back-to-work').onclick=()=>navigate('work');
 if($('#prev-raw'))$('#prev-raw').onclick=()=>stepRaw(-1);
 if($('#next-raw'))$('#next-raw').onclick=()=>stepRaw(1);
 window.addEventListener('keydown',event=>{
- if(panel!=='work'||document.querySelector('dialog[open]')||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))return;
+ if(document.querySelector('dialog[open]'))return;
+ const inField=['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName);
+ if((event.ctrlKey||event.metaKey)&&!event.shiftKey&&!event.altKey){
+  const k=event.key.toLowerCase();
+  if(k==='o'){event.preventDefault();importFiles();return;}
+  if(k==='f'){
+   event.preventDefault();
+   if(panel!=='filters')navigate('filters');
+   setTimeout(()=>$('#search')?.focus(),0);
+   return;
+  }
+  if(k==='enter'&&panel==='work'){
+   event.preventDefault();
+   if(!$('#export').disabled)$('#export').click();
+   else if(!$('#sdk-preview').disabled)$('#sdk-preview').click();
+   return;
+  }
+ }
+ if(inField)return;
+ if(event.key==='Escape'){
+  const more=$('#filter-more-menu');
+  if(more?.open)more.open=false;
+  return;
+ }
+ if(panel!=='work')return;
  if(event.key==='ArrowLeft')stepRaw(-1);
  else if(event.key==='ArrowRight')stepRaw(1);
+ else if(event.key==='\\'){
+  if(!$('#compare-split-toggle')?.hidden&&!$('#compare-split-toggle')?.disabled){event.preventDefault();$('#compare-split-toggle').click();}
+ }else if((event.key==='1'||event.key==='2')&&!event.ctrlKey&&!event.metaKey&&!event.altKey){
+  const sel=$('#preview-engine-select');
+  const next=event.key==='1'?'official':'z30';
+  if(sel&&sel.value!==next){sel.value=next;sel.dispatchEvent(new Event('change'));}
+ }
 });
 
 let photoViewerSequence=0,photoViewerRawId=null,photoViewerFilterId='',photoViewerScale=1,photoViewerX=0,photoViewerY=0,photoViewerPan=null,rememberedPhotoViewerZoom=2;
@@ -2497,14 +2565,36 @@ async function runDirectCubeImportUi(loader,btn){
   if(res.skippedExistingHigher)parts.push(`保留已有 65³ ${res.skippedExistingHigher} 款`);
   if(res.unmatched)parts.push(`未匹配 NP3 ${res.unmatched} 个`);
   if(res.invalid)parts.push(`无效跳过 ${res.invalid} 个`);
-  toast(parts.length?`即刻 LUT 导入完成：${parts.join(' · ')}`:`扫描 ${res.scanned||0} 个 .cube，未匹配到滤镜库中的 .NP3`);
+  const summary=parts.length?`即刻 LUT 导入完成：${parts.join(' · ')}`:`扫描 ${res.scanned||0} 个 .cube，未匹配到滤镜库中的 .NP3`;
+  toast(summary);
+  const rows=[];
+  for(const m of (res.matchedItems||[]).slice(0,20)){
+   rows.push(element('div',`✓ ${m.cubeFile} → ${m.np3Name}（${m.size}³ · ${m.matchedBy}）`,'import-item imported'));
+  }
+  for(const u of (res.unmatchedFiles||[])){
+   rows.push(element('div',`未匹配：${u}（滤镜库中未找到同名或同指纹 .NP3）`,'import-item duplicate'));
+  }
+  for(const err of (res.errors||[])){
+   rows.push(element('div',`无效：${err}`,'import-item failed'));
+  }
+  if(rows.length&&$('#import-status')&&$('#import-results')&&$('#import-summary')){
+   $('#import-summary').textContent=summary;
+   $('#import-results').replaceChildren(...rows);
+   $('#import-status').hidden=false;
+   clearTimeout(window.importStatusTimer);
+   if(!res.unmatched&&!res.invalid)window.importStatusTimer=setTimeout(()=>{$('#import-status').hidden=true;},4000);
+  }
   effectCache.clear();
   rendered.delete('#filters');
   render(await flow.state());
  },btn);
 }
-if($('#import-sdklut-cubes'))$('#import-sdklut-cubes').onclick=()=>runDirectCubeImportUi(()=>flow.sdkLutImportCubes?.(),$('#import-sdklut-cubes'));
-if($('#import-sdklut-dir'))$('#import-sdklut-dir').onclick=()=>runDirectCubeImportUi(()=>flow.sdkLutImportCubeDir?.(),$('#import-sdklut-dir'));
+document.addEventListener('pointerdown',event=>{
+ const more=$('#filter-more-menu');
+ if(more?.open&&!event.target.closest('#filter-more-menu'))more.open=false;
+});
+if($('#import-sdklut-cubes'))$('#import-sdklut-cubes').onclick=()=>{if($('#filter-more-menu'))$('#filter-more-menu').open=false;return runDirectCubeImportUi(()=>flow.sdkLutImportCubes?.(),$('#import-sdklut-cubes'));};
+if($('#import-sdklut-dir'))$('#import-sdklut-dir').onclick=()=>{if($('#filter-more-menu'))$('#filter-more-menu').open=false;return runDirectCubeImportUi(()=>flow.sdkLutImportCubeDir?.(),$('#import-sdklut-dir'));};
 if($('#import-bundled-filters'))$('#import-bundled-filters').onclick=()=>doImport(()=>flow.importBundledFilters());
 if($('#manage-raws'))$('#manage-raws').onclick=openRawManageDialog;
 if($('#clear-raws'))$('#clear-raws').onclick=()=>run(async()=>{
@@ -3225,7 +3315,7 @@ async function z30PreviewFor(rawId,np3Id,applied,preserveExisting=true,manualOve
    return;
   }
   if(isCube||filterItem?.supported===false){
-   const reason=isCube?'3D LUT (.cube) 暂不支持 Z30 即刻预览，已显示原图；如需官方精渲请切回「官方」':'此配方暂不支持 Z30 即刻预览，已显示原图；如需官方精渲请切回「官方」';
+   const reason=isCube?'3D LUT (.cube) 暂不支持即刻预览（但可直接「开始即刻显影输出」；如需预览请切回「官方」）':'此配方暂不支持 Z30 即刻预览，已显示原图；如需官方精渲请切回「官方」';
    await fallbackEmbedded(reason);
    toast(reason);
    return;

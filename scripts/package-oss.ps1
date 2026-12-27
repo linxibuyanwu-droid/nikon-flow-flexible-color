@@ -52,8 +52,10 @@ if (-not $ReadmePath) {
   $cleanupReadme = $false
 }
 
+$tmpPy = Join-Path ([IO.Path]::GetTempPath()) "nf-oss-pack-$Version-$([guid]::NewGuid().ToString('N').Substring(0,8)).py"
 try {
   $pyScript = @'
+# -*- coding: utf-8 -*-
 import hashlib, json, os, re, struct, sys, zipfile
 
 src_dir, zip_path, sums_path, root_name, readme_path, expected_ver = sys.argv[1:7]
@@ -64,9 +66,10 @@ EXCLUDED_TOP_DIRS = {
     'z30sdkruntime',
     'sdklutruntime',
     'nikonflowdata',
+    '__pycache__',
 }
 FORBIDDEN_EXTS = {
-    '.np3', '.ncp', '.nef', '.nrw', '.icm', '.icc', '.cube',
+    '.np3', '.ncp', '.nef', '.nrw', '.icm', '.icc', '.cube', '.pyc',
     '.patch', '.bak', '.pem', '.key', '.jks', '.keystore',
     '.p12', '.pfx', '.env', '.nlf',
 }
@@ -74,8 +77,10 @@ FORBIDDEN_NAME_TOKENS = (
     'nkimgsdk', 'elm.dll', 'elm.nlf', 'rcsigproc', 'tbb.dll', 'tbbmalloc',
     'sdk-worker', 'z_30_0120', 'eg209020', 'license-mit-nc', 'prm.bin',
     'admin.json', 'tls.json', 'devices.json', 'jobs.json', 'server-config.json',
+    '__pycache__',
 )
 ALLOWED_BIN_NAMES = {'snapshot_blob.bin', 'v8_context_snapshot.bin'}
+README_ARC_LEAF = 'README-\u9996\u6b21\u8fd0\u884c\u5fc5\u8bfb.txt'
 
 def is_violation(rel_path):
     norm = rel_path.replace('\\', '/').lower()
@@ -124,6 +129,7 @@ def scan_asar(asar_file):
 if os.path.exists(zip_path):
     os.remove(zip_path)
 
+readme_arc = f'{root_name}/{README_ARC_LEAF}'
 written = 0
 with zipfile.ZipFile(zip_path, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
     for cur, dirs, files in os.walk(src_dir):
@@ -131,7 +137,7 @@ with zipfile.ZipFile(zip_path, 'w', compression=zipfile.ZIP_DEFLATED, compressle
         if rel_cur == '.':
             dirs[:] = sorted([d for d in dirs if d.lower() not in EXCLUDED_TOP_DIRS])
         else:
-            dirs.sort()
+            dirs[:] = sorted([d for d in dirs if d.lower() != '__pycache__'])
         files.sort()
         for fname in files:
             full = os.path.join(cur, fname)
@@ -139,10 +145,10 @@ with zipfile.ZipFile(zip_path, 'w', compression=zipfile.ZIP_DEFLATED, compressle
             arc = f'{root_name}/{rel}'
             zf.write(full, arc)
             written += 1
-    zf.write(readme_path, f'{root_name}/README-首次运行必读.txt')
+    zf.write(readme_path, readme_arc)
     written += 1
 
-# Full CRC + compliance scan
+# Full CRC + compliance + UTF-8 README integrity scan
 violations = []
 with zipfile.ZipFile(zip_path, 'r') as zf:
     bad = zf.testzip()
@@ -150,10 +156,17 @@ with zipfile.ZipFile(zip_path, 'r') as zf:
         raise RuntimeError(f'ZIP CRC failed: {bad}')
     names = zf.namelist()
     for n in names:
+        if '?' in n:
+            raise RuntimeError(f'Corrupted entry name containing "?": {n!r}')
         inner = n[len(root_name) + 1:] if n.startswith(root_name + '/') else n
         v = is_violation(inner)
         if v:
             violations.append(f'zip:{v}')
+    if readme_arc not in names:
+        raise RuntimeError(f'Missing exact UTF-8 README entry: {readme_arc!r}')
+    readme_text = zf.read(readme_arc).decode('utf-8')
+    if f'v{expected_ver}' not in readme_text:
+        raise RuntimeError(f'README inside OSS zip does not contain v{expected_ver}')
 
 asar_path = os.path.join(src_dir, 'runtime', 'resources', 'app.asar')
 asar_files, asar_ver, asar_violations = scan_asar(asar_path)
@@ -185,13 +198,19 @@ print(json.dumps({
     'sha256': digest,
     'asarFiles': asar_files,
     'asarVersion': asar_ver,
+    'readmeEntry': README_ARC_LEAF,
+    'readmeVersionVerified': True,
     'violations': 0,
     'badCrc': None,
 }, ensure_ascii=False))
 '@
-  $pyScript | python - $resolvedPortable $zipPath $sumsPath $zipRootName $ReadmePath $Version
+  [IO.File]::WriteAllText($tmpPy, $pyScript, [Text.UTF8Encoding]::new($false))
+  python -X utf8 $tmpPy $resolvedPortable $zipPath $sumsPath $zipRootName $ReadmePath $Version
   if ($LASTEXITCODE -ne 0) { throw 'OSS packaging or compliance scan failed' }
 } finally {
+  if ($tmpPy -and (Test-Path -LiteralPath $tmpPy)) {
+    Remove-Item -LiteralPath $tmpPy -Force -ErrorAction SilentlyContinue
+  }
   if ($cleanupReadme -and $ReadmePath -and (Test-Path -LiteralPath $ReadmePath)) {
     Remove-Item -LiteralPath $ReadmePath -Force -ErrorAction SilentlyContinue
   }

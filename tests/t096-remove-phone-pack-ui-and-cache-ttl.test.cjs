@@ -217,7 +217,7 @@ test('T096 需求 B：缓存命中时轻触 mtime，避免 NTFS 关闭 atime 误
   assert.ok(Date.now() - freshMtime < 60 * 1000, '缓存命中后 mtime 应刷新至当前时间');
 });
 
-test('T096 UI / IPC / preload / main / 版本号 5.0.0-preview.42 静态契约', () => {
+test('T096 UI / IPC / preload / main / 版本号 5.0.0-preview.43 静态契约', () => {
   const pkg = JSON.parse(read('package.json'));
   const html = read('desktop/ui/index.html');
   const np3LutJs = read('desktop/ui/np3-lut.js');
@@ -225,7 +225,7 @@ test('T096 UI / IPC / preload / main / 版本号 5.0.0-preview.42 静态契约',
   const preload = read('desktop/preload.cjs');
   const main = read('desktop/main.cjs');
 
-  assert.equal(pkg.version, '5.0.0-preview.42');
+  assert.equal(pkg.version, '5.0.0-preview.43');
   assert.match(html, /id="np3lut-auto-clean-cache"[^>]*checked/);
   assert.match(html, /id="np3lut-clean-cache-now"/);
   assert.match(np3LutJs, /np3LutAutoCleanCache72h/);

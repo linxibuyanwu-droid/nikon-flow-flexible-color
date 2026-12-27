@@ -127,7 +127,7 @@ test('T057 设置工作目录、手机备份目录解耦、发送取消按钮及
  const css = fs.readFileSync(path.join(__dirname, '../desktop/ui/style.css'), 'utf8');
  const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '../package.json'), 'utf8'));
 
- assert.equal(pkg.version, '5.0.0-preview.42');
+ assert.equal(pkg.version, '5.0.0-preview.43');
  assert.match(preloadJs, /chooseWorkspaceDir/);
  assert.match(preloadJs, /openWorkspaceDir/);
  assert.match(preloadJs, /cancelPhoneSend/);

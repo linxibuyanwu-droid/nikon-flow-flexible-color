@@ -101,7 +101,7 @@
               <span class="compare-tag compare-tag-right">显影效果</span>
               <span class="compare-handle" aria-hidden="true">‹ ›</span>
             </div>
-            <div id="canvas-lock-dock" class="canvas-compare-dock" hidden><button id="toggle-raw-lock" type="button" aria-pressed="false" aria-label="未锁定配方，点击锁定" title="未锁定配方（点击锁定）" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.6"/></svg></button><div id="preview-engine-switch" class="engine-switch" role="group" aria-label="选择预览引擎"><button type="button" data-engine="official" aria-pressed="true" title="官方 SDK（慢速精渲，查看已缓存配方）">官方</button><button type="button" data-engine="z30" aria-pressed="false" title="Z30 即刻 SDK（白盒 65³ 快速预览）">即刻</button></div><select id="preview-engine-select" aria-label="选择预览渲染引擎" hidden><option value="official">官方</option><option value="z30">即刻</option></select><button id="recipe-history-trigger" class="vertical-recipe-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="recipe-history-popover" title="当前原片暂无已缓存官方配方" disabled>暂无配方</button><select id="recipe-history" aria-label="按所选引擎选择配方" hidden><option value="">暂无配方</option></select><div id="recipe-history-popover" class="recipe-history-popover" role="listbox" aria-label="选择预览配方" hidden></div></div><div id="canvas-compare-dock" class="canvas-compare-dock" hidden>
+            <div id="canvas-lock-dock" class="canvas-compare-dock" hidden><button id="toggle-raw-lock" type="button" aria-pressed="false" aria-label="未锁定配方，点击锁定" title="未锁定配方（点击锁定）" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.6"/></svg></button><div id="preview-engine-switch" class="engine-switch" role="group" aria-label="选择预览引擎"><button type="button" data-engine="official" aria-pressed="true" title="官方 SDK 14/16-bit 精渲（快捷键 1）">官方</button><button type="button" data-engine="z30" aria-pressed="false" title="即刻模式：同源 3D LUT（65³→33³）优先 + 白盒兜底快速预览与导出（快捷键 2）">即刻</button></div><select id="preview-engine-select" aria-label="选择预览渲染引擎" hidden><option value="official">官方</option><option value="z30">即刻</option></select><button id="recipe-history-trigger" class="vertical-recipe-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="recipe-history-popover" title="当前原片暂无已缓存官方配方" disabled>暂无配方</button><select id="recipe-history" aria-label="按所选引擎选择配方" hidden><option value="">暂无配方</option></select><div id="recipe-history-popover" class="recipe-history-popover" role="listbox" aria-label="选择预览配方" hidden></div></div><div id="canvas-compare-dock" class="canvas-compare-dock" hidden>
 
               <button id="zoom-reset" type="button" title="恢复预览缩放">100%</button><button id="compare-original" type="button" aria-pressed="false" title="按住显示原图，松开恢复滤镜预览" aria-label="按住显示原图" disabled hidden><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
               <button id="compare-split-toggle" type="button" aria-pressed="false" title="左右滑动显示原图" aria-label="左右滑动显示原图" disabled hidden><svg viewBox="0 0 24 24"><path d="M12 2V22M7 5H3V19H7M17 5H21V19H17M8 9L5 12L8 15M16 9L19 12L16 15"/></svg></button>
@@ -148,7 +148,7 @@
         </section>
         <section class="recipe-section">
         <h3>输出格式与双向去向</h3>
-        <span id="raw-capability" class="muted sdk-cap-line">随包 SDK 默认就绪</span>
+        <span id="raw-capability" class="muted sdk-cap-line">正在检查显影引擎…</span>
         <label class="field">输出格式<select id="output-format"><option value="raw_nksc_jpg">RAW + JPG（RAW 自动含 NKSC）</option><option value="jpg_only">仅 JPG</option><option value="raw_nksc_only">仅 RAW（自动含 NKSC）</option></select></label>
         <p id="cube-notice" class="card" hidden>3D LUT 仅输出 JPEG 或 16-bit TIFF，不复制 RAW，不生成 NKSC。</p>
         <label class="field">JPEG 导出画质<select id="jpeg-quality"><option value="max_444">最高画质 · 4:4:4 无损量化 (100 · 对齐 NX Studio)</option><option value="high_95">均衡画质 · 4:2:2 (95)</option><option value="standard_90">轻量画质 · 4:2:0 (90)</option></select></label>
@@ -203,13 +203,18 @@
       <button id="clear-filters" type="button">重置</button>
       <div class="actions filter-tools-after-reset">
         <button id="cloud-open" type="button">同步云创</button>
-        <button id="import-bundled-filters" type="button">同步补充内置包</button>
-        <button id="import-filter-folder" type="button">导入文件夹</button>
-        <button data-import type="button">＋ 导入 NP3 / LUT</button>
-        <button id="import-sdklut-cubes" type="button" title="直接导入已转换的 .cube 文件（支持多选），自动识别并绑定对应 .NP3 供即刻模式预览与导出">导入即刻 LUT (.cube)</button>
-        <button id="import-sdklut-dir" type="button" title="选择包含 .cube 文件的整个文件夹，自动识别并批量绑定对应 .NP3（同款优先 65³）">导入 LUT 文件夹</button>
-        <button id="np3lut-go-btn" type="button" title="打开 NP3 转 LUT (.cube) 转换器">NP3 → LUT</button>
+        <button data-import type="button" title="导入文件 (Ctrl+O)">＋ 导入 NP3 / LUT</button>
         <button id="toggle-filter-manage" type="button">批量管理</button>
+        <details class="filter-more-menu" id="filter-more-menu">
+          <summary>更多导入 / 工具 ▾</summary>
+          <div class="filter-more-popover">
+            <button id="import-sdklut-cubes" type="button" title="直接导入已转换的 .cube 文件（支持多选），自动识别并绑定对应 .NP3 供即刻模式预览与导出">导入即刻 LUT (.cube)</button>
+            <button id="import-sdklut-dir" type="button" title="选择包含 .cube 文件的整个文件夹，自动识别并批量绑定对应 .NP3（同款优先 65³）">导入 LUT 文件夹</button>
+            <button id="import-filter-folder" type="button">导入文件夹</button>
+            <button id="import-bundled-filters" type="button">同步补充内置包</button>
+            <button id="np3lut-go-btn" type="button" title="打开 NP3 转 LUT (.cube) 转换器">NP3 → LUT</button>
+          </div>
+        </details>
       </div>
     </div>
     <div class="toolbar card manage-bar" id="filter-manage-bar" hidden>
@@ -312,7 +317,7 @@
           <div class="np3lut-env-row">
             <div><b>中间缓存目录（断点续跑 &amp; 基底复用）</b><small id="np3lut-cache-path">默认位于应用数据目录</small></div>
             <div class="actions">
-              <label class="toggle-inline"><input id="np3lut-auto-clean-cache" type="checkbox" checked> 自动删除 &gt;72h 未用中间缓存（不删 .cube）</label>
+              <label class="toggle-inline"><input id="np3lut-auto-clean-cache" type="checkbox" checked> 自动清理过期中间缓存（&gt;72h / 孤儿 .bin / .part，绝不删 .cube/.np3）</label>
               <button id="np3lut-clean-cache-now" type="button">立即清理过期缓存</button>
               <button id="np3lut-pick-cache" type="button">更改缓存目录</button>
             </div>
@@ -333,7 +338,7 @@
           <small class="muted">自动区分可转换（392 B）、极端参数风险与待验证曲线（978 B）</small>
         </div>
         <div class="actions">
-          <button id="np3lut-load-library" type="button" class="primary">一键载入内置 141 款</button>
+          <button id="np3lut-load-library" type="button" class="primary">载入滤镜库 .NP3</button>
           <button id="np3lut-pick-files" type="button">选择 .NP3 文件</button>
           <button id="np3lut-pick-folder" type="button">选择文件夹</button>
         </div>
@@ -361,7 +366,7 @@
             <tr><th class="np3lut-col-check">选</th><th>文件与指纹</th><th>状态</th><th>关键参数</th><th>说明 / 风险提示</th></tr>
           </thead>
           <tbody id="np3lut-queue-body">
-            <tr><td colspan="5" class="muted np3lut-empty-cell">暂无待检测文件，点击“一键载入内置 141 款”或拖入 .NP3 文件。</td></tr>
+            <tr><td colspan="5" class="muted np3lut-empty-cell">暂无待检测文件，点击“载入滤镜库 .NP3”或拖入 .NP3 文件。</td></tr>
           </tbody>
         </table>
       </div>
@@ -463,7 +468,7 @@
       <div class="card-heading"><h2>官方显影引擎（Nikon SDK）与画质策略</h2><span class="badge">默认自动调用</span></div>
       <p id="sdk-status"></p>
       <div class="setting">
-        <span>SDK 运行目录管理<small>软件已内置随包 SDK，默认自动调用并校验完整性；仅在需要更新或替换官方 SDK 版本时，选择新的 SDK 文件夹即可。</small></span>
+        <span>SDK 运行目录管理<small id="sdk-dir-hint">若已安装随包 SDK 将自动调用并校验完整性；开源纯净版请点击右侧导入本机官方 Nikon Image SDK 文件夹（含 Bin/x64/Release 与 Profiles）。</small></span>
         <button id="sdk">更新 / 更换 SDK 文件夹</button>
       </div>
       <div class="setting sdk-concurrency-setting">

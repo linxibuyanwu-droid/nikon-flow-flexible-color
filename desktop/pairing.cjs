@@ -133,8 +133,12 @@ class Pairing {
 
  auth(token) {
   if (typeof token !== 'string' || token.length > 200) return null;
-  const hash = crypto.createHash('sha256').update(token).digest('hex');
-  return this.devices.find(x => !x.revoked && crypto.timingSafeEqual(Buffer.from(x.tokenHash), Buffer.from(hash)));
+  const hashBuf = Buffer.from(crypto.createHash('sha256').update(token).digest('hex'));
+  return this.devices.find(x => {
+   if (x.revoked || typeof x.tokenHash !== 'string') return false;
+   const storedBuf = Buffer.from(x.tokenHash);
+   return storedBuf.length === hashBuf.length && crypto.timingSafeEqual(storedBuf, hashBuf);
+  });
  }
 
  revoke(key) {

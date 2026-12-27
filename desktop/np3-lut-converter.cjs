@@ -1653,14 +1653,30 @@ function createNp3LutConverter({
 
   function isKnownOutputFile(filePath) {
     if (!filePath || typeof filePath !== 'string') return false;
-    const resolved = path.resolve(filePath).toLowerCase();
-    const outRoot = path.resolve(resolvedPaths().outDir).toLowerCase();
-    if (resolved.startsWith(outRoot + path.sep) || resolved === outRoot) return true;
-    for (const rec of history) {
-      if (rec.batchDir && path.resolve(rec.batchDir).toLowerCase() === resolved) return true;
-      if (Array.isArray(rec.outputs) && rec.outputs.some(o => o?.path && path.resolve(o.path).toLowerCase() === resolved)) return true;
+    try {
+      const target = path.resolve(filePath);
+      if (fs.existsSync(target) && fs.lstatSync(target).isSymbolicLink()) return false;
+      const realTarget = fs.existsSync(target) ? fs.realpathSync(target) : target;
+      const outRootRaw = path.resolve(resolvedPaths().outDir);
+      if (fs.existsSync(outRootRaw) && !fs.lstatSync(outRootRaw).isSymbolicLink()) {
+        const realOutRoot = fs.realpathSync(outRootRaw);
+        const rel = path.relative(realOutRoot, realTarget);
+        if (rel === '' || (!rel.startsWith('..' + path.sep) && rel !== '..' && !path.isAbsolute(rel))) return true;
+      }
+      for (const rec of history) {
+        if (rec.batchDir) {
+          const bReal = fs.existsSync(rec.batchDir) && !fs.lstatSync(rec.batchDir).isSymbolicLink() ? fs.realpathSync(rec.batchDir) : null;
+          if (bReal && bReal.toLowerCase() === realTarget.toLowerCase()) return true;
+        }
+        if (Array.isArray(rec.outputs) && rec.outputs.some(o => {
+          if (!o?.path || !fs.existsSync(o.path) || fs.lstatSync(o.path).isSymbolicLink()) return false;
+          return fs.realpathSync(o.path).toLowerCase() === realTarget.toLowerCase();
+        })) return true;
+      }
+      return false;
+    } catch {
+      return false;
     }
-    return false;
   }
 
   function removeHistory(id) {
@@ -1708,7 +1724,7 @@ function createNp3LutConverter({
     return snapshot();
   }
 
-  function cleanExpiredCache({ maxAgeMs = DEFAULT_CACHE_TTL_MS, now = Date.now(), cacheDir } = {}) {
+  function cleanExpiredCache({ maxAgeMs = DEFAULT_CACHE_TTL_MS, partMaxAgeMs = 24 * 60 * 60 * 1000, now = Date.now(), cacheDir } = {}) {
     const p = resolvedPaths(cacheDir ? { cacheDir } : {});
     const targetCacheDir = path.resolve(p.cacheDir);
     if (activeJob && activeJob.status === 'running') {
@@ -1717,6 +1733,8 @@ function createNp3LutConverter({
     const rawAge = Number(maxAgeMs);
     const ttlMs = Number.isFinite(rawAge) && rawAge >= 0 ? rawAge : DEFAULT_CACHE_TTL_MS;
     const cutoffMs = Number(now) - ttlMs;
+    const partCutoffMs = Number(now) - Math.max(0, Number.isFinite(Number(partMaxAgeMs)) ? Number(partMaxAgeMs) : 24 * 60 * 60 * 1000);
+    const protectedExts = new Set(['.cube', '.np3', '.ncp']);
     if (!targetCacheDir || path.parse(targetCacheDir).root === targetCacheDir) {
       throw Error('缓存目录路径无效，拒绝清理');
     }
@@ -1769,12 +1787,14 @@ function createNp3LutConverter({
           continue;
         }
         if (!st.isFile()) continue;
-        if (path.extname(name).toLowerCase() === '.cube') {
+        const ext = path.extname(name).toLowerCase();
+        if (protectedExts.has(ext)) {
           remainingFiles++;
           continue;
         }
+        const isTempPart = ext === '.part' || ext === '.tmp';
         const lastUsedMs = Math.max(Number(st.atimeMs) || 0, Number(st.mtimeMs) || 0);
-        if (lastUsedMs < cutoffMs) {
+        if (lastUsedMs < (isTempPart ? Math.max(cutoffMs, partCutoffMs) : cutoffMs)) {
           try {
             fs.unlinkSync(fullPath);
             deletedFiles++;

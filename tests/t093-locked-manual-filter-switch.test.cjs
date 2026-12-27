@@ -130,7 +130,7 @@ test('T093 UI / IPC / 导出禁迁缓存 / 徽章简写 / 全屏快览与版本�
   const mainJs = read('desktop/main.cjs');
   const preloadJs = read('desktop/preload.cjs');
 
-  assert.equal(pkg.version, '5.0.0-preview.42');
+  assert.equal(pkg.version, '5.0.0-preview.43');
 
   // 模块 A：锁定态临时覆盖 + 「即刻 → 官方」继承 + 冻结契约保留
   assert.match(appJs, /let manualRecipeOverride=false, lastAppliedPreview=null, lockedManualOverride=null;/);

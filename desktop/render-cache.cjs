@@ -350,6 +350,62 @@ class RenderCache {
   return { cleared, freedBytes, totalBytes: this.totalBytes() };
  }
 
+ cleanStaleTemps({ maxAgeMs = 24 * 60 * 60 * 1000, orphanGraceMs = 60 * 60 * 1000, now = Date.now() } = {}) {
+  const cutoffTemp = now - Math.max(0, Number(maxAgeMs) || 0);
+  const cutoffOrphan = now - Math.max(0, Number(orphanGraceMs) || 0);
+  const protectedExt = new Set(['.cube', '.np3', '.ncp']);
+  let deletedFiles = 0;
+  let freedBytes = 0;
+  let skippedSymlinks = 0;
+  if (!fs.existsSync(this.dir)) return { deletedFiles, freedBytes, skippedSymlinks };
+  const rootSt = fs.lstatSync(this.dir);
+  if (rootSt.isSymbolicLink() || !rootSt.isDirectory()) return { deletedFiles, freedBytes, skippedSymlinks };
+  const realRoot = fs.realpathSync(this.dir);
+  const referenced = new Set();
+  for (const entry of Object.values(this.index.entries)) {
+   if (entry?.rgb16File) referenced.add(path.resolve(realRoot, entry.rgb16File).toLowerCase());
+   for (const ev of Object.values(entry?.encoded || {})) {
+    if (ev?.file) referenced.add(path.resolve(realRoot, ev.file).toLowerCase());
+   }
+  }
+  const activeFolderSet = new Set(Object.values(this.index.entries).map(e => path.resolve(realRoot, this.entryFolderRel(e.key)).toLowerCase()));
+  const walk = (dir, insideEntries) => {
+   let names;
+   try { names = fs.readdirSync(dir); } catch { return; }
+   for (const name of names) {
+    const full = path.join(dir, name);
+    let st;
+    try { st = fs.lstatSync(full); } catch { continue; }
+    if (st.isSymbolicLink()) { skippedSymlinks++; continue; }
+    if (st.isDirectory()) {
+     if (insideEntries || name.toLowerCase() === 'entries') {
+      walk(full, true);
+      if (insideEntries && !activeFolderSet.has(path.resolve(full).toLowerCase())) {
+       try { if (fs.readdirSync(full).length === 0) fs.rmdirSync(full); } catch {}
+      }
+     }
+     continue;
+    }
+    if (!st.isFile()) continue;
+    const ext = path.extname(name).toLowerCase();
+    if (protectedExt.has(ext) || name.toLowerCase() === 'index.json') continue;
+    const lastUsed = Math.max(Number(st.atimeMs) || 0, Number(st.mtimeMs) || 0);
+    const isTemp = ext === '.part' || ext === '.tmp' || /\.tmp$/i.test(name);
+    const normFull = path.resolve(full).toLowerCase();
+    const isOrphan = insideEntries && !referenced.has(normFull) && !this.leases.size;
+    if ((isTemp && lastUsed < cutoffTemp) || (isOrphan && lastUsed < cutoffOrphan)) {
+     try {
+      fs.unlinkSync(full);
+      deletedFiles++;
+      freedBytes += Number(st.size) || 0;
+     } catch {}
+    }
+   }
+  };
+  walk(realRoot, false);
+  return { deletedFiles, freedBytes, skippedSymlinks };
+ }
+
  managedEntries(rawHashes, protectedHashes, now = Date.now()) {
   return Object.values(this.index.entries).map(entry => ({
    id: entry.key,

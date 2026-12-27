@@ -4,16 +4,21 @@ dist/
 out/
 tmp/
 *.tmp
+*.part
 *.log
 *.jsonl
 NikonFlowData/
 .env
 .env.*
+__pycache__/
+*.pyc
+*.pyo
 
-# 版权受限的 Nikon SDK、运行时与滤镜原件（严禁提交）
+# 版权受限的 Nikon SDK、运行时、滤镜原件与 LUT（严禁提交）
 SdkRuntime/
 SdkLutRuntime/
 Z30SdkRuntime/
+BundledCloudArchive/
 assets/bundled-cloud-archive/
 *.NP3
 *.np3
@@ -23,12 +28,14 @@ assets/bundled-cloud-archive/
 *.nef
 *.NRW
 *.nrw
+*.cube
 *.dll
 *.lib
 *.exe
 *.bin
 *.nlf
 *.icm
+*.icc
 
 # 证书、密钥与私有配置
 *.pem
@@ -43,3 +50,4 @@ tls.json
 devices.json
 jobs.json
 server-config.json
+entries.json

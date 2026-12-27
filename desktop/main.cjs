@@ -74,6 +74,14 @@ const smoke = process.argv.includes('--smoke') || process.argv.includes('--ui-ch
 const capture = process.argv.includes('--smoke');
 const iconFile = path.join(__dirname, process.platform === 'win32' ? '../assets/icon.ico' : '../assets/icon.png');
 
+const verifyDecodedJpeg = buf => {
+ try {
+  const img = nativeImage.createFromBuffer(buf);
+  const size = img.getSize();
+  return !img.isEmpty() && size.width > 0 && size.height > 0;
+ } catch (_) { return false; }
+};
+
 const exportFolders = new Set();
 let exportResults = [];
 let desktopBatches = [];
@@ -1124,6 +1132,7 @@ async function drainBatches() {
     jpegQuality: batch.jpegQuality,
     applyCam2nx: settings.z30Cam2nx !== false,
     sdkFolder: sdk.config.folder || sdk.bundledRuntime || null,
+    appVersion: app.getVersion(),
    }, {
     sdkLut,
     z30Sdk,
@@ -2062,12 +2071,12 @@ function bind(channel, fn, window = () => null) {
   const choice = await dialog.showOpenDialog(main, { title: '选择渲染磁盘缓存目录', defaultPath: defaultCache, properties: ['openDirectory', 'createDirectory'] });
   if (choice.canceled) return null;
   const folder = rememberedDirectory(choice.filePaths[0], true);
-  if (!folder) throw Error('请选择 E 盘普通目录');
+  if (!folder) throw Error('请选择安全的本地普通目录');
   const next = sdk.configureRenderCache({
    dir: folder,
    highWaterMiB: settings.renderCacheHighMiB || 2048,
    lowWaterMiB: settings.renderCacheLowMiB || 1536,
-   requireEDrive: true
+   requireEDrive: false
   });
   settings.renderCacheDir = next.dir;
   saveSettings();
@@ -2541,10 +2550,21 @@ function bind(channel, fn, window = () => null) {
     for(const job of queue.jobs)if(job.rawPath)otherFiles.add(key(job.rawPath));
     for(const item of library.items)if(item.kind==='raw')otherFiles.add(key(item.file));
     const files=[...new Set(jobs.flatMap(owned).map(file=>path.resolve(file)))].filter(file=>fs.existsSync(file)&&!otherFiles.has(key(file)));
-    for(const file of files){
-     if(!fs.lstatSync(file).isFile()||key(fs.realpathSync(file))!==key(file)||!allowedRoots.some(dir=>file!==dir&&within(dir,file)))throw Error('文件不在受管范围内，拒绝删除');
+    const expectedMeta=new Map();
+    for(const job of jobs)for(const a of job.result?.artifacts||[]){
+     if(a?.inPlaceRaw||!Number.isSafeInteger(a?.bytes)||!/^[a-f0-9]{64}$/i.test(a?.sha256||''))continue;
+     for(const c of [a.path,a.pcPath].filter(Boolean))expectedMeta.set(key(c),{bytes:a.bytes,sha256:a.sha256.toLowerCase()});
     }
-    for(const file of files)fs.unlinkSync(file);
+    for(const file of files){
+     const before=fs.lstatSync(file,{throwIfNoEntry:false});
+     if(!before?.isFile()||before.isSymbolicLink()||key(fs.realpathSync(file))!==key(file)||!allowedRoots.some(dir=>file!==dir&&within(dir,file)))throw Error('文件不在受管范围内，拒绝删除');
+     const meta=expectedMeta.get(key(file));
+     if(!meta||before.size!==meta.bytes)continue;
+     if((await digest(file)).toLowerCase()!==meta.sha256)continue;
+     const after=fs.lstatSync(file,{throwIfNoEntry:false});
+     if(after?.isFile()&&after.ino===before.ino&&after.dev===before.dev&&after.size===before.size&&
+        after.mtimeMs===before.mtimeMs&&after.ctimeMs===before.ctimeMs&&key(fs.realpathSync(file))===key(file))fs.unlinkSync(file);
+    }
    }
    for(const job of jobs){
     cancelQueuedJobForDesktop(job.id);
@@ -2661,7 +2681,7 @@ function bind(channel, fn, window = () => null) {
   const benchmarkFile=filter&&cloud.pin(filter);
   if(!filter)throw Error('请先导入可显影的 NP3 滤镜');
   const runtime=sdk.config.folder||sdk.bundledRuntime;
-  if(!runtime||!/^[eE]:[\\/]/.test(root))throw Error('测速需要可用 SDK 及 E 盘数据目录');
+  if(!runtime||!isSafeLocalOutputPath(root))throw Error('测速需要可用 SDK 及安全的本地数据目录');
   if(queue.busy||queue.jobs.some(job=>job.state==='queued')||batchDraining||desktopBatches.some(batch=>batch.state==='queued'))throw Error('请等待当前电脑和手机任务完成再测速');
   sdk.beginExclusive();
   let done;
@@ -2914,7 +2934,6 @@ function bind(channel, fn, window = () => null) {
   if(cloudDir){const rows=await cloud.seed(cloudDir);broadcast();return rows;}
   const candidates = [
    path.resolve(path.dirname(app.getPath('exe')), '../BundledFilters'),
-   'E:\\Software\\nikonapp\\滤镜包\\全部滤镜_原版NP3',
    path.resolve(__dirname, '../../../../滤镜包/全部滤镜_原版NP3')
   ];
   const dir = candidates.find(x => fs.existsSync(x));
@@ -2924,13 +2943,6 @@ function bind(channel, fn, window = () => null) {
   return rows;
  });
 
- const verifyDecodedJpeg = buf => {
-  try {
-   const img = nativeImage.createFromBuffer(buf);
-   const size = img.getSize();
-   return !img.isEmpty() && size.width > 0 && size.height > 0;
-  } catch (_) { return false; }
- };
  const withRawPixels = async (item,consume) => {
   const rendered=await sdk.render({rawPath:item.file},false,{priority:true,skipCachePersist:true});
   try{return await consume(rendered,await fs.promises.readFile(rendered.pixels));}
@@ -3082,6 +3094,7 @@ function bind(channel, fn, window = () => null) {
   cloud,
   np3Lut,
   sdkLut,
+  sdk,
   readNp3,
   exportSdkLutPack,
   importSdkLutPack,
@@ -3122,7 +3135,6 @@ function bind(channel, fn, window = () => null) {
   broadcast();
   return rows;
  }, () => main);
- app.on('before-quit', () => { try { np3Lut.cancelJob(); } catch (_) {} });
 
  bind('select-sdk', async () => {
   const choice = await dialog.showOpenDialog(main, { properties: ['openDirectory'], defaultPath: sdk.config.folder || sdk.bundledRuntime || undefined, title: '选择用于更新或切换的 Nikon SDK 运行目录' });
@@ -3356,12 +3368,58 @@ function bind(channel, fn, window = () => null) {
   setInterval(checkCloud,86400000).unref();
   const runNp3CacheAutoClean=()=>{
    if(quitting||smoke||settings.np3LutAutoCleanCache72h===false)return;
+   let np3LutDeleted=0,np3LutFreed=0,sdkLutOrphanDeleted=0,sdkLutFreed=0,renderTempDeleted=0,renderTempFreed=0,renderEvicted=0,storageTmpDeleted=0,storageTmpFreed=0;
    try{
     const res=np3Lut.cleanExpiredCache();
-    if(res&&!res.skippedBusy&&res.deletedFiles>0){
-     journal.write('render','np3lut.cache.auto_cleaned',{deletedFiles:res.deletedFiles,freedBytes:res.freedBytes,remainingFiles:res.remainingFiles});
+    if(res&&!res.skippedBusy){
+     np3LutDeleted=Number(res.deletedFiles)||0;
+     np3LutFreed=Number(res.freedBytes)||0;
+     if(np3LutDeleted>0){
+      journal.write('render','np3lut.cache.auto_cleaned',{deletedFiles:np3LutDeleted,freedBytes:np3LutFreed,remainingFiles:res.remainingFiles});
+     }
     }
    }catch(_){}
+   try{
+    if(sdkLut?.cleanOrphanFiles){
+     const oRes=sdkLut.cleanOrphanFiles();
+     sdkLutOrphanDeleted=Number(oRes?.deletedFiles)||0;
+     sdkLutFreed=Number(oRes?.freedBytes)||0;
+    }
+   }catch(_){}
+   try{
+    if(sdk?.renderCache?.cleanStaleTemps){
+     const rcRes=sdk.renderCache.cleanStaleTemps();
+     renderTempDeleted=Number(rcRes?.deletedFiles)||0;
+     renderTempFreed=Number(rcRes?.freedBytes)||0;
+    }
+    if(sdk?.renderCache?.prune&&!sdk.busy){
+     sdk.renderCache.prune().then(pr=>{
+      if(pr?.evicted>0)journal.write('render','render_cache.auto_pruned',{evicted:pr.evicted,totalBytes:pr.totalBytes});
+     }).catch(()=>{});
+    }
+   }catch(_){}
+   try{
+    // Safe orphan temp cleanup in storage.root (strictly only .tmp/.part not referenced by active uploads, never touching .cube/.np3/.ncp)
+    const activeIds=new Set((storage?.rows||[]).map(r=>r.id));
+    const cutoff=Date.now()-24*60*60*1000;
+    if(storage?.root&&fs.existsSync(storage.root)&&!fs.lstatSync(storage.root).isSymbolicLink()){
+     for(const name of fs.readdirSync(storage.root)){
+      if(name.toLowerCase()==='entries.json'||activeIds.has(name))continue;
+      const full=path.join(storage.root,name);
+      const st=fs.lstatSync(full);
+      if(st.isSymbolicLink()||!st.isFile())continue;
+      const ext=path.extname(name).toLowerCase();
+      if((ext==='.tmp'||ext==='.part')&&Math.max(st.atimeMs||0,st.mtimeMs||0)<cutoff){
+       fs.unlinkSync(full);storageTmpDeleted++;storageTmpFreed+=Number(st.size)||0;
+      }
+     }
+    }
+   }catch(_){}
+   const totalDeleted=np3LutDeleted+sdkLutOrphanDeleted+renderTempDeleted+storageTmpDeleted;
+   const totalFreed=np3LutFreed+sdkLutFreed+renderTempFreed+storageTmpFreed;
+   if(totalDeleted>0||renderEvicted>0){
+    journal.write('render','cache.auto_cleaned',{deletedFiles:totalDeleted,freedBytes:totalFreed,np3LutDeleted,sdkLutOrphanDeleted,renderTempDeleted,storageTmpDeleted});
+   }
   };
   setTimeout(runNp3CacheAutoClean,10000).unref();
   setInterval(runNp3CacheAutoClean,6*60*60*1000).unref();
@@ -3414,5 +3472,5 @@ function bind(channel, fn, window = () => null) {
  app.exit(1);
 });
 
-app.on('before-quit', () => { cloud?.controller?.abort();cloud?.stop.abort();quitting = true; });
+app.on('before-quit', () => { try { np3Lut?.cancelJob?.(); } catch (_) {} cloud?.controller?.abort();cloud?.stop.abort();quitting = true; });
 app.on('window-all-closed', () => { if (quitting) app.quit(); });

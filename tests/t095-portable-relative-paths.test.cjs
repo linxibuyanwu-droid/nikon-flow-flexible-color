@@ -124,10 +124,10 @@ test('T095 np3-lut/state.json 相对路径重映射与外部 sourcePath 保持�
   }
 });
 
-test('T095 main.cjs inspectLegacyData 兼容相对路径与版本 5.0.0-preview.42', () => {
+test('T095 main.cjs inspectLegacyData 兼容相对路径与版本 5.0.0-preview.43', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '../package.json'), 'utf8'));
   const mainJs = fs.readFileSync(path.join(__dirname, '../desktop/main.cjs'), 'utf8');
-  assert.equal(pkg.version, '5.0.0-preview.42');
+  assert.equal(pkg.version, '5.0.0-preview.43');
   assert.match(mainJs, /!path\.isAbsolute\(rawRef\)\?path\.resolve\(libRoot,rawRef\):rawRef/);
   assert.match(mainJs, /sdk\.setBundledRuntime\(detectedBundled\)/);
 });

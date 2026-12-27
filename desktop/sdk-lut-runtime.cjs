@@ -247,7 +247,7 @@ function createSdkLutRuntime({ runtimeDir, cacheDir, maxMemoryEntries = 16 } = {
     };
   }
 
-  function registerCubeFile({ np3Sha256, np3Name, cubePath, size }) {
+  function registerCubeFile({ np3Sha256, np3Name, cubePath, size, deferSave = false }) {
     if (!userDir) throw Error('未配置用户同源 LUT 缓存目录');
     const shaKey = String(np3Sha256 || '').toLowerCase();
     if (!/^[a-f0-9]{64}$/.test(shaKey)) throw Error('NP3 SHA-256 指纹无效');
@@ -255,6 +255,12 @@ function createSdkLutRuntime({ runtimeDir, cacheDir, maxMemoryEntries = 16 } = {
     const n = parsed.size;
     if (![33, 65].includes(n)) throw Error(`仅支持登记 33³ 或 65³ 同源 LUT（当前 ${n}³）`);
     if (size && Number(size) !== n) throw Error('LUT 规格与文件头不一致');
+    const dMin = parsed.domainMin || [0, 0, 0];
+    const dMax = parsed.domainMax || [1, 1, 1];
+    const isUnitDomain = dMin.every(v => Math.abs(v) <= 1e-6) && dMax.every(v => Math.abs(v - 1) <= 1e-6);
+    if (!isUnitDomain) {
+      throw Error(`仅支持标准 [0..1] 输入域的同源 LUT（当前 DOMAIN_MIN=${dMin.join(',')} / DOMAIN_MAX=${dMax.join(',')}）`);
+    }
     // readCubeLut 返回 Float64Array data（[0..1]，R 最快轴），无损量化为 little-endian uint16
     if (!parsed?.data || parsed.data.length !== n * n * n * 3) throw Error('LUT 数据点数异常');
     const u16 = new Uint16Array(parsed.data.length);
@@ -266,6 +272,7 @@ function createSdkLutRuntime({ runtimeDir, cacheDir, maxMemoryEntries = 16 } = {
     fs.mkdirSync(userLutsDir, { recursive: true });
     const fileName = `${shaKey.slice(0, 16)}_${n}.bin`;
     const dst = path.join(userLutsDir, fileName);
+    const prev = userEntries.get(shaKey);
     const tmp = dst + '.tmp';
     fs.writeFileSync(tmp, buf);
     fs.renameSync(tmp, dst);
@@ -287,8 +294,81 @@ function createSdkLutRuntime({ runtimeDir, cacheDir, maxMemoryEntries = 16 } = {
       if (k.includes(`:${shaKey}:`)) lutMemCache.delete(k);
     }
     revision++;
-    saveUserIndex();
+    if (!deferSave) saveUserIndex();
+    if (prev?.fullPath && prev.fullPath !== dst && fs.existsSync(prev.fullPath)) {
+      try {
+        const pst = fs.lstatSync(prev.fullPath);
+        if (pst.isFile() && !pst.isSymbolicLink()) fs.unlinkSync(prev.fullPath);
+      } catch {}
+    }
     return entry;
+  }
+
+  function cleanOrphanFiles({ tempMaxAgeMs = 24 * 60 * 60 * 1000, orphanGraceMs = 60 * 60 * 1000, now = Date.now() } = {}) {
+    let deletedFiles = 0;
+    let freedBytes = 0;
+    let skippedSymlinks = 0;
+    const keptReferenced = userEntries.size;
+    if (!userDir || !fs.existsSync(userDir)) {
+      return { deletedFiles, freedBytes, skippedSymlinks, keptReferenced };
+    }
+    let rootStat;
+    try { rootStat = fs.lstatSync(userDir); } catch { return { deletedFiles, freedBytes, skippedSymlinks, keptReferenced }; }
+    if (rootStat.isSymbolicLink() || !rootStat.isDirectory()) {
+      return { deletedFiles, freedBytes, skippedSymlinks: 1, keptReferenced };
+    }
+    const cutoffTemp = now - Math.max(0, Number(tempMaxAgeMs) || 0);
+    const cutoffOrphan = now - Math.max(0, Number(orphanGraceMs) || 0);
+    const protectedExt = new Set(['.cube', '.np3', '.ncp']);
+    const referencedFiles = new Set([...userEntries.values()].map(e => path.basename(String(e.file || '')).toLowerCase()));
+
+    // Clean only stale .tmp/.part directly under userDir (never touch index.json or LUT formats)
+    try {
+      for (const name of fs.readdirSync(userDir)) {
+        const lower = name.toLowerCase();
+        if (lower === 'index.json' || lower === 'luts') continue;
+        const full = path.join(userDir, name);
+        let st;
+        try { st = fs.lstatSync(full); } catch { continue; }
+        if (st.isSymbolicLink()) { skippedSymlinks++; continue; }
+        if (!st.isFile()) continue;
+        const ext = path.extname(lower);
+        if (protectedExt.has(ext)) continue;
+        if ((ext === '.tmp' || ext === '.part') && Math.max(st.atimeMs || 0, st.mtimeMs || 0) < cutoffTemp) {
+          try { fs.unlinkSync(full); deletedFiles++; freedBytes += Number(st.size) || 0; } catch {}
+        }
+      }
+    } catch {}
+
+    // Clean orphan .bin & stale .tmp/.part inside userLutsDir while strictly keeping all referenced .bin and any .cube/.np3
+    if (userLutsDir && fs.existsSync(userLutsDir)) {
+      let lutsStat;
+      try { lutsStat = fs.lstatSync(userLutsDir); } catch { lutsStat = null; }
+      if (lutsStat?.isSymbolicLink()) {
+        skippedSymlinks++;
+      } else if (lutsStat?.isDirectory()) {
+        try {
+          for (const name of fs.readdirSync(userLutsDir)) {
+            const lower = name.toLowerCase();
+            const full = path.join(userLutsDir, name);
+            let st;
+            try { st = fs.lstatSync(full); } catch { continue; }
+            if (st.isSymbolicLink()) { skippedSymlinks++; continue; }
+            if (!st.isFile()) continue;
+            const ext = path.extname(lower);
+            if (protectedExt.has(ext)) continue;
+            if (referencedFiles.has(lower)) continue;
+            const lastUsed = Math.max(Number(st.atimeMs) || 0, Number(st.mtimeMs) || 0);
+            if ((ext === '.tmp' || ext === '.part') && lastUsed < cutoffTemp) {
+              try { fs.unlinkSync(full); deletedFiles++; freedBytes += Number(st.size) || 0; } catch {}
+            } else if (ext === '.bin' && lastUsed < cutoffOrphan) {
+              try { fs.unlinkSync(full); deletedFiles++; freedBytes += Number(st.size) || 0; } catch {}
+            }
+          }
+        } catch {}
+      }
+    }
+    return { deletedFiles, freedBytes, skippedSymlinks, keptReferenced };
   }
 
   function listEntries() {
@@ -407,6 +487,8 @@ function createSdkLutRuntime({ runtimeDir, cacheDir, maxMemoryEntries = 16 } = {
     renderRgb16,
     registerCubeFile,
     registerBinaryEntry,
+    saveUserIndex,
+    cleanOrphanFiles,
     listEntries,
     resolveEntryWithRaw,
     status,

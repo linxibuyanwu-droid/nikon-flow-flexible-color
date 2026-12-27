@@ -116,7 +116,7 @@ async function electronUiCheck() {
 
   const state = {
     name: 'Nikon Flow-灵活色彩',
-    version: '5.0.0-preview.42',
+    version: '5.0.0-preview.43',
     settings: { renderEngine: 'official', z30Cam2nx: true, autoApprovePairing: true, autoLaunch: false, np3LutAllowCurve: false, np3LutTotalWorkers: 'auto', np3LutParallelPresets: 'auto' },
     sdk: { status: 'np3-validated', message: '官方 SDK 就绪', busy: false, localRawReady: true, autoReady: true, exportReady: true },
     z30Sdk: { available: true, whiteboxAvailable: true, version: '1.0.0-whitebox65', gridSize: 65, sdkLutCount: 11, sdkLutBuiltIn: 11, sdkLutUser: 0, license: 'MIT-NC', message: '已就绪' },
@@ -467,9 +467,9 @@ print(int(a[0,0,0]), int(a[1,1,2]))
     assert.ok(fs.readdirSync(path.join(cancelRoot, 'np3-lut-cache', 'base_u16')).length > 0, '取消后保留已完成基底缓存');
   });
 
-  test('T085 真实 Electron：并发多卡片、实验曲线开关、超内存黄字提醒与版本号 5.0.0-preview.42', { timeout: 90000 }, async () => {
+  test('T085 真实 Electron：并发多卡片、实验曲线开关、超内存黄字提醒与版本号 5.0.0-preview.43', { timeout: 90000 }, async () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-    assert.equal(pkg.version, '5.0.0-preview.42');
+    assert.equal(pkg.version, '5.0.0-preview.43');
     const runtime = process.env.NIKONFLOW_ELECTRON || 'E:/Software/MistBridge/node_modules/electron/dist/electron.exe';
     assert.ok(fs.existsSync(runtime));
     const env = { ...process.env, TEMP: baseTmp, TMP: baseTmp };

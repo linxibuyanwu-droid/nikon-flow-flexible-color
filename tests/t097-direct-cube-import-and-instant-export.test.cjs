@@ -195,7 +195,7 @@ test('T097 instant-exporter: 即刻模式无需官方 SDK，使用导入的同�
   }
 });
 
-test('T097 静态契约：滤镜库直导按钮、IPC/preload、即刻/官方双引擎导出分流与版本 5.0.0-preview.42', () => {
+test('T097 静态契约：滤镜库直导按钮、IPC/preload、即刻/官方双引擎导出分流与版本 5.0.0-preview.43', () => {
   const html = fs.readFileSync(path.join(root, 'desktop/ui/index.html'), 'utf8');
   const appJs = fs.readFileSync(path.join(root, 'desktop/ui/app.js'), 'utf8');
   const preload = fs.readFileSync(path.join(root, 'desktop/preload.cjs'), 'utf8');
@@ -204,7 +204,7 @@ test('T097 静态契约：滤镜库直导按钮、IPC/preload、即刻/官方双
   const cliPy = fs.readFileSync(path.join(root, 'scripts/np3_to_cube_cli.py'), 'utf8');
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
-  assert.equal(pkg.version, '5.0.0-preview.42');
+  assert.equal(pkg.version, '5.0.0-preview.43');
   assert.match(html, /id="import-sdklut-cubes"/, '滤镜库须提供导入即刻 LUT (.cube) 入口');
   assert.match(html, /id="import-sdklut-dir"/, '滤镜库须提供导入 LUT 文件夹入口');
   assert.match(preload, /sdkLutImportCubes:/);
@@ -216,4 +216,279 @@ test('T097 静态契约：滤镜库直导按钮、IPC/preload、即刻/官方双
   assert.match(appJs, /开始即刻显影输出/);
   assert.match(appJs, /renderEngine:currentPreviewEngine\(\)/);
   assert.match(cliPy, /# NP3_SHA256:/);
+  // B-01 regression: verifyDecodedJpeg MUST be hoisted to top-level before drainBatches() and app.whenReady()
+  const vIdx = mainJs.indexOf('const verifyDecodedJpeg =');
+  const drainIdx = mainJs.indexOf('async function drainBatches()');
+  const readyIdx = mainJs.indexOf('app.whenReady().then(');
+  assert.ok(vIdx > 0 && vIdx < drainIdx && drainIdx < readyIdx, 'verifyDecodedJpeg 必须定义在顶层 drainBatches 与 app.whenReady 之前');
+});
+
+test('T098 回归：B-01 顶层作用域真实 drainBatches 即刻导出不抛 ReferenceError（不 mock decodeFullBase）', async () => {
+  const vm = require('node:vm');
+  const mainJs = fs.readFileSync(path.join(root, 'desktop/main.cjs'), 'utf8');
+  const startV = mainJs.indexOf('const verifyDecodedJpeg =');
+  const endV = mainJs.indexOf('};', startV) + 2;
+  const startDec = mainJs.indexOf('async function decodeInstantFullBase(');
+  const endDec = mainJs.indexOf('let sdkValidationPromise =', startDec);
+  const startDrain = mainJs.indexOf('async function drainBatches()');
+  const endDrain = mainJs.indexOf('function cacheContext()', startDrain);
+  assert.ok(startV > 0 && startDec > 0 && startDrain > 0);
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 't098-b01-'));
+  try {
+    const np3Sample = path.join(root, 'assets', 'bundled-cloud-archive', 'np3', 'At Dusk_Woo.NP3');
+    const np3Sha = crypto.createHash('sha256').update(fs.readFileSync(np3Sample)).digest('hex');
+    const rawPath = path.join(tmp, 'DSC_B01.NEF');
+    fs.writeFileSync(rawPath, Buffer.from('FAKE_NEF_PAYLOAD_B01'));
+    const rawBefore = crypto.createHash('sha256').update(fs.readFileSync(rawPath)).digest('hex');
+    const cubePath = path.join(tmp, 'At Dusk_Woo_33.cube');
+    writeIdentityCube(cubePath, 33, { title: 'At Dusk_Woo', np3Sha256: np3Sha, tintR: 0.2 });
+    const rt = createSdkLutRuntime({ runtimeDir: '', cacheDir: path.join(tmp, 'sdk-lut-cache') });
+    rt.registerCubeFile({ np3Sha256: np3Sha, np3Name: 'At Dusk_Woo.NP3', cubePath, size: 33 });
+
+    const outDir = path.join(tmp, 'out');
+    const fakeJpeg = makeFakeJpeg(4, 4);
+    const fakeBgra = Buffer.alloc(4 * 4 * 4, 128);
+    for (let i = 3; i < fakeBgra.length; i += 4) fakeBgra[i] = 255;
+
+    const batch = {
+      id: 'b-instant-1',
+      renderEngine: 'z30',
+      batchFolderName: 'B01_InstantBatch',
+      np3Id: 'f1',
+      np3Name: 'At Dusk_Woo.NP3',
+      pinnedFile: np3Sample,
+      formats: 'raw_nksc_jpg',
+      routing: { jpgTarget: 'pc', rawTarget: 'pc', pcOutputDir: outDir },
+      rawIds: ['r1'],
+      total: 1,
+      completedCount: 0,
+      state: 'queued',
+      results: [],
+    };
+    const rawItem = { id: 'r1', file: rawPath, kind: 'raw', linked: false, sourceDir: tmp, orientation: 1 };
+    const ctx = {
+      fs, path, crypto, performance, Date, Map, Set, JSON, Error, Buffer, Promise, setImmediate,
+      root: tmp,
+      app: { getVersion: () => '5.0.0-preview.43' },
+      settings: { z30Cam2nx: true, phonePcOutputDir: '' },
+      nativeImage: {
+        createFromBuffer: () => ({ isEmpty: () => false, getSize: () => ({ width: 4, height: 4 }), toBitmap: () => fakeBgra }),
+      },
+      library: {
+        find: id => (id === 'r1' ? rawItem : { id: 'f1', file: np3Sample }),
+        histogramSource: () => ({ item: rawItem, stat: fs.statSync(rawPath) }),
+        embeddedPreview: async (_item, _stat, verifier) => {
+          assert.equal(typeof verifier, 'function', 'verifyDecodedJpeg 必须真实传入且为函数');
+          assert.equal(verifier(fakeJpeg), true);
+          return { buffer: fakeJpeg, width: 4, height: 4 };
+        },
+        save: () => {},
+      },
+      readOrientation: () => 1,
+      orientBgra8: (bgra, width, height) => ({ bgra, width, height, orientation: 1 }),
+      readJpegExifOrientation: () => 1,
+      batchDraining: false,
+      desktopBatches: [batch],
+      desktopDrain: null,
+      batchProgress: null,
+      exportResults: [],
+      sdk: { config: { folder: null }, bundledRuntime: null, root: path.join(tmp, 'sdk') },
+      sdkLut: rt,
+      z30Sdk: null,
+      runInstantExportJob,
+      encodeBitmap: async () => fakeJpeg,
+      readPreset: require('../desktop/np3.cjs').readPreset,
+      atomic: require('../desktop/core.cjs').atomic,
+      saveBatches: () => {},
+      broadcast: async () => {},
+      journal: { write: () => {} },
+      rememberedDirectory: () => null,
+      queueDesktopResult: () => {},
+      ensureSdkReadyFor: async () => { throw Error('即刻导出不应触发官方 SDK'); },
+    };
+    vm.runInNewContext(
+      `${mainJs.slice(startV, endV)}\n${mainJs.slice(startDec, endDec)}\n${mainJs.slice(startDrain, endDrain)}`,
+      ctx
+    );
+    await ctx.drainBatches();
+    assert.equal(batch.state, 'completed', `期望 completed，实得 ${batch.state} (${batch.error || ''})`);
+    assert.equal(batch.completedCount, 1);
+    assert.equal(batch.failedCount || 0, 0);
+    assert.ok(fs.existsSync(path.join(outDir, 'B01_InstantBatch', 'DSC_B01.jpg')));
+    const nksc = fs.readFileSync(path.join(outDir, 'B01_InstantBatch', 'NKSC_PARAM', 'DSC_B01.NEF.nksc'), 'utf8');
+    assert.match(nksc, /5\.0\.0-preview\.43/, 'NKSC 应写入真实版本号');
+    assert.equal(crypto.createHash('sha256').update(fs.readFileSync(rawPath)).digest('hex'), rawBefore);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('T098 回归：B-04/B-05/B-06/B-10/B-12/B-13 与自动缓存清理 100% 保留 LUT', async () => {
+  const { importMatchedCubeFilesAsync } = require('../desktop/sdk-lut-matcher.cjs');
+  const { RenderCache } = require('../desktop/render-cache.cjs');
+  const { createNp3LutConverter } = require('../desktop/np3-lut-converter.cjs');
+  const { Pairing } = require('../desktop/pairing.cjs');
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 't098-reg-'));
+  try {
+    const sha1 = crypto.createHash('sha256').update('np3-upgrade').digest('hex');
+    const shaBuiltin = crypto.createHash('sha256').update('np3-builtin').digest('hex');
+    const lutsCache = path.join(tmp, 'sdk-lut-cache');
+    const rtDir = path.join(tmp, 'builtin-rt');
+    fs.mkdirSync(path.join(rtDir, 'luts'), { recursive: true });
+    // Build a fake builtin 65^3 entry for B-10 downgrade guard
+    const b65 = Buffer.alloc(65 * 65 * 65 * 6, 0);
+    fs.writeFileSync(path.join(rtDir, 'luts', `${shaBuiltin.slice(0, 16)}_65.bin`), b65);
+    fs.writeFileSync(path.join(rtDir, 'manifest.json'), JSON.stringify({
+      version: 'test-builtin',
+      entries: [{ np3Sha256: shaBuiltin, file: `${shaBuiltin.slice(0, 16)}_65.bin`, size: 65, bytes: b65.length, sha256: crypto.createHash('sha256').update(b65).digest('hex') }],
+    }));
+
+    const rt = createSdkLutRuntime({ runtimeDir: rtDir, cacheDir: lutsCache });
+    const c33 = path.join(tmp, 'Demo_33.cube');
+    const c65 = path.join(tmp, 'Demo_65.cube');
+    const cBuiltin33 = path.join(tmp, 'Builtin_33.cube');
+    const cBadDom = path.join(tmp, 'BadDom_33.cube');
+    writeIdentityCube(c33, 33, { title: 'Demo 33', np3Sha256: sha1 });
+    writeIdentityCube(c65, 65, { title: 'Demo 65', np3Sha256: sha1 });
+    writeIdentityCube(cBuiltin33, 33, { title: 'Builtin 33', np3Sha256: shaBuiltin });
+    writeIdentityCube(cBadDom, 33, { title: 'BadDomain', np3Sha256: sha1 });
+    fs.writeFileSync(cBadDom, fs.readFileSync(cBadDom, 'utf8').replace('DOMAIN_MIN 0.0 0.0 0.0', 'DOMAIN_MIN 0.1 0.0 0.0'));
+
+    // B-04: Non-unit domain must be rejected (no silent color shift)
+    assert.throws(() => rt.registerCubeFile({ np3Sha256: sha1, np3Name: 'Demo.NP3', cubePath: cBadDom, size: 33 }), /输入域/);
+    assert.throws(() => readCubeMetadata(cBadDom), /输入域/);
+
+    // B-05: 33 -> 65 upgrade must delete old *_33.bin
+    rt.registerCubeFile({ np3Sha256: sha1, np3Name: 'Demo.NP3', cubePath: c33, size: 33 });
+    const oldBin = path.join(lutsCache, 'luts', `${sha1.slice(0, 16)}_33.bin`);
+    const newBin = path.join(lutsCache, 'luts', `${sha1.slice(0, 16)}_65.bin`);
+    assert.equal(fs.existsSync(oldBin), true);
+    rt.registerCubeFile({ np3Sha256: sha1, np3Name: 'Demo.NP3', cubePath: c65, size: 65 });
+    assert.equal(fs.existsSync(oldBin), false, '升级 33³→65³ 后必须删除孤立旧 *_33.bin');
+    assert.equal(fs.existsSync(newBin), true, '新 *_65.bin 必须保留');
+
+    // B-06 & B-10: async matcher skips 33³ when builtin 65³ exists
+    const rAsync = await importMatchedCubeFilesAsync({
+      paths: [cBuiltin33],
+      np3Items: [{ id: 'fb', kind: 'filter', name: 'Builtin.NP3', sha256: shaBuiltin }],
+      sdkLut: rt,
+    });
+    assert.equal(rAsync.totalBound, 0);
+    assert.equal(rAsync.skippedExistingHigher, 1, '存在内置 65³ 时导入 33³ 须跳过并计入 skippedExistingHigher');
+
+    // Safe auto-cleanup preserving 100% of .cube/.np3/.ncp/active LUT .bin
+    const now = Date.now();
+    const h = 3600 * 1000;
+    const oldTs = new Date(now - 80 * h);
+    const orphanBin = path.join(lutsCache, 'luts', 'deadbeefdeadbeef_33.bin');
+    const staleTmp = path.join(lutsCache, 'index.json.tmp');
+    const safeCubeInLuts = path.join(lutsCache, 'luts', 'keep.cube');
+    const safeNp3InLuts = path.join(lutsCache, 'luts', 'keep.np3');
+    for (const f of [orphanBin, staleTmp, safeCubeInLuts, safeNp3InLuts]) {
+      fs.writeFileSync(f, 'x');
+      fs.utimesSync(f, oldTs, oldTs);
+    }
+    const oClean = rt.cleanOrphanFiles({ now });
+    assert.equal(oClean.deletedFiles, 2);
+    assert.equal(fs.existsSync(orphanBin), false, '孤儿 .bin 应被自动清理');
+    assert.equal(fs.existsSync(staleTmp), false, '过期 .tmp 应被自动清理');
+    assert.equal(fs.existsSync(newBin), true, '在册 LUT .bin 绝不能被清理');
+    assert.equal(fs.existsSync(path.join(lutsCache, 'index.json')), true, 'index.json 绝不能被清理');
+    assert.equal(fs.existsSync(safeCubeInLuts), true, '.cube 绝不能被清理');
+    assert.equal(fs.existsSync(safeNp3InLuts), true, '.np3 绝不能被清理');
+
+    // RenderCache cleanStaleTemps keeps .cube/.np3/index.json and deletes stale .part & orphan entry
+    const rcDir = path.join(tmp, 'render-cache');
+    const rc = new RenderCache(rcDir);
+    const rcPart = path.join(rcDir, 'entries', 'aa', 'old.part');
+    const rcOrphan = path.join(rcDir, 'entries', 'aa', 'orphan.jpg');
+    const rcCube = path.join(rcDir, 'entries', 'aa', 'keep.cube');
+    fs.mkdirSync(path.dirname(rcPart), { recursive: true });
+    for (const f of [rcPart, rcOrphan, rcCube]) { fs.writeFileSync(f, 'data'); fs.utimesSync(f, oldTs, oldTs); }
+    const rcClean = rc.cleanStaleTemps({ now });
+    assert.equal(rcClean.deletedFiles, 2);
+    assert.equal(fs.existsSync(rcPart), false);
+    assert.equal(fs.existsSync(rcOrphan), false);
+    assert.equal(fs.existsSync(rcCube), true);
+
+    // B-09: isKnownOutputFile rejects symlink pointing outside outDir
+    const dataRoot = path.join(tmp, 'NikonFlowData');
+    const outRoot = path.join(dataRoot, 'lut_exports');
+    const outsideFile = path.join(tmp, 'secret.cube');
+    fs.mkdirSync(outRoot, { recursive: true });
+    fs.writeFileSync(outsideFile, 'secret');
+    const symOut = path.join(outRoot, 'link.cube');
+    fs.symlinkSync(outsideFile, symOut, 'file');
+    const conv = createNp3LutConverter({ dataRoot });
+    assert.equal(conv.isKnownOutputFile(symOut), false, 'isKnownOutputFile 必须拒绝符号链接');
+    // Also verify cleanExpiredCache protects .np3
+    const cacheNp3 = path.join(dataRoot, 'np3-lut-cache', 'base_u16', 'keep.np3');
+    fs.mkdirSync(path.dirname(cacheNp3), { recursive: true });
+    fs.writeFileSync(cacheNp3, 'np3');
+    fs.utimesSync(cacheNp3, oldTs, oldTs);
+    conv.cleanExpiredCache({ now });
+    assert.equal(fs.existsSync(cacheNp3), true, 'np3-lut-cache 内误放的 .np3 也绝不能被删除');
+
+    // B-12: Pairing.auth ignores malformed tokenHash length without throwing RangeError
+    const devFile = path.join(tmp, 'devices.json');
+    fs.writeFileSync(devFile, JSON.stringify([{ id: 'bad', name: 'Bad', tokenHash: 'short', revoked: false }]));
+    const pairing = new Pairing(devFile);
+    assert.equal(pairing.auth('some-token'), undefined);
+
+    // B-13: runInstantExportJob rejects missing LUT cleanly and rolls back created files on mid-item failure
+    const np3Sample = path.join(root, 'assets', 'bundled-cloud-archive', 'np3', 'At Dusk_Woo.NP3');
+    const np3SampleSha = crypto.createHash('sha256').update(fs.readFileSync(np3Sample)).digest('hex');
+    const rawPath2 = path.join(tmp, 'DSC_RB.NEF');
+    fs.writeFileSync(rawPath2, 'ORIGINAL_BYTES');
+    const rbOut = path.join(tmp, 'rb-out');
+    await assert.rejects(() => runInstantExportJob({
+      items: [{ id: 'r2', file: rawPath2, linked: false, sourceDir: tmp }],
+      np3Path: np3Sample,
+      sourceType: 'desktop',
+      formats: 'raw_nksc_jpg',
+      routing: { jpgTarget: 'pc', rawTarget: 'pc', pcOutputDir: rbOut },
+      batchName: 'RollbackBatch',
+      skipCacheForPcOnly: true,
+      sdkFolder: null,
+    }, {
+      sdkLut: rt,
+      z30Sdk: null,
+      wicPath: null,
+      managedRoot: path.join(tmp, 'rb-managed'),
+      decodeFullBase: async () => ({ bgra: Buffer.alloc(16, 128), width: 2, height: 2 }),
+      encodeBitmap: async () => makeFakeJpeg(2, 2),
+    }), /未命中/);
+
+    const rbCube = path.join(tmp, 'At Dusk_Woo_33_rb.cube');
+    writeIdentityCube(rbCube, 33, { title: 'RB', np3Sha256: np3SampleSha });
+    rt.registerCubeFile({ np3Sha256: np3SampleSha, np3Name: 'At Dusk_Woo.NP3', cubePath: rbCube, size: 33 });
+    const rbRes = await runInstantExportJob({
+      items: [{ id: 'r2', file: rawPath2, linked: false, sourceDir: tmp }],
+      np3Path: np3Sample,
+      sourceType: 'desktop',
+      formats: 'raw_nksc_jpg',
+      routing: { jpgTarget: 'pc', rawTarget: 'pc', pcOutputDir: rbOut },
+      batchName: 'RollbackBatch2',
+      skipCacheForPcOnly: true,
+      sdkFolder: null,
+    }, {
+      sdkLut: rt,
+      z30Sdk: null,
+      wicPath: null,
+      managedRoot: path.join(tmp, 'rb-managed'),
+      decodeFullBase: async () => {
+        fs.writeFileSync(rawPath2, 'MUTATED_DURING_EXPORT');
+        return { bgra: Buffer.alloc(16, 128), width: 2, height: 2 };
+      },
+      encodeBitmap: async () => makeFakeJpeg(2, 2),
+    });
+    assert.equal(rbRes.failedCount, 1);
+    assert.equal(fs.existsSync(path.join(rbOut, 'RollbackBatch2', 'DSC_RB.jpg')), false, '中途失败必须回滚已写入 JPG');
+    assert.equal(fs.existsSync(path.join(rbOut, 'RollbackBatch2', 'DSC_RB.NEF')), false, '中途失败必须回滚已写入 RAW');
+    assert.equal(fs.existsSync(path.join(rbOut, 'RollbackBatch2', 'NKSC_PARAM', 'DSC_RB.NEF.nksc')), false, '中途失败必须回滚已写入 NKSC');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
