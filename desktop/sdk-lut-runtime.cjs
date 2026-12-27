@@ -18,6 +18,7 @@ function createSdkLutRuntime({ runtimeDir, cacheDir, maxMemoryEntries = 16 } = {
   const builtInEntries = new Map(); // np3Sha256 -> entry
   const userEntries = new Map();    // np3Sha256 -> entry
   const lutMemCache = new Map();    // key -> Uint16Array
+  let revision = 0;
 
   const resolvedRuntime = runtimeDir && fs.existsSync(path.join(runtimeDir, 'manifest.json')) ? runtimeDir : null;
   let version = 'unavailable';
@@ -177,6 +178,75 @@ function createSdkLutRuntime({ runtimeDir, cacheDir, maxMemoryEntries = 16 } = {
     };
   }
 
+  function renderRgb16(bgra, width, height, entry) {
+    const t0 = performance.now();
+    const lut = loadTable(entry);
+    const n = entry.size;
+    const n1 = n - 1;
+    const n2 = n - 2;
+    const strideG = n * 3;
+    const strideB = n * n * 3;
+    const scaleIn = n1 / 255.0;
+    const out = Buffer.allocUnsafe(width * height * 6);
+    const pxCount = width * height;
+
+    for (let p = 0; p < pxCount; p++) {
+      const off = p * 4;
+      const dst = p * 6;
+      const vr = bgra[off + 2] * scaleIn;
+      const vg = bgra[off + 1] * scaleIn;
+      const vb = bgra[off] * scaleIn;
+      const ir = vr >= n1 ? n2 : vr | 0;
+      const ig = vg >= n1 ? n2 : vg | 0;
+      const ib = vb >= n1 ? n2 : vb | 0;
+      const fr = vr - ir;
+      const fg = vg - ig;
+      const fb = vb - ib;
+      const ifr = 1.0 - fr;
+      const ifg = 1.0 - fg;
+      const ifb = 1.0 - fb;
+
+      const idx000 = ib * strideB + ig * strideG + ir * 3;
+      const idx001 = idx000 + 3;
+      const idx010 = idx000 + strideG;
+      const idx011 = idx010 + 3;
+      const idx100 = idx000 + strideB;
+      const idx101 = idx100 + 3;
+      const idx110 = idx100 + strideG;
+      const idx111 = idx110 + 3;
+
+      const w000 = ifb * ifg * ifr;
+      const w001 = ifb * ifg * fr;
+      const w010 = ifb * fg * ifr;
+      const w011 = ifb * fg * fr;
+      const w100 = fb * ifg * ifr;
+      const w101 = fb * ifg * fr;
+      const w110 = fb * fg * ifr;
+      const w111 = fb * fg * fr;
+
+      const r16 = lut[idx000] * w000 + lut[idx001] * w001 + lut[idx010] * w010 + lut[idx011] * w011 + lut[idx100] * w100 + lut[idx101] * w101 + lut[idx110] * w110 + lut[idx111] * w111;
+      const g16 = lut[idx000 + 1] * w000 + lut[idx001 + 1] * w001 + lut[idx010 + 1] * w010 + lut[idx011 + 1] * w011 + lut[idx100 + 1] * w100 + lut[idx101 + 1] * w101 + lut[idx110 + 1] * w110 + lut[idx111 + 1] * w111;
+      const b16 = lut[idx000 + 2] * w000 + lut[idx001 + 2] * w001 + lut[idx010 + 2] * w010 + lut[idx011 + 2] * w011 + lut[idx100 + 2] * w100 + lut[idx101 + 2] * w101 + lut[idx110 + 2] * w110 + lut[idx111 + 2] * w111;
+
+      const ri = r16 <= 0 ? 0 : r16 >= 65535 ? 65535 : (r16 + 0.5) | 0;
+      const gi = g16 <= 0 ? 0 : g16 >= 65535 ? 65535 : (g16 + 0.5) | 0;
+      const bi = b16 <= 0 ? 0 : b16 >= 65535 ? 65535 : (b16 + 0.5) | 0;
+      out[dst] = ri & 255;
+      out[dst + 1] = ri >> 8;
+      out[dst + 2] = gi & 255;
+      out[dst + 3] = gi >> 8;
+      out[dst + 4] = bi & 255;
+      out[dst + 5] = bi >> 8;
+    }
+    return {
+      rgb16: out,
+      size: n,
+      origin: entry.origin,
+      source: entry.source || 'sdk-lut',
+      elapsedMs: Number((performance.now() - t0).toFixed(2)),
+    };
+  }
+
   function registerCubeFile({ np3Sha256, np3Name, cubePath, size }) {
     if (!userDir) throw Error('未配置用户同源 LUT 缓存目录');
     const shaKey = String(np3Sha256 || '').toLowerCase();
@@ -216,6 +286,7 @@ function createSdkLutRuntime({ runtimeDir, cacheDir, maxMemoryEntries = 16 } = {
     for (const k of [...lutMemCache.keys()]) {
       if (k.includes(`:${shaKey}:`)) lutMemCache.delete(k);
     }
+    revision++;
     saveUserIndex();
     return entry;
   }
@@ -308,6 +379,7 @@ function createSdkLutRuntime({ runtimeDir, cacheDir, maxMemoryEntries = 16 } = {
     for (const k of [...lutMemCache.keys()]) {
       if (k.includes(`:${shaKey}:`)) lutMemCache.delete(k);
     }
+    revision++;
     saveUserIndex();
     if (prev?.fullPath && prev.fullPath !== dst && fs.existsSync(prev.fullPath)) {
       try { fs.unlinkSync(prev.fullPath); } catch {}
@@ -320,6 +392,7 @@ function createSdkLutRuntime({ runtimeDir, cacheDir, maxMemoryEntries = 16 } = {
     return {
       available: builtInEntries.size > 0 || userEntries.size > 0,
       version,
+      revision,
       builtInCount: builtInEntries.size,
       userCount: userEntries.size,
       totalCount: allShas.size,
@@ -331,6 +404,7 @@ function createSdkLutRuntime({ runtimeDir, cacheDir, maxMemoryEntries = 16 } = {
     version,
     lookupBySha256,
     renderBgra8,
+    renderRgb16,
     registerCubeFile,
     registerBinaryEntry,
     listEntries,

@@ -357,7 +357,11 @@ function syncSelection(){
   if(button)button.setAttribute('aria-pressed',String(chosen));
  }
  $('#recipe').value=recipeId;
- const canRender=Boolean(state?.sdk?.exportReady||state?.sdk?.autoReady);
+ const previewEngine=currentPreviewEngine();
+ const isZ30=previewEngine==='z30';
+ const canRenderOfficial=Boolean(state?.sdk?.exportReady||state?.sdk?.autoReady);
+ const canRenderInstant=Boolean(state?.z30Sdk?.available);
+ const canRender=isZ30?(canRenderInstant||canRenderOfficial):canRenderOfficial;
  const raws=rawList();
  const unlockedRaws=raws.filter(file=>!file.recipeLocked);
  const lockedCount=raws.length-unlockedRaws.length;
@@ -365,15 +369,25 @@ function syncSelection(){
  const hasTargetRaw=unlockedRaws.length>0;
  $('#export').disabled=!hasTargetRaw||!recipeId||!canRender;
  $('#export-locked').disabled=!canRender||!raws.some(file=>file.recipeLocked&&file.lockedFilter);
- $('#export').textContent=raws.length?`开始官方 SDK 显影输出 (${raws.length} 张)`:'开始官方 SDK 显影输出';
- if(lockedCount)$('#export').textContent='开始官方 SDK 显影输出 (仅未锁 '+unlockedRaws.length+' 张 · 跳过 '+lockedCount+' 张已锁)';
- const previewEngine=currentPreviewEngine();
- const isZ30=previewEngine==='z30';
+ const exportPrefix=isZ30?'开始即刻显影输出':'开始官方 SDK 显影输出';
+ $('#export').textContent=raws.length?`${exportPrefix} (${raws.length} 张)`:exportPrefix;
+ if(lockedCount)$('#export').textContent=`${exportPrefix} (仅未锁 ${unlockedRaws.length} 张 · 跳过 ${lockedCount} 张已锁)`;
+ if($('#export-locked'))$('#export-locked').textContent=isZ30?'按已锁配方导出（即刻）':'按已锁配方导出';
  if(!sdkPreviewActive){
   $('#sdk-preview').textContent=isZ30?'Z30 即刻效果预览':'官方 SDK 效果预览';
  }
  $('#sdk-preview').disabled=sdkPreviewActive||!selected||(locked?(!applied&&!activeLockedManualId(selected)):(!recipeId&&!applied))||(isZ30?!flow.z30Preview:(!sdkAvailableForUser()&&!applied?.hasJpgArtifact));
- $('#sdk-preview').title=isZ30?'当前为「即刻」预览模式（同源 LUT 65³→33³ 优先 + 白盒兜底），点击立即预览；如需 Nikon 官方精渲请将左下角切回「官方」；正式批量导出默认仍使用官方 14/16-bit SDK':'使用官方 Nikon Image SDK 精渲预览';
+ $('#sdk-preview').title=isZ30?'当前为「即刻」模式：优先使用已导入的同源 3D LUT（65³→33³）+ 白盒兜底进行即时预览与快速导出':'使用官方 Nikon Image SDK 14/16-bit 精渲预览与导出';
+ if($('#raw-capability')&&state){
+  if(isZ30){
+   const lutCnt=state.z30Sdk?.sdkLutCount||0;
+   $('#raw-capability').textContent=canRenderInstant?`即刻模式就绪 · 同源 LUT ${lutCnt} 款${state.z30Sdk?.whiteboxAvailable?' + 白盒兜底':''}`:'即刻引擎未就绪，请导入同源 .cube 或切回官方 SDK';
+  }else if(state.sdk?.exportReady){
+   $('#raw-capability').textContent='官方 SDK 已就绪';
+  }else if(state.sdk?.autoReady){
+   $('#raw-capability').textContent='随包 SDK 默认就绪';
+  }
+ }
  if($('#open-output'))$('#open-output').disabled=!outputFolder;
  $('.recipe')?.classList.toggle('recipe-chosen',!!recipeId);
  if($('#export-hint')){
@@ -1720,7 +1734,7 @@ function render(value){
   syncPreviewEngineSwitch();
   historyKey='';
  }
- const nextLutSig=value.z30Sdk?`${value.z30Sdk.sdkLutBuiltIn||0}:${value.z30Sdk.sdkLutUser||0}`:'';
+ const nextLutSig=value.z30Sdk?`${value.z30Sdk.sdkLutBuiltIn||0}:${value.z30Sdk.sdkLutUser||0}:${value.z30Sdk.sdkLutRevision||0}`:'';
  if(lastSdkLutSignature&&nextLutSig&&lastSdkLutSignature!==nextLutSig){
   effectCache.clear();
   rendered.delete('#filters');
@@ -2474,6 +2488,23 @@ $('#import').onclick=()=>importFiles();
 document.querySelectorAll('[data-import]').forEach(button=>button.onclick=()=>importFiles());
 if($('#import-folder'))$('#import-folder').onclick=()=>doImport(()=>flow.chooseFolder());
 if($('#import-filter-folder'))$('#import-filter-folder').onclick=()=>doImport(()=>flow.chooseFolder({group:'自定义导入',collection:'批量文件夹'}));
+async function runDirectCubeImportUi(loader,btn){
+ return run(async()=>{
+  const res=await loader();
+  if(!res||res.canceled)return;
+  const parts=[];
+  if(res.totalBound)parts.push(`已识别绑定 ${res.totalBound} 款（65³ ${res.size65Count} · 33³ ${res.size33Count}）`);
+  if(res.skippedExistingHigher)parts.push(`保留已有 65³ ${res.skippedExistingHigher} 款`);
+  if(res.unmatched)parts.push(`未匹配 NP3 ${res.unmatched} 个`);
+  if(res.invalid)parts.push(`无效跳过 ${res.invalid} 个`);
+  toast(parts.length?`即刻 LUT 导入完成：${parts.join(' · ')}`:`扫描 ${res.scanned||0} 个 .cube，未匹配到滤镜库中的 .NP3`);
+  effectCache.clear();
+  rendered.delete('#filters');
+  render(await flow.state());
+ },btn);
+}
+if($('#import-sdklut-cubes'))$('#import-sdklut-cubes').onclick=()=>runDirectCubeImportUi(()=>flow.sdkLutImportCubes?.(),$('#import-sdklut-cubes'));
+if($('#import-sdklut-dir'))$('#import-sdklut-dir').onclick=()=>runDirectCubeImportUi(()=>flow.sdkLutImportCubeDir?.(),$('#import-sdklut-dir'));
 if($('#import-bundled-filters'))$('#import-bundled-filters').onclick=()=>doImport(()=>flow.importBundledFilters());
 if($('#manage-raws'))$('#manage-raws').onclick=openRawManageDialog;
 if($('#clear-raws'))$('#clear-raws').onclick=()=>run(async()=>{
@@ -2628,7 +2659,7 @@ if($('#render-engine'))$('#render-engine').onchange=()=>run(async()=>{
  if($('#preview-engine-select'))$('#preview-engine-select').value=next;
  syncPreviewEngineSwitch();
  historyKey='';
- toast(next==='z30'?'默认预览引擎已切换为 Z30 渲染 SDK（正式导出仍使用官方 14/16-bit SDK）':'默认渲染引擎已恢复为官方 Nikon SDK');
+ toast(next==='z30'?'默认渲染引擎已切换为「即刻」（同源 LUT 优先 + 白盒兜底，支持即时预览与快速导出）':'默认渲染引擎已恢复为官方 Nikon SDK');
  render(await flow.state());
 });
 if($('#z30-cam2nx'))$('#z30-cam2nx').onchange=()=>run(async()=>{
@@ -2954,7 +2985,7 @@ if($('#preview-engine-select'))$('#preview-engine-select').onchange=()=>{
   const manualId=locked?activeLockedManualId(selected):'';
   const applied=locked?(rawFile.lockedFilter||rawFile.appliedFilter):(!manualRecipeOverride&&rawFile?.appliedFilter);
   const targetId=manualId||recipeId||applied?.np3Id||'';
-  if(next==='z30'&&(wasOfficialRunning||manualId)){
+  if(next==='z30'){
    if(targetId)run(()=>z30PreviewFor(selected,targetId,manualId?null:(applied||null),true,Boolean(manualId)));
    else run(()=>preview(selected));
   }else if(next==='official'&&targetId&&flow.sdkPreview&&sdkAvailableForUser()){
@@ -3345,6 +3376,7 @@ $('#cancel-export').onclick=()=>run(async()=>toast((await flow.cancelExport()).m
 function exportRoutingInput(){
  const jpgTarget=$('#jpg-target').value;
  return {
+  renderEngine:currentPreviewEngine(),
   formats:$('#output-format').value,jpegQualityPreset:$('#jpeg-quality').value,
   jpegQuality:jpegPresets[$('#jpeg-quality').value],
   routing:{jpgTarget,tiffTarget:$('#tiff-target')?.value||jpgTarget,rawTarget:$('#raw-target').value,
@@ -3352,8 +3384,9 @@ function exportRoutingInput(){
  };
 }
 $('#export-locked').onclick=()=>run(async()=>{
+ const engine=currentPreviewEngine();
  const result=await flow.exportLocked(exportRoutingInput());
- toast('已提交 '+result.batches.length+' 批锁定配方');
+ toast(`已提交 ${result.batches.length} 批锁定配方（${engine==='z30'?'即刻引擎':'官方 SDK'}）`);
  render(await flow.state());
 },$('#export-locked'));
 if($('#export-legacy-data'))$('#export-legacy-data').onclick=()=>run(async()=>{
@@ -3365,9 +3398,10 @@ $('#export').onclick=()=>run(async()=>{
  const unlockedRaws=rawList().filter(x=>!x.recipeLocked);
  if(!unlockedRaws.length)return;
  const rawIds=unlockedRaws.map(x=>x.id);
+ const engine=currentPreviewEngine();
  const res=await flow.exportJob({rawIds,np3Id:recipeId,...exportRoutingInput()});
  if(res?.batch){
-  toast(`已提交后台批次 ${res.batch.batchFolderName}（${res.batch.total} 张），可继续导入或提交下一批`);
+  toast(`已提交后台批次 ${res.batch.batchFolderName}（${res.batch.total} 张 · ${engine==='z30'?'即刻引擎':'官方 SDK'}），可继续导入或提交下一批`);
  }
  render(await flow.state());
 },$('#export'));

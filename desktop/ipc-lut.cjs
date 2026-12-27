@@ -1,6 +1,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const { importMatchedCubeFiles } = require('./sdk-lut-matcher.cjs');
 
 /**
  * Modular IPC registration for NP3 -> LUT (.cube) and cross-platform SDK LUT packs (.nflut/.zip).
@@ -220,6 +221,65 @@ function registerLutIpc({
     journal.write('render', 'sdklut.imported', { installed, replaced, skipped });
     await broadcast();
     return { canceled: false, installed, replaced, skipped, errors, status: sdkLut.status() };
+  }, getMain);
+
+  async function runDirectCubeImport(inputPaths, opts = {}) {
+    if (!sdkLut) throw Error('同源 LUT 引擎未初始化');
+    const np3Items = library.items.filter(x => x.kind === 'filter' && x.presetType !== 'cube');
+    if (!np3Items.length) throw Error('当前滤镜库中暂无 .NP3 配方，请先同步云创或导入 .NP3');
+    const res = importMatchedCubeFiles({
+      paths: inputPaths,
+      np3Items,
+      sdkLut,
+      forceDowngrade: Boolean(opts.forceDowngrade),
+    });
+    for (const sha of res.shas) invalidateZ30CachesForSha(sha);
+    journal.write('render', 'sdklut.direct_cubes_imported', {
+      scanned: res.scanned,
+      totalBound: res.totalBound,
+      size65Count: res.size65Count,
+      size33Count: res.size33Count,
+      skippedExistingHigher: res.skippedExistingHigher,
+      unmatched: res.unmatched,
+      invalid: res.invalid,
+    });
+    await broadcast();
+    return { canceled: false, ...res, status: sdkLut.status() };
+  }
+
+  bind('sdk-lut-import-cubes', async input => {
+    if (!sdkLut) throw Error('同源 LUT 引擎未初始化');
+    let targetPaths = Array.isArray(input?.paths) && input.paths.length ? input.paths : null;
+    if (!targetPaths) {
+      const pick = await dialog.showOpenDialog(getMain(), {
+        title: '选择已转换的 .cube LUT 文件（支持多选，自动匹配对应 .NP3）',
+        defaultPath: rememberedDirectory(settings.np3LutOutDir, true) || rememberedDirectory(settings.lastFilterDir),
+        properties: ['openFile', 'multiSelections'],
+        filters: [{ name: 'Adobe 3D LUT (.cube)', extensions: ['cube'] }],
+      });
+      if (pick.canceled || !pick.filePaths.length) return { canceled: true };
+      targetPaths = pick.filePaths;
+      settings.lastFilterDir = rememberedDirectory(path.dirname(targetPaths[0]));
+      saveSettings();
+    }
+    return runDirectCubeImport(targetPaths, input || {});
+  }, getMain);
+
+  bind('sdk-lut-import-cube-dir', async input => {
+    if (!sdkLut) throw Error('同源 LUT 引擎未初始化');
+    let targetDirs = Array.isArray(input?.paths) && input.paths.length ? input.paths : null;
+    if (!targetDirs) {
+      const pick = await dialog.showOpenDialog(getMain(), {
+        title: '选择包含 .cube LUT 文件的文件夹（自动扫描并匹配对应 .NP3）',
+        defaultPath: rememberedDirectory(settings.np3LutOutDir, true) || rememberedDirectory(settings.lastFilterDir),
+        properties: ['openDirectory', 'multiSelections'],
+      });
+      if (pick.canceled || !pick.filePaths.length) return { canceled: true };
+      targetDirs = pick.filePaths;
+      settings.lastFilterDir = rememberedDirectory(targetDirs[0]);
+      saveSettings();
+    }
+    return runDirectCubeImport(targetDirs, input || {});
   }, getMain);
 }
 

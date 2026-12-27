@@ -1,7 +1,7 @@
 {
   "name": "nikonflow-flexible-color",
   "productName": "Nikon Flow-灵活色彩",
-  "version": "5.0.0-preview.41",
+  "version": "5.0.0-preview.42",
   "private": true,
   "main": "desktop/main.cjs",
   "scripts": {

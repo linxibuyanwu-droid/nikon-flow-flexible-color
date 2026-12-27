@@ -1,0 +1,533 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { execFile } = require('node:child_process');
+const { atomic, digest, safeName } = require('./core.cjs');
+const { readPreset } = require('./np3.cjs');
+const { buildExifSegment } = require('./exif-meta.cjs');
+const {
+  isSafeLocalOutputPath,
+  jpegOptions,
+  findWicEncoder,
+  planRouting,
+  encodeTiff16,
+  makeNksc,
+  makeBatchFolderName,
+  readCamera,
+} = require('./exporter.cjs');
+
+function wicEncode(bitmap, info, exe) {
+  return new Promise((resolve, reject) => {
+    const child = execFile(
+      exe,
+      [String(info.width), String(info.height), String(info.quality), String(info.subsampling)],
+      { encoding: 'buffer', windowsHide: true, timeout: 120000, maxBuffer: 200 * 1024 ** 2 },
+      (error, out) => (error ? reject(error) : resolve(out))
+    );
+    child.stdin.on('error', () => {});
+    child.stdin.end(bitmap);
+  });
+}
+
+function segment(marker, payload) {
+  if (payload.length > 65533) throw Error('JPEG段过大');
+  const head = Buffer.alloc(4);
+  head[0] = 255;
+  head[1] = marker;
+  head.writeUInt16BE(payload.length + 2, 2);
+  return Buffer.concat([head, payload]);
+}
+
+function findDefaultSrgbIcc(sdkFolder) {
+  const candidates = [];
+  if (sdkFolder) candidates.push(path.join(sdkFolder, 'Profiles', 'NKsRGB.icm'));
+  const sysRoot = process.env.SystemRoot || 'C:\\Windows';
+  candidates.push(path.join(sysRoot, 'System32', 'spool', 'drivers', 'color', 'sRGB Color Space Profile.icm'));
+  candidates.push(path.join(sysRoot, 'System32', 'spool', 'drivers', 'color', 'sRGB.icc'));
+  for (const p of candidates) {
+    try {
+      if (fs.existsSync(p)) {
+        const buf = fs.readFileSync(p);
+        if (buf.length >= 128 && buf.toString('ascii', 36, 40) === 'acsp' && buf.toString('ascii', 16, 20) === 'RGB ') {
+          return { path: p, name: path.basename(p), buffer: buf };
+        }
+      }
+    } catch {}
+  }
+  return null;
+}
+
+function embedInstantMetadata(jpeg, iccBuf, camera = {}, dims = {}) {
+  if (!Buffer.isBuffer(jpeg) || jpeg[0] !== 255 || jpeg[1] !== 216) throw Error('编码器未返回JPEG');
+  const ifd0 = new Map(camera.exif?.ifd0);
+  const meta = { ...camera.exif, ifd0 };
+  const parts = [jpeg.subarray(0, 2), buildExifSegment(meta, { ...dims, orientation: 1 })];
+  if (Buffer.isBuffer(iccBuf) && iccBuf.length >= 128) {
+    const size = 65519;
+    const total = Math.ceil(iccBuf.length / size);
+    if (total <= 255) {
+      for (let i = 0; i < total; i++) {
+        parts.push(segment(226, Buffer.concat([Buffer.from('ICC_PROFILE\0'), Buffer.from([i + 1, total]), iccBuf.subarray(i * size, (i + 1) * size)])));
+      }
+    }
+  }
+  parts.push(jpeg.subarray(2));
+  return Buffer.concat(parts);
+}
+
+function applyCube3dBgra8(bgra, width, height, cubeParsed) {
+  const t0 = performance.now();
+  const n = cubeParsed.size;
+  const data = cubeParsed.data;
+  const n1 = n - 1;
+  const n2 = n - 2;
+  const strideG = n * 3;
+  const strideB = n * n * 3;
+  const dMin = cubeParsed.domainMin || [0, 0, 0];
+  const dMax = cubeParsed.domainMax || [1, 1, 1];
+  const invR = 1.0 / ((dMax[0] - dMin[0]) || 1.0);
+  const invG = 1.0 / ((dMax[1] - dMin[1]) || 1.0);
+  const invB = 1.0 / ((dMax[2] - dMin[2]) || 1.0);
+  const out = Buffer.allocUnsafe(width * height * 4);
+  const pxCount = width * height;
+
+  for (let p = 0; p < pxCount; p++) {
+    const off = p * 4;
+    const r0 = Math.max(0, Math.min(1, ((bgra[off + 2] / 255.0) - dMin[0]) * invR));
+    const g0 = Math.max(0, Math.min(1, ((bgra[off + 1] / 255.0) - dMin[1]) * invG));
+    const b0 = Math.max(0, Math.min(1, ((bgra[off] / 255.0) - dMin[2]) * invB));
+
+    const vr = r0 * n1;
+    const vg = g0 * n1;
+    const vb = b0 * n1;
+    const ir = vr >= n1 ? n2 : vr | 0;
+    const ig = vg >= n1 ? n2 : vg | 0;
+    const ib = vb >= n1 ? n2 : vb | 0;
+    const fr = vr - ir;
+    const fg = vg - ig;
+    const fb = vb - ib;
+    const ifr = 1.0 - fr;
+    const ifg = 1.0 - fg;
+    const ifb = 1.0 - fb;
+
+    const idx000 = ib * strideB + ig * strideG + ir * 3;
+    const idx001 = idx000 + 3;
+    const idx010 = idx000 + strideG;
+    const idx011 = idx010 + 3;
+    const idx100 = idx000 + strideB;
+    const idx101 = idx100 + 3;
+    const idx110 = idx100 + strideG;
+    const idx111 = idx110 + 3;
+
+    const w000 = ifb * ifg * ifr;
+    const w001 = ifb * ifg * fr;
+    const w010 = ifb * fg * ifr;
+    const w011 = ifb * fg * fr;
+    const w100 = fb * ifg * ifr;
+    const w101 = fb * ifg * fr;
+    const w110 = fb * fg * ifr;
+    const w111 = fb * fg * fr;
+
+    const rOut = (data[idx000] * w000 + data[idx001] * w001 + data[idx010] * w010 + data[idx011] * w011 + data[idx100] * w100 + data[idx101] * w101 + data[idx110] * w110 + data[idx111] * w111) * 255.0;
+    const gOut = (data[idx000 + 1] * w000 + data[idx001 + 1] * w001 + data[idx010 + 1] * w010 + data[idx011 + 1] * w011 + data[idx100 + 1] * w100 + data[idx101 + 1] * w101 + data[idx110 + 1] * w110 + data[idx111 + 1] * w111) * 255.0;
+    const bOut = (data[idx000 + 2] * w000 + data[idx001 + 2] * w001 + data[idx010 + 2] * w010 + data[idx011 + 2] * w011 + data[idx100 + 2] * w100 + data[idx101 + 2] * w101 + data[idx110 + 2] * w110 + data[idx111 + 2] * w111) * 255.0;
+
+    out[off] = bOut <= 0 ? 0 : bOut >= 255 ? 255 : (bOut + 0.5) | 0;
+    out[off + 1] = gOut <= 0 ? 0 : gOut >= 255 ? 255 : (gOut + 0.5) | 0;
+    out[off + 2] = rOut <= 0 ? 0 : rOut >= 255 ? 255 : (rOut + 0.5) | 0;
+    out[off + 3] = bgra[off + 3];
+  }
+  return { bgra: out, size: n, elapsedMs: Number((performance.now() - t0).toFixed(2)) };
+}
+
+function bgra8ToRgb16(bgra, width, height) {
+  const out = Buffer.allocUnsafe(width * height * 6);
+  const pxCount = width * height;
+  for (let p = 0; p < pxCount; p++) {
+    const s = p * 4;
+    const d = p * 6;
+    const r16 = bgra[s + 2] * 257;
+    const g16 = bgra[s + 1] * 257;
+    const b16 = bgra[s] * 257;
+    out[d] = r16 & 255;
+    out[d + 1] = r16 >> 8;
+    out[d + 2] = g16 & 255;
+    out[d + 3] = g16 >> 8;
+    out[d + 4] = b16 & 255;
+    out[d + 5] = b16 >> 8;
+  }
+  return out;
+}
+
+function cubeFormats(formats) {
+  const map = { raw_nksc_jpg: 'jpg_only', raw_nksc_tiff16: 'tiff16_only', raw_nksc_jpg_tiff16: 'jpg_tiff16' };
+  const next = map[formats] || formats;
+  if (!['jpg_only', 'tiff16_only', 'jpg_tiff16'].includes(next)) {
+    throw Error('3D LUT 仅支持导出 JPEG 或 16-bit TIFF，无法生成 NKSC');
+  }
+  return next;
+}
+
+function withinSourceDirectory(dir, rawPath) {
+  return path.dirname(fs.realpathSync(dir)).toLowerCase() === fs.realpathSync(path.dirname(rawPath)).toLowerCase();
+}
+
+async function runInstantExportJob(
+  {
+    items,
+    np3Path,
+    sourceType = 'desktop',
+    formats,
+    routing,
+    batchName = null,
+    skipCacheForPcOnly = false,
+    jpegQualityPreset = 'max_444',
+    jpegQuality,
+    applyCam2nx = true,
+    sdkFolder = null,
+  },
+  deps = {}
+) {
+  const {
+    sdkLut = null,
+    z30Sdk = null,
+    decodeFullBase,
+    encodeBitmap,
+    wicPath = findWicEncoder(),
+    isCanceled = () => false,
+    onProgress = null,
+    onResult = null,
+    managedRoot,
+  } = deps;
+
+  if (!Array.isArray(items) || !items.length || items.length > 5000) throw Error('请选择1至5000张RAW');
+  if (typeof decodeFullBase !== 'function') throw Error('缺少即刻全分辨率底图解码器');
+  const profile = readPreset(np3Path);
+  const effectiveFormats = profile.presetType === 'cube' ? cubeFormats(formats) : formats;
+  const plan = planRouting({ sourceType, formats: effectiveFormats, routing });
+  const needPc = plan.outputs.some(x => x.pc);
+  const resolvedBatchName = batchName || (needPc ? makeBatchFolderName(plan.pcOutputDir, new Date(), path.basename(np3Path)) : makeBatchFolderName(null));
+  const batchPcDir = needPc ? path.join(plan.pcOutputDir, resolvedBatchName) : null;
+  const needImage = plan.outputs.some(x => x.kind === 'jpg' || x.kind === 'tiff16');
+
+  const lutEntry = profile.presetType === 'cube'
+    ? null
+    : (sdkLut?.lookupBySha256(profile.sha256, { preferHighestSize: true }) || null);
+  if (needImage && profile.presetType !== 'cube' && !lutEntry && !z30Sdk) {
+    throw Error('即刻引擎未命中该配方的同源 LUT 且白盒兜底不可用，请先在滤镜库导入对应 .cube 或切换至官方 SDK');
+  }
+
+  const iccInfo = findDefaultSrgbIcc(sdkFolder);
+  const iccSha = iccInfo ? crypto.createHash('sha256').update(iccInfo.buffer).digest('hex') : null;
+  const quality = jpegOptions(jpegQualityPreset, jpegQuality);
+
+  const results = [];
+  const failedItems = [];
+
+  for (let i = 0; i < items.length; i++) {
+    if (isCanceled()) break;
+    const rawItem = items[i];
+    const rawPath = rawItem.file;
+    const fileName = path.basename(rawPath);
+    const hintDirs = rawItem.sourceDir ? [rawItem.sourceDir] : [];
+    const inPlaceLinkedRaw = sourceType === 'desktop' && Boolean(rawItem.linked);
+
+    try {
+      onProgress?.({
+        index: i + 1,
+        total: items.length,
+        stage: 'rendering',
+        completedCount: results.length,
+        fileName,
+        batchFolderName: resolvedBatchName,
+        engine: 'instant',
+      });
+
+      const linkedLocalOnly = inPlaceLinkedRaw && !plan.outputs.some(x => x.kind === 'raw' && x.phone);
+      const sourceStat = () => fs.lstatSync(rawPath, { bigint: true });
+      const initialStat = linkedLocalOnly ? sourceStat() : null;
+      if (initialStat && (!initialStat.isFile() || initialStat.isSymbolicLink())) throw Error('原片路径无效');
+      const before = await digest(rawPath);
+
+      let finalWidth = 0;
+      let finalHeight = 0;
+      let elapsedMs = 0;
+      let jpeg = null;
+      let tiff16 = null;
+      let previewTier = profile.presetType === 'cube' ? 'cube' : (lutEntry ? 'sdk-lut' : 'whitebox');
+      let lutSize = profile.presetType === 'cube' ? profile.size : (lutEntry ? lutEntry.size : 65);
+
+      const camera = readCamera(rawPath, { hintDirs });
+      if (needImage) {
+        const base = await decodeFullBase(rawItem);
+        if (isCanceled()) break;
+        finalWidth = base.width;
+        finalHeight = base.height;
+
+        let renderedBgra;
+        let renderedRgb16 = null;
+        if (profile.presetType === 'cube') {
+          const r = applyCube3dBgra8(base.bgra, base.width, base.height, profile);
+          renderedBgra = r.bgra;
+          elapsedMs = r.elapsedMs;
+        } else if (lutEntry) {
+          const r = sdkLut.renderBgra8(base.bgra, base.width, base.height, lutEntry);
+          renderedBgra = r.bgra;
+          elapsedMs = r.elapsedMs;
+          if (plan.outputs.some(x => x.kind === 'tiff16') && typeof sdkLut.renderRgb16 === 'function') {
+            renderedRgb16 = sdkLut.renderRgb16(base.bgra, base.width, base.height, lutEntry).rgb16;
+          }
+        } else {
+          const r = z30Sdk.renderBgra8(base.bgra, base.width, base.height, np3Path, { applyCam2nx, mode: 'direct' });
+          renderedBgra = r.bgra;
+          elapsedMs = r.elapsedMs;
+        }
+
+        onProgress?.({
+          index: i + 1,
+          total: items.length,
+          stage: 'packaging',
+          completedCount: results.length,
+          fileName,
+          batchFolderName: resolvedBatchName,
+          engine: 'instant',
+        });
+
+        if (plan.outputs.some(x => x.kind === 'jpg')) {
+          const info = { width: finalWidth, height: finalHeight, ...quality };
+          const rawJpeg = wicPath
+            ? await wicEncode(renderedBgra, info, wicPath)
+            : await encodeBitmap(renderedBgra, info);
+          jpeg = embedInstantMetadata(rawJpeg, iccInfo?.buffer || null, { ...camera, orientation: 1 }, { width: finalWidth, height: finalHeight });
+        }
+        if (plan.outputs.some(x => x.kind === 'tiff16')) {
+          if (!iccInfo?.buffer) throw Error('导出 16-bit TIFF 需要 sRGB ICC 配置文件');
+          const rgb16 = renderedRgb16 || bgra8ToRgb16(renderedBgra, finalWidth, finalHeight);
+          tiff16 = encodeTiff16(rgb16, finalWidth, finalHeight, iccInfo.buffer, { ...camera, orientation: 1 });
+        }
+      }
+
+      const id = crypto.randomUUID();
+      const baseName = safeName(path.basename(rawPath));
+      const stem = path.parse(baseName).name;
+      const needCache = !(skipCacheForPcOnly && plan.outputs.every(x => x.pc && !x.phone));
+      const cache = needCache ? path.join(managedRoot, id) : null;
+      if (cache) fs.mkdirSync(cache, { recursive: true });
+      const pc = plan.outputs.some(x => x.pc && (!inPlaceLinkedRaw || !['raw', 'nksc'].includes(x.kind)))
+        ? (batchPcDir || path.join(plan.pcOutputDir, 'NikonFlow-' + id))
+        : null;
+      if (pc && !isSafeLocalOutputPath(pc)) throw Error('目标输出目录不是安全的本地目录');
+      if (pc) fs.mkdirSync(pc, { recursive: true });
+
+      const artifacts = [];
+      for (const route of plan.outputs) {
+        const name = route.kind === 'jpg'
+          ? stem + '.jpg'
+          : route.kind === 'tiff16'
+            ? stem + '.tif'
+            : route.kind === 'raw'
+              ? baseName
+              : path.join('NKSC_PARAM', baseName + '.nksc');
+        const payload = route.kind === 'jpg'
+          ? jpeg
+          : route.kind === 'tiff16'
+            ? tiff16
+            : route.kind === 'nksc'
+              ? makeNksc(fs.readFileSync(np3Path))
+              : null;
+
+        let stagedPath = null;
+        let pcPath = null;
+        let sha256;
+        let bytes;
+
+        const inPlace = inPlaceLinkedRaw && route.pc && ['raw', 'nksc'].includes(route.kind);
+        if (cache && (!inPlaceLinkedRaw || route.phone || !inPlace)) {
+          stagedPath = path.join(cache, name);
+          fs.mkdirSync(path.dirname(stagedPath), { recursive: true });
+          if (route.kind === 'raw') fs.copyFileSync(rawPath, stagedPath, fs.constants.COPYFILE_EXCL);
+          else fs.writeFileSync(stagedPath, payload, { flag: 'wx' });
+          sha256 = await digest(stagedPath);
+          if (route.kind === 'raw' && sha256 !== before) throw Error('RAW复制校验失败');
+          bytes = fs.statSync(stagedPath).size;
+        }
+
+        if (inPlace) {
+          pcPath = route.kind === 'raw' ? rawPath : path.join(path.dirname(rawPath), name);
+          if (route.kind === 'raw') {
+            sha256 = before;
+            bytes = fs.statSync(rawPath).size;
+          } else {
+            const dir = path.dirname(pcPath);
+            fs.mkdirSync(dir, { recursive: true });
+            if (fs.lstatSync(dir).isSymbolicLink() || !withinSourceDirectory(dir, rawPath)) {
+              throw Error('NKSC 目录不能是重定向路径');
+            }
+            const temp = path.join(dir, crypto.randomUUID() + '.tmp');
+            try {
+              fs.writeFileSync(temp, payload, { flag: 'wx' });
+              fs.renameSync(temp, pcPath);
+            } finally {
+              if (fs.existsSync(temp)) fs.unlinkSync(temp);
+            }
+            sha256 = crypto.createHash('sha256').update(payload).digest('hex');
+            bytes = payload.length;
+          }
+        } else if (route.pc) {
+          pcPath = path.join(pc, name);
+          fs.mkdirSync(path.dirname(pcPath), { recursive: true });
+          if (stagedPath) {
+            fs.copyFileSync(stagedPath, pcPath, fs.constants.COPYFILE_EXCL);
+            if (await digest(pcPath) !== sha256) throw Error('电脑成品复制校验失败');
+          } else {
+            if (route.kind === 'raw') fs.copyFileSync(rawPath, pcPath, fs.constants.COPYFILE_EXCL);
+            else fs.writeFileSync(pcPath, payload, { flag: 'wx' });
+            sha256 = await digest(pcPath);
+            if (route.kind === 'raw' && sha256 !== before) throw Error('RAW复制校验失败');
+            bytes = fs.statSync(pcPath).size;
+          }
+        }
+
+        artifacts.push({
+          id: crypto.randomUUID(),
+          kind: route.kind,
+          name,
+          sha256,
+          bytes,
+          path: stagedPath || pcPath,
+          pcPath,
+          ...(inPlace ? { inPlaceRaw: route.kind === 'raw', inPlaceSidecar: route.kind === 'nksc' } : {}),
+          phone: route.phone,
+        });
+      }
+
+      const sourceUnchanged = initialStat
+        ? (() => {
+            const cur = sourceStat();
+            return cur.isFile() && !cur.isSymbolicLink() && ['size', 'mtimeNs', 'ctimeNs', 'ino', 'dev'].every(k => cur[k] === initialStat[k]);
+          })()
+        : (await digest(rawPath)) === before;
+      if (!sourceUnchanged || (await digest(np3Path)) !== profile.sha256) throw Error('导出期间输入发生改变');
+
+      const manifest = {
+        id,
+        engine: 'instant',
+        previewTier,
+        lutSize,
+        lutOrigin: lutEntry ? lutEntry.origin : null,
+        batchFolderName: resolvedBatchName,
+        created: new Date().toISOString(),
+        source: { name: baseName, sha256: before },
+        np3: {
+          name: path.basename(np3Path),
+          sha256: profile.sha256,
+          renderMode: `instant-${previewTier}`,
+          hasUdc: Boolean(profile.hasUdc),
+          udcSha256: profile.udc?.sha256 || null,
+          fields: profile.fields || null,
+        },
+        sdkVersion: previewTier === 'sdk-lut' ? (sdkLut?.version || 'instant-sdklut') : (z30Sdk?.version || 'instant-whitebox'),
+        width: finalWidth,
+        height: finalHeight,
+        orientation: 1,
+        bitDepth: plan.outputs.some(x => x.kind === 'tiff16') ? 16 : 8,
+        jpegQualityPreset,
+        jpegSubsampling: wicPath ? quality.subsampling : '420-fallback',
+        jpegQuality: plan.outputs.some(x => x.kind === 'jpg') ? quality.quality : null,
+        icc: iccInfo ? { name: iccInfo.name, sha256: iccSha } : null,
+        routing: plan,
+        artifacts,
+        elapsedMs,
+      };
+
+      const metadataDir = cache || pc || path.join(managedRoot, id);
+      const manifestPath = path.join(metadataDir, 'export-manifest.json');
+      if (!cache && !pc) atomic(manifestPath, manifest);
+      if (cache) atomic(path.join(cache, 'export-manifest.json'), manifest);
+      if (pc && !batchPcDir) atomic(path.join(pc, 'export-manifest.json'), manifest);
+
+      const result = {
+        ...manifest,
+        sourcePath: rawPath,
+        folder: pc || cache || metadataDir,
+        pcFolder: pc,
+        cacheFolder: cache,
+        manifest: manifestPath,
+      };
+      if (artifacts.some(x => x.phone) && cache) {
+        atomic(path.join(cache, 'pending-send.json'), {
+          id,
+          state: 'pending',
+          deviceId: plan.targetDeviceId,
+          manifest: result.manifest,
+          artifacts: artifacts.filter(x => x.phone),
+          acknowledged: false,
+        });
+      }
+
+      results.push(result);
+      onResult?.(result);
+      onProgress?.({
+        index: i + 1,
+        total: items.length,
+        stage: 'completed',
+        completedCount: results.length,
+        elapsedMs: result.elapsedMs,
+        fileName,
+        batchFolderName: resolvedBatchName,
+        engine: 'instant',
+      });
+    } catch (err) {
+      failedItems.push({ fileName, error: err.message || String(err) });
+    }
+  }
+
+  const pcFolders = new Set(results.map(r => r.pcFolder).filter(Boolean));
+  for (const manifestDir of pcFolders) {
+    const folderResults = results.filter(r => r.pcFolder === manifestDir);
+    atomic(path.join(manifestDir, 'export-manifest.json'), {
+      engine: 'instant',
+      previewTier: folderResults[0]?.previewTier || 'sdk-lut',
+      lutSize: folderResults[0]?.lutSize || 65,
+      batchFolderName: resolvedBatchName,
+      created: new Date().toISOString(),
+      np3: folderResults[0].np3.name,
+      formats: folderResults.at(-1).routing.formats,
+      jpegQualityPreset: folderResults.at(-1).jpegQualityPreset,
+      jpegQuality: folderResults.at(-1).jpegQuality,
+      total: folderResults.length,
+      canceled: Boolean(isCanceled()),
+      items: folderResults.map(r => ({
+        id: r.id,
+        engine: 'instant',
+        previewTier: r.previewTier,
+        lutSize: r.lutSize,
+        formats: r.routing.formats,
+        jpegQualityPreset: r.jpegQualityPreset,
+        source: r.source,
+        width: r.width,
+        height: r.height,
+        bitDepth: r.bitDepth,
+        artifacts: r.artifacts.map(a => ({ id: a.id, kind: a.kind, name: a.name, sha256: a.sha256, bytes: a.bytes })),
+      })),
+    });
+  }
+
+  return {
+    results,
+    failedItems,
+    failedCount: failedItems.length,
+    reusedCacheCount: 0,
+    canceled: Boolean(isCanceled()),
+    batchFolderName: resolvedBatchName,
+    folder: results.find(r => r.pcFolder)?.pcFolder || results[0]?.folder || batchPcDir,
+  };
+}
+
+module.exports = {
+  findDefaultSrgbIcc,
+  applyCube3dBgra8,
+  bgra8ToRgb16,
+  runInstantExportJob,
+};

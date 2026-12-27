@@ -15,6 +15,7 @@ const { readNp3,readPreset,cubeFormats } = require('./np3.cjs');
 const { createNp3LutConverter } = require('./np3-lut-converter.cjs');
 const { createSdkLutRuntime } = require('./sdk-lut-runtime.cjs');
 const { exportSdkLutPack, importSdkLutPack } = require('./sdk-lut-pack.cjs');
+const { runInstantExportJob } = require('./instant-exporter.cjs');
 const { registerLutIpc } = require('./ipc-lut.cjs');
 const { createUpdateChecker, validateUpdateUrl } = require('./update-check.cjs');
 const { atomic, read, within, digest } = require('./core.cjs');
@@ -191,6 +192,7 @@ function z30SdkStatus() {
    sdkLutCount: lutInfo.totalCount,
    sdkLutBuiltIn: lutInfo.builtInCount,
    sdkLutUser: lutInfo.userCount,
+   sdkLutRevision: lutInfo.revision || 0,
    cam2nxDefault: settings.z30Cam2nx !== false,
    renderEngine: settings.renderEngine === 'z30' ? 'z30' : 'official',
    message: lutInfo.available ? `已就绪 · ${lutText}｜ 白盒兜底不可用` : (z30SdkError || 'Z30 渲染 SDK 不可用'),
@@ -204,6 +206,7 @@ function z30SdkStatus() {
   sdkLutCount: lutInfo.totalCount,
   sdkLutBuiltIn: lutInfo.builtInCount,
   sdkLutUser: lutInfo.userCount,
+  sdkLutRevision: lutInfo.revision || 0,
   cam2nxDefault: settings.z30Cam2nx !== false,
   renderEngine: settings.renderEngine === 'z30' ? 'z30' : 'official',
   message: `已就绪 · ${lutText}｜ 白盒兜底 ${info.version}（MIT-NC 非商用 · 缓存 ${info.cachedCluts} 表）`,
@@ -435,6 +438,22 @@ async function resolveZ30BaseImage(rawId, mode, maxEdge, verifyDecodedJpeg) {
  }
  lruSet(z30BaseCache, key, entry, mode === 'thumb' ? 12 : 6);
  return { ...entry, rawItem: item };
+}
+
+async function decodeInstantFullBase(rawItem, verifyDecodedJpeg) {
+ const { item, stat } = library.histogramSource(rawItem.id);
+ const ori = (item.orientation && item.orientation >= 1 && item.orientation <= 8) ? item.orientation : (readOrientation(item.file) || 1);
+ const picked = await library.embeddedPreview(item, stat, verifyDecodedJpeg);
+ if (!picked?.buffer) throw Error('未发现可用内嵌全尺寸 JPEG，无法使用即刻引擎导出');
+ const jpegOri = readJpegExifOrientation(picked.buffer);
+ const targetOri = ori > 1 ? ori : jpegOri;
+ const img = nativeImage.createFromBuffer(picked.buffer);
+ if (img.isEmpty()) throw Error('内嵌全尺寸预览解码失败');
+ const rawSz = img.getSize();
+ const needsOrient = targetOri > 1 && !(targetOri >= 5 && rawSz.height > rawSz.width);
+ const bgra = img.toBitmap();
+ const rot = needsOrient ? orientBgra8(bgra, rawSz.width, rawSz.height, targetOri) : { bgra, width: rawSz.width, height: rawSz.height };
+ return { width: rot.width, height: rot.height, bgra: rot.bgra, rawItem: item };
 }
 let sdkValidationPromise = null;
 let previewRequest = 0, recentImports = [];
@@ -1049,7 +1068,8 @@ async function drainBatches() {
   const rawPaths = rawItems.map(item => item.file);
   const np3Path = batch.pinnedFile||batch.lockedRecipe?.file||library.find(batch.np3Id).file;
   if(batch.lockedRecipe?.sha256&&readPreset(np3Path).sha256!==batch.lockedRecipe.sha256)throw Error('锁定配方已变化');
-  await ensureSdkReadyFor(rawPaths[0]);
+  const isInstantBatch = batch.renderEngine === 'z30';
+  if (!isInstantBatch) await ensureSdkReadyFor(rawPaths[0]);
   const groups=new Map();
   for(const item of rawItems){
    const phone=item.origin==='phone';
@@ -1063,24 +1083,7 @@ async function drainBatches() {
   if(batch.state==='canceled')break;
   const rawByPath=new Map(items.map(item=>[path.resolve(item.file).toLowerCase(),item]));
   const rawByName=new Map(items.map(item=>[path.basename(item.file).toLowerCase(),item]));
-  out = await sdk.runExportJob({
-   rawPaths:items.map(item=>item.file),
-   linkedRawPaths:items.filter(item=>item.linked).map(item=>item.file),
-   rawSourceDirs:items.map(item=>phone?null:item.sourceDir),
-   np3Path,
-   sourceType: 'desktop',
-   formats: batch.formats,
-   routing: {...batch.routing,pcOutputDir:folder},
-   useFastLut: !!settings.useFastLut,
-   batchName: batch.batchFolderName,
-   skipCacheForPcOnly: true,
-   jpegQualityPreset: batch.jpegQualityPreset, jpegQuality: batch.jpegQuality
-  }, {
-   encodeBitmap,
-   resolvePlan: () => ({
-    formats: batch.formats, routing: {...batch.routing,pcOutputDir:phone?folder:batch.routing.pcOutputDir},
-    jpegQualityPreset: batch.jpegQualityPreset, jpegQuality: batch.jpegQuality
-   }),
+  const batchCallbacks = {
    onProgress: value => {
     if(batch.state==='canceled')return;
     batchProgress = { ...value, batchId: batch.id };
@@ -1107,7 +1110,51 @@ async function drainBatches() {
      saveBatches();
     }
    }
+  };
+  if (isInstantBatch) {
+   out = await runInstantExportJob({
+    items,
+    np3Path,
+    sourceType: 'desktop',
+    formats: batch.formats,
+    routing: { ...batch.routing, pcOutputDir: folder },
+    batchName: batch.batchFolderName,
+    skipCacheForPcOnly: true,
+    jpegQualityPreset: batch.jpegQualityPreset,
+    jpegQuality: batch.jpegQuality,
+    applyCam2nx: settings.z30Cam2nx !== false,
+    sdkFolder: sdk.config.folder || sdk.bundledRuntime || null,
+   }, {
+    sdkLut,
+    z30Sdk,
+    decodeFullBase: rawItem => decodeInstantFullBase(rawItem, verifyDecodedJpeg),
+    encodeBitmap,
+    isCanceled: () => batch.state === 'canceled',
+    ...batchCallbacks,
+    managedRoot: path.join(sdk.root, 'exports'),
+   });
+  } else {
+  out = await sdk.runExportJob({
+   rawPaths:items.map(item=>item.file),
+   linkedRawPaths:items.filter(item=>item.linked).map(item=>item.file),
+   rawSourceDirs:items.map(item=>phone?null:item.sourceDir),
+   np3Path,
+   sourceType: 'desktop',
+   formats: batch.formats,
+   routing: {...batch.routing,pcOutputDir:folder},
+   useFastLut: !!settings.useFastLut,
+   batchName: batch.batchFolderName,
+   skipCacheForPcOnly: true,
+   jpegQualityPreset: batch.jpegQualityPreset, jpegQuality: batch.jpegQuality
+  }, {
+   encodeBitmap,
+   resolvePlan: () => ({
+    formats: batch.formats, routing: {...batch.routing,pcOutputDir:phone?folder:batch.routing.pcOutputDir},
+    jpegQualityPreset: batch.jpegQualityPreset, jpegQuality: batch.jpegQuality
+   }),
+   ...batchCallbacks
   });
+  }
    if(out.failedCount){
     batch.failedItems=(batch.failedItems||[]).concat(out.failedItems);
     batch.failedCount=batch.failedItems.length;
@@ -2233,7 +2280,8 @@ function bind(channel, fn, window = () => null) {
 
  bind('export-job', input=>submitDesktopExports([prepareDesktopExport({
   rawIds:input.rawIds,np3Id:input.np3Id,routing:input.routing,formats:input.formats,
-  jpegQualityPreset:input.jpegQualityPreset,jpegQuality:input.jpegQuality
+  jpegQualityPreset:input.jpegQualityPreset,jpegQuality:input.jpegQuality,
+  renderEngine:input.renderEngine
  })]));
 
  function prepareDesktopExport(input, locked = false) {
@@ -2254,6 +2302,7 @@ function bind(channel, fn, window = () => null) {
   const batchFolderName=desktopBatches.some(batch=>batch.batchFolderName===proposedName)?proposedName+'_'+crypto.randomUUID().slice(0,8):proposedName;
   const quality = jpegOptions(input.jpegQualityPreset || 'max_444', input.jpegQuality);
   const batch = {
+   renderEngine: input.renderEngine === 'z30' ? 'z30' : 'official',
    jpegQualityPreset: quality.preset, jpegQuality: quality.quality,
    id: crypto.randomUUID(),
    batchFolderName,

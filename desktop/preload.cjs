@@ -64,6 +64,8 @@ contextBridge.exposeInMainWorld('flow', Object.freeze({
  sdkLutList: () => ipcRenderer.invoke('sdk-lut-list'),
  sdkLutExportPack: input => ipcRenderer.invoke('sdk-lut-export-pack', input),
  sdkLutImportPack: input => ipcRenderer.invoke('sdk-lut-import-pack', input),
+ sdkLutImportCubes: input => ipcRenderer.invoke('sdk-lut-import-cubes', input),
+ sdkLutImportCubeDir: input => ipcRenderer.invoke('sdk-lut-import-cube-dir', input),
  onNp3LutUpdate: fn => {
   const listener = (_, v) => fn(v);
   ipcRenderer.on('np3-lut-update', listener);
