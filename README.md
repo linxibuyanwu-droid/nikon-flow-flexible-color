@@ -44,3 +44,14 @@ node --test --test-concurrency=1 tests/*.test.cjs
 - `scripts/package.ps1`：打包完整便携测试目录。
 - `scripts/package-oss.ps1`：剥离商业组件生成合规 `-oss.zip` 并校验 `SHA256SUMS-oss.txt`、`app.asar` 与 UTF-8 `README-首次运行必读.txt`。
 - `scripts/android-fixture.cjs`：仅供本机 Java 互操作测试，禁止作为产品服务部署。
+
+---
+
+## 四、致谢上游项目
+
+感谢以下开源项目与社区参考（各组件遵循其各自许可证）：
+
+- [WonderLantern/wonder-lantern-z30](https://github.com/WonderLantern/wonder-lantern-z30) & [Miku-Z/z30-direct-isp-tool](https://github.com/Miku-Z/z30-direct-isp-tool)（Z30 灵活色彩参数研究与离线白盒引擎对照；MIT / MIT-NC / Community License）
+- [YCX81/lut-to-np3](https://github.com/YCX81/lut-to-np3)（`.NP3` 容器与显影管线社区参考）
+- [Electron](https://www.electronjs.org/)、`qrcode`、`selfsigned`（桌面端与局域网 HTTPS 配对组件）
+- 注：尼康官方 **NEF / NRW Image SDK** 为商业组件，不包含在本仓库或 OSS Release 中，需由用户自行申请并在本地导入。
