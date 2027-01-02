@@ -1,5 +1,15 @@
 # 更新记录
 
+## v5.0.0-preview.44（事务整改 v2 修复与 Windows 文件系统加固）
+
+- **P0 修复**：`exporter.cjs` / `instant-exporter.cjs` 在 payload 构造时统一将 `makeNksc()` 输出转为 UTF-8 `Buffer`，修复 `\uFEFF` BOM 引起的 2 字节长度/摘要不一致（`makeNksc()` 仍返回字符串）；`main.cjs` `drainBatches()` 改为复用顶层 `crypto`，并为 `withExportRun`/`itemReceiptPath`/`atomicJournal`/`errorText` 增加安全兜底。
+- **P1/P2 修复**：
+  - `pendingWritten` 仅在 `writeReceiptOnce(pending, ...)` 成功后记录，并仅在 `tx.prior && tx.doc.pendingWritten` 时拦截重复入队；移除单次导出仅补回执的 `&& batchPcDir` 限制；`pc/export-manifest.json` 改在标记 `'receipted'` 之前写入。
+  - 导出共享紧凑回执路径 `itemReceiptPath()`（消除 Windows `MAX_PATH` 溢出）；`writeReceiptOnce` 在 `ENOTSUP`/`EXDEV`/`EPERM`/`UNKNOWN` 时回退独占 `'wx'` + `fsyncSync`（保留 `EEXIST` 内容校验，侧车仍严格要求 `linkSync`）；`atomicJournal()` 支持 `fsyncSync` 与最多 5 次 `EPERM`/`EACCES`/`EBUSY` 重试。
+  - `instant-exporter.cjs` 在全部失败但已创建 `batchPcDir` 时仍落盘清单（带 `prior`/`plan` 兜底），跨组累计 `groupCounts`、钳制 `unprocessed >= 0` 并合并 `canceled`。
+  - `main.cjs` `outputFolders()` / `managedExportCaches()` 仅将含真实 `cacheFolder`、制品或 `workRawPath` 的目录视为中转缓存，避免误展示或误清理纯电脑导出回执目录。
+  - 统一 `errorText()` 安全转换非 `Error` 抛出，补齐 `unconfirmed` 兜底错误信息、`finally` 内 `saveRun()` 异常保护，以及 UI `app.js` `(b.completedCount||0)` 防 `undefined` 显示。
+
 ## v5.0.0-preview.43（T-098-PC）
 
 - **P0 修复**：将 `verifyDecodedJpeg` 上提至 `desktop/main.cjs` 模块顶层，彻底修复顶层 `drainBatches()` 调用 `decodeInstantFullBase(rawItem, verifyDecodedJpeg)` 必现 `ReferenceError` 导致「即刻」批量导出全部失败的问题。

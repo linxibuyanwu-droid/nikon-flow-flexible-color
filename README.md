@@ -1,6 +1,6 @@
 # Nikon Flow - 灵活色彩（Windows V5） / Nikon Flow Flexible Color
 
-面向尼康 Z 系列相机（以 **Nikon Z30** 为主要实测机型）的桌面端 **RAW / `.NP3` 灵活色彩显影工作台与跨端桥接服务**（Electron + Node.js HTTPS + 独立 x64 C++ Nikon Image SDK Worker 架构，当前版本 **`v5.0.0-preview.43`**）。
+面向尼康 Z 系列相机（以 **Nikon Z30** 为主要实测机型）的桌面端 **RAW / `.NP3` 灵活色彩显影工作台与跨端桥接服务**（Electron + Node.js HTTPS + 独立 x64 C++ Nikon Image SDK Worker 架构，当前版本 **`v5.0.0-preview.44`**）。
 
 > **版权与合规声明**
 > 本仓库与 OSS Release **仅包含开源代码与纯净便携程序包**，不包含 Nikon 官方商业 Image SDK（`1.47.0.3000`）及其 `Profiles/`、基于官方 SDK 编译的 `sdk-worker.exe`、受版权保护的 `.NP3` / `.NCP` 云创滤镜原件与派生运行时（`SdkRuntime/`、`SdkLutRuntime/`、`Z30SdkRuntime/`、`BundledCloudArchive/`）。
@@ -9,7 +9,7 @@
 
 ## 一、快速上手（普通用户）
 
-1. 从 Releases 下载 `NikonFlow-FlexibleColor-v5.0.0-preview.43-win-x64-oss.zip` 并完整解压到本地文件夹（**不要**在压缩包内直接双击运行）。
+1. 从 Releases 下载 `NikonFlow-FlexibleColor-v5.0.0-preview.44-win-x64-oss.zip` 并完整解压到本地文件夹（**不要**在压缩包内直接双击运行）。
 2. 双击 `NikonFlow-FlexibleColor.exe` 或 `启动 Nikon Flow-灵活色彩.cmd` 启动。
 3. 导入组件：
    - **官方 Nikon SDK（14/16-bit 精渲）**：前往 [尼康官网申请](https://sdk.nikonimaging.com/apply/) 获取 `1.47.0.3000`（Windows x64），在软件 **「日志与设置」→「更新 / 更换 SDK 文件夹」** 选择包含 `Bin/x64/Release/` 与 `Profiles/` 的目录即可。

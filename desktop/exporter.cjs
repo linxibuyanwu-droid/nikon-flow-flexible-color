@@ -216,8 +216,8 @@ function encodeTiff16(rgb16, width, height, icc, camera = {}) {
  return tiffMetadata(cameraMetadata(camera),{width,height,orientation:camera.orientation||1,raster,pixels:rgb16});
 }
 
-function makeNksc(np3, appVersion = '5.0.0-preview.43') {
- const ver = String(appVersion || '5.0.0-preview.43').replace(/[<>&"']/g, '');
+function makeNksc(np3, appVersion = '5.0.0-preview.44') {
+ const ver = String(appVersion || '5.0.0-preview.44').replace(/[<>&"']/g, '');
  // 字段结构取自本地 NX Studio 1.11 官方输出；不复制原片相关的其他编辑。
  const b64 = np3.toString('base64'), size = np3.length;
  const edits = '<userData><filter id="nikon::PictureControl"><active>true</active><parameters><Export><ExportData>' + b64 + '</ExportData><ExportDataSize>' + size + '</ExportDataSize></Export><SelectedPictureControl>0</SelectedPictureControl><AutoContrast>255</AutoContrast><AutoSaturation>255</AutoSaturation><Custom><CustomData>' + b64 + '</CustomData><CustomDataSize>' + size + '</CustomDataSize></Custom><SelectedPictureControlVersion2>0</SelectedPictureControlVersion2><SavedPicConProcess>0</SavedPicConProcess><PictureControl>1</PictureControl></parameters></filter></userData>';
@@ -274,6 +274,177 @@ function withinSourceDirectory(dir, rawPath){
  return path.dirname(fs.realpathSync(dir)).toLowerCase()===fs.realpathSync(path.dirname(rawPath)).toLowerCase();
 }
 
+// lstat also sees dangling symlinks; never treat an existing sidecar as disposable.
+function assertNewSidecarPath(pcPath) {
+ try { fs.lstatSync(pcPath); }
+ catch (error) { if (error.code === 'ENOENT') return; throw error; }
+ throw Error('已有 NKSC 侧车，已保护原有编辑。请改用仅 JPG/TIFF 输出或先处理原有侧车。');
+}
+
+function publishNewSidecar(pcPath, payload, rawPath) {
+ const dir=path.dirname(pcPath);
+ fs.mkdirSync(dir,{recursive:true});
+ if(fs.lstatSync(dir).isSymbolicLink()||!withinSourceDirectory(dir,rawPath))throw Error('NKSC 目录不能是重定向路径');
+ assertNewSidecarPath(pcPath);
+ const temp=path.join(dir,crypto.randomUUID()+'.tmp');
+ let fd=null, ownsTemp=false;
+ try {
+  fd=fs.openSync(temp,'wx');
+  ownsTemp=true;
+  fs.writeFileSync(fd,payload);
+  fs.closeSync(fd);fd=null;
+  // An atomic hard-link publishes the complete file and fails if the destination
+  // appeared after the precheck. Never fall back to overwrite/rename.
+  try { fs.linkSync(temp,pcPath); }
+  catch(error) {
+   if(error.code==='EEXIST') throw Error('NKSC 侧车已出现，已保护原有编辑。');
+   throw Error('无法安全新建 NKSC 侧车（目标文件系统需支持独占硬链接）：'+error.message);
+  }
+ } finally {
+  if(fd!==null)try{fs.closeSync(fd);}catch{}
+  if(ownsTemp)try{fs.unlinkSync(temp);}catch{}
+ }
+}
+
+// Private publication journal. No user output is removed on item failure.
+const { AsyncLocalStorage } = require('node:async_hooks');
+const runContext = new AsyncLocalStorage();
+const keyOf = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
+const errorText = err => {
+ if (err && typeof err.message === 'string' && err.message) return err.message;
+ try { return String(err); } catch { return '未知错误'; }
+};
+const sleepSync = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+function atomicJournal(file, data) {
+ const body = Buffer.from(JSON.stringify(data, null, 2));
+ fs.mkdirSync(path.dirname(file), { recursive: true });
+ const temp = file + '.' + crypto.randomUUID() + '.tmp';
+ let fd = null, owns = false;
+ try {
+  fd = fs.openSync(temp, 'wx');
+  owns = true;
+  try { fs.writeFileSync(fd, body); fs.fsyncSync(fd); } finally { fs.closeSync(fd); fd = null; }
+  for (let attempt = 1; attempt <= 5; attempt++) {
+   try { fs.renameSync(temp, file); owns = false; return; }
+   catch (e) {
+    if (!['EPERM', 'EACCES', 'EBUSY'].includes(e.code) || attempt === 5) throw e;
+    sleepSync(20 * attempt);
+   }
+  }
+ } finally {
+  if (fd !== null) try { fs.closeSync(fd); } catch {}
+  if (owns) try { fs.unlinkSync(temp); } catch {}
+ }
+}
+function itemReceiptPath(managedRoot, runId, groupId, itemId) {
+ return path.join(managedRoot, '.nf-receipts-v2', keyOf(runId).slice(0, 24), keyOf([groupId, itemId]).slice(0, 32) + '.json');
+}
+const withExportRun = (context, work) => runContext.run(context, work);
+const receiptGroupKey=()=>{const ctx=runContext.getStore();return ctx?keyOf([ctx.runId,ctx.groupId]):crypto.randomUUID();};
+function itemJournal(managedRoot, rawPath, inputHash, recipeHash, settings, limits) {
+ const ctx=runContext.getStore(), itemId=ctx?.items.get(path.resolve(rawPath).toLowerCase())||crypto.randomUUID();
+ const runId=ctx?.runId||crypto.randomUUID(), groupId=ctx?.groupId||'standalone';
+ const file=itemReceiptPath(managedRoot,runId,groupId,itemId);
+ const fingerprint=keyOf([runId,groupId,itemId,path.resolve(rawPath),inputHash,recipeHash,settings]);
+ // Refuse to reinterpret an earlier attempt with different inputs/parameters.
+ let doc;try{doc=JSON.parse(fs.readFileSync(file,'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;}
+ if(doc&&doc.fingerprint!==fingerprint)throw Error('已有回执与本次输入或参数不符：'+file);
+ const prior=!!doc && !(doc.state==='preparing' && doc.outputs?.length===0 && !doc.result);
+ if(!doc){doc={version:2,runId,groupId,itemId,fingerprint,state:'preparing',outputs:[]};atomicJournal(file,doc);}
+ const save=()=>atomicJournal(file,doc);
+ const plan=(target,sha256,bytes)=>{const entry={target,sha256,bytes,state:'intent'};doc.outputs.push(entry);save();return entry;};
+ const published=entry=>{entry.state='published';save();};
+ return {file,managedRoot,doc,prior,plan,published,save,limits:{...limits,rawPath,inputHash,recipeHash}};
+}
+async function verifiedOutput(file,expected,bytes) {
+ const st=fs.lstatSync(file,{bigint:true});
+ if(!st.isFile()||st.isSymbolicLink()||st.size!==BigInt(bytes)||await digest(file)!==expected)throw Error('已有产物不符，已保留现场：'+file);
+ const end=fs.lstatSync(file,{bigint:true});
+ if(!['ino','dev','size','ctimeNs','mtimeNs'].every(k=>st[k]===end[k]))throw Error('校验期间产物变化：'+file);
+}
+function verifyReceiptBytes(file, body) {
+ const s=fs.lstatSync(file);
+ if(!s.isFile()||s.isSymbolicLink()||s.size!==body.length||!fs.readFileSync(file).equals(body))throw Error('回执已存在且内容不同，未覆盖：'+file);
+}
+function writeReceiptOnce(file,value) {
+ // Publish a complete private receipt without replacing an older receipt.
+ const body=Buffer.from(JSON.stringify(value,null,2));fs.mkdirSync(path.dirname(file),{recursive:true});
+ const tmp=path.join(path.dirname(file),crypto.randomUUID()+'.receipt-tmp');
+ let owns=false;
+ try{const fd=fs.openSync(tmp,'wx');owns=true;try{fs.writeFileSync(fd,body);fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+  try{fs.linkSync(tmp,file);}
+  catch(e){
+   if(e.code==='EEXIST'){verifyReceiptBytes(file,body);return;}
+   if(['ENOTSUP','EXDEV','EPERM','UNKNOWN'].includes(e.code)){
+    let wfd=null;
+    try{wfd=fs.openSync(file,'wx');fs.writeFileSync(wfd,body);fs.fsyncSync(wfd);return;}
+    catch(fe){if(fe.code==='EEXIST'){verifyReceiptBytes(file,body);return;}throw fe;}
+    finally{if(wfd!==null)try{fs.closeSync(wfd);}catch{}}
+   }
+   throw e;
+  }
+ }finally{if(owns)try{fs.unlinkSync(tmp);}catch{}}
+}
+function prepareReceipt(tx,result) {
+ tx.doc.result=result;tx.doc.state='prepared';tx.save();
+}
+async function completeReceipt(tx) {
+ const r=tx.doc.result;
+ if(!r||!['prepared','published_pending_receipt','receipted'].includes(tx.doc.state))
+  throw Error('上次作业尚未形成完整回执；保留产物，不重复发布。核对：'+tx.file);
+ // Intent alone cannot prove ownership after a crash or an EEXIST race.
+ if(tx.doc.outputs.some(o=>o.state!=='published'))throw Error('存在未确认的发布意图，不接管同名文件：'+tx.file);
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(r.id))throw Error('无效回执标识');
+ const {plan,batchPcDir,skipCacheForPcOnly,inPlaceLinkedRaw,rawPath,inputHash,recipeHash}=tx.limits;
+ const same=(a,b)=>a==null||b==null?a===b:path.resolve(a)===path.resolve(b);
+ const needCache=!(skipCacheForPcOnly&&plan.outputs.every(x=>x.pc&&!x.phone));
+ const cache=needCache?path.join(tx.managedRoot,r.id):null;
+ const pc=plan.outputs.some(x=>x.pc&&(!inPlaceLinkedRaw||!['raw','nksc'].includes(x.kind)))?(batchPcDir||path.join(plan.pcOutputDir,'NikonFlow-'+r.id)):null;
+ if(!same(r.sourcePath,rawPath)||r.source?.sha256!==inputHash||r.np3?.sha256!==recipeHash||!same(r.cacheFolder,cache)||!same(r.pcFolder,pc)||!same(r.folder,pc||cache||path.join(tx.managedRoot,r.id))||JSON.stringify(r.routing)!==JSON.stringify(plan)||r.artifacts?.length!==plan.outputs.length)throw Error('回执与当前输入、目标或路由不符');
+ const base=safeName(path.basename(rawPath)),stem=path.parse(base).name;
+ for(const [i,a] of r.artifacts.entries()){
+  const route=plan.outputs[i],kind=route.kind;
+  const name=kind==='raw'?base:kind==='nksc'?path.join('NKSC_PARAM',base+'.nksc'):kind==='jpg'?stem+'.jpg':kind==='tiff16'?stem+'.tif':null;
+  const inplace=inPlaceLinkedRaw&&route.pc&&['raw','nksc'].includes(kind);
+  const staged=cache&&(!inPlaceLinkedRaw||route.phone||!inplace)?path.join(cache,name):null;
+  const target=inplace?(kind==='raw'?rawPath:path.join(path.dirname(rawPath),name)):route.pc?path.join(pc,name):null;
+  if(!name||a.kind!==kind||a.name!==name||a.phone!==route.phone||!same(a.path,staged||target)||!same(a.pcPath,target)||!Number.isSafeInteger(a.bytes)||a.bytes<0||!/^[0-9a-f]{64}$/.test(a.sha256))throw Error('回执产物不属于此次作业');
+  for(const [p,baseDir] of [[staged,tx.managedRoot],[target,inplace?path.dirname(rawPath):plan.pcOutputDir]])if(p){
+   const anchor=fs.realpathSync(baseDir),rel=path.relative(baseDir,p),parent=fs.realpathSync(path.dirname(p));
+   if(path.isAbsolute(rel)||rel==='..'||rel.startsWith('..'+path.sep)||path.normalize(parent).toLowerCase()!==path.resolve(anchor,path.dirname(rel)).toLowerCase())throw Error('拒绝重定向产物目录');
+   await verifiedOutput(p,a.sha256,a.bytes);
+  }
+ }
+ const manifestDir=path.join(tx.managedRoot,r.id);
+ const manifestFile=path.join(manifestDir,'export-manifest.json');
+ if(path.resolve(r.manifest)!==path.resolve(manifestFile))throw Error('回执路径不匹配');
+ const {sourcePath,folder,pcFolder,cacheFolder,manifest,...manifestData}=r;
+ // Private receipts always have a per-item directory, including PC-only and sidecar-only routes.
+ // Do not resurrect an already-consumed phone queue marker on replay of a completed receipt.
+ if(tx.doc.state==='receipted') {
+  if(!fs.lstatSync(manifestFile).isFile()||JSON.stringify(JSON.parse(fs.readFileSync(manifestFile,'utf8')))!==JSON.stringify(manifestData))throw Error('已有回执不符：'+manifestFile);
+  return r;
+ }
+ tx.doc.state='published_pending_receipt';tx.save();
+ writeReceiptOnce(manifestFile,manifestData);
+ if(r.artifacts.some(a=>a.phone)&&cacheFolder){
+  if(path.resolve(cacheFolder)!==path.resolve(manifestDir))throw Error('缓存目录与回执不匹配');
+  const pending=path.join(manifestDir,'pending-send.json');
+  if(tx.prior&&tx.doc.pendingWritten&&!fs.existsSync(pending))throw Error('发送回执状态不确定，不重复入队：'+tx.file);
+  tx.doc.pendingIntent=true;tx.save();
+  writeReceiptOnce(pending,{id:r.id,state:'pending',deviceId:r.routing.targetDeviceId,manifest:r.manifest,artifacts:r.artifacts.filter(a=>a.phone),acknowledged:false});
+  tx.doc.pendingWritten=true;tx.save();
+ }
+ if(pc&&!batchPcDir)writeReceiptOnce(path.join(pc,'export-manifest.json'),manifestData);
+ tx.doc.state='receipted';tx.save();return r;
+}
+function partialError(err,tx) {
+ if(!tx)return err;
+ const outputs=tx.doc.outputs.map(o=>({path:o.target,sha256:o.sha256,bytes:o.bytes,state:o.state}));
+ const wrapped=Error(errorText(err)+'；发布账本：'+tx.file+(outputs.length?'；已确认发布 '+outputs.filter(x=>x.state==='published').length+' 项，其他意图需核验':''));
+ wrapped.outputs=outputs;wrapped.receipt=tx.file;return wrapped;
+}
+
 async function exportRendered({ rendered, rawPath, np3Path, plan, managedRoot, iccPath, encodeBitmap, useFastLut = false, batchPcDir = null, batchName = null, skipCacheForPcOnly = false, inPlaceLinkedRaw = false, jpegQualityPreset = 'max_444', jpegQuality, hintDirs = [] }) {
  const profile = readPreset(np3Path);
  if(profile.presetType==='cube'){
@@ -287,7 +458,14 @@ async function exportRendered({ rendered, rawPath, np3Path, plan, managedRoot, i
  const before=await digest(rawPath);
  if (before !== rendered.inputSha256) throw Error('RAW与显影结果不一致');
 
+ const tx=itemJournal(managedRoot,rawPath,before,profile.sha256,['sdk',plan,batchName,batchPcDir,jpegQualityPreset,jpegQuality,useFastLut,inPlaceLinkedRaw,rendered.renderMode,rendered.sdkVersion],{plan,batchPcDir,skipCacheForPcOnly,inPlaceLinkedRaw});
+ try {
+ if(tx.prior){const repaired=await completeReceipt(tx);Object.defineProperty(repaired,'receiptReplay',{value:true});return repaired;}
  const id = crypto.randomUUID(), base = safeName(path.basename(rawPath)), stem = path.parse(base).name;
+ if(inPlaceLinkedRaw&&plan.outputs.some(x=>x.pc&&x.kind==='nksc')){
+  assertNewSidecarPath(path.join(path.dirname(rawPath),'NKSC_PARAM',base+'.nksc'));
+ }
+ let pendingSidecar=null;
  const needCache = !(skipCacheForPcOnly && plan.outputs.every(x => x.pc && !x.phone));
  const cache = needCache ? path.join(managedRoot, id) : null;
  if (cache) fs.mkdirSync(cache, { recursive: true });
@@ -319,7 +497,7 @@ async function exportRendered({ rendered, rawPath, np3Path, plan, managedRoot, i
      ? base
      : path.join('NKSC_PARAM', base + '.nksc');
 
-  const payload = route.kind === 'jpg' ? jpeg : route.kind === 'tiff16' ? tiff16 : route.kind === 'nksc' ? makeNksc(fs.readFileSync(np3Path)) : null;
+  const payload = route.kind === 'jpg' ? jpeg : route.kind === 'tiff16' ? tiff16 : route.kind === 'nksc' ? Buffer.from(makeNksc(fs.readFileSync(np3Path)), 'utf8') : null;
   let stagedPath = null, pcPath = null, sha256, bytes;
 
   const inPlace = inPlaceLinkedRaw && route.pc && ['raw','nksc'].includes(route.kind);
@@ -339,18 +517,16 @@ async function exportRendered({ rendered, rawPath, np3Path, plan, managedRoot, i
     sha256=before;
     bytes=fs.statSync(rawPath).size;
    }else{
-    const dir=path.dirname(pcPath);
-    fs.mkdirSync(dir,{recursive:true});
-    if(fs.lstatSync(dir).isSymbolicLink()||!withinSourceDirectory(dir,rawPath))throw Error('NKSC 目录不能是重定向路径');
-    const temp=path.join(dir,crypto.randomUUID()+'.tmp');
-    try{fs.writeFileSync(temp,payload,{flag:'wx'});fs.renameSync(temp,pcPath);}
-    finally{if(fs.existsSync(temp))fs.unlinkSync(temp);}
+    pendingSidecar={pcPath,payload};
     sha256=crypto.createHash('sha256').update(payload).digest('hex');
     bytes=payload.length;
    }
   }else if (route.pc) {
    pcPath = path.join(pc, name);
    fs.mkdirSync(path.dirname(pcPath), { recursive: true });
+   const expected=stagedPath?sha256:route.kind==='raw'?before:crypto.createHash('sha256').update(payload).digest('hex');
+   const expectedBytes=stagedPath?bytes:route.kind==='raw'?fs.statSync(rawPath).size:payload.length;
+   const outputIntent=tx.plan(pcPath,expected,expectedBytes);
    if (stagedPath) {
     fs.copyFileSync(stagedPath, pcPath, fs.constants.COPYFILE_EXCL);
     if (await digest(pcPath) !== sha256) throw Error('电脑成品复制校验失败');
@@ -361,6 +537,8 @@ async function exportRendered({ rendered, rawPath, np3Path, plan, managedRoot, i
     if (route.kind === 'raw' && sha256 !== before) throw Error('RAW复制校验失败');
     bytes = fs.statSync(pcPath).size;
    }
+   if(sha256!==expected||bytes!==expectedBytes)throw Error('电脑成品字节或摘要不一致');
+   tx.published(outputIntent);
   }
 
   artifacts.push({
@@ -412,24 +590,18 @@ async function exportRendered({ rendered, rawPath, np3Path, plan, managedRoot, i
   elapsedMs: rendered.elapsedMs
  };
 
- const metadataDir=cache||pc||path.join(managedRoot,id);
+ const metadataDir=path.join(managedRoot,id);
  const manifestPath=path.join(metadataDir,'export-manifest.json');
- if(!cache&&!pc)atomic(manifestPath,manifest);
- if (cache) atomic(path.join(cache, 'export-manifest.json'), manifest);
- if (pc && !batchPcDir) atomic(path.join(pc, 'export-manifest.json'), manifest);
-
- const result = { ...manifest, sourcePath: rawPath, folder: pc || cache || metadataDir, pcFolder: pc, cacheFolder: cache, manifest: manifestPath };
- if (artifacts.some(x => x.phone) && cache) {
-  atomic(path.join(cache, 'pending-send.json'), {
-   id,
-   state: 'pending',
-   deviceId: plan.targetDeviceId,
-   manifest: result.manifest,
-   artifacts: artifacts.filter(x => x.phone),
-   acknowledged: false
-  });
- }
+ const result={...manifest,sourcePath:rawPath,folder:pc||cache||metadataDir,pcFolder:pc,cacheFolder:cache,manifest:manifestPath};
+ const sideIntent=pendingSidecar?tx.plan(pendingSidecar.pcPath,crypto.createHash('sha256').update(pendingSidecar.payload).digest('hex'),pendingSidecar.payload.length):null;
+ prepareReceipt(tx,result);
+ if(pendingSidecar){publishNewSidecar(pendingSidecar.pcPath,pendingSidecar.payload,rawPath);tx.published(sideIntent);}
+ await completeReceipt(tx);
  return result;
+ }catch(error){
+  if(!tx.prior&&tx.doc.state==='published_pending_receipt')try{return await completeReceipt(tx);}catch(repair){throw partialError(Error(errorText(error)+'；一次仅补回执仍未完成：'+errorText(repair)),tx);}
+  throw partialError(error,tx);
+ }
 }
 
 module.exports = {
@@ -449,5 +621,8 @@ module.exports = {
  cameraMetadata,
  encodeRendered,
  encodeRenderedTiff16,
+ assertNewSidecarPath,
+ publishNewSidecar,
+ itemJournal,itemReceiptPath,atomicJournal,writeReceiptOnce,errorText,prepareReceipt,completeReceipt,partialError,withExportRun,receiptGroupKey,
  exportRendered
 };

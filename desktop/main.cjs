@@ -10,7 +10,7 @@ const { Storage } = require('./storage.cjs');
 const { SdkManager, CONCURRENCY_MODES } = require('./sdk-manager.cjs');
 const { BridgeServer } = require('./server.cjs');
 const { rankLanInterfaces } = require('./network.cjs');
-const { makeBatchFolderName, recipeFolderSuffix, jpegOptions, isSafeLocalOutputPath } = require('./exporter.cjs');
+const { makeBatchFolderName, recipeFolderSuffix, jpegOptions, isSafeLocalOutputPath, withExportRun, itemReceiptPath, atomicJournal, errorText } = require('./exporter.cjs');
 const { readNp3,readPreset,cubeFormats } = require('./np3.cjs');
 const { createNp3LutConverter } = require('./np3-lut-converter.cjs');
 const { createSdkLutRuntime } = require('./sdk-lut-runtime.cjs');
@@ -452,11 +452,11 @@ async function decodeInstantFullBase(rawItem, verifyDecodedJpeg) {
  const { item, stat } = library.histogramSource(rawItem.id);
  const ori = (item.orientation && item.orientation >= 1 && item.orientation <= 8) ? item.orientation : (readOrientation(item.file) || 1);
  const picked = await library.embeddedPreview(item, stat, verifyDecodedJpeg);
- if (!picked?.buffer) throw Error('未发现可用内嵌全尺寸 JPEG，无法使用即刻引擎导出');
+ if (!picked?.buffer) throw Error('未发现可用内嵌 JPEG，无法使用即刻引擎导出');
  const jpegOri = readJpegExifOrientation(picked.buffer);
  const targetOri = ori > 1 ? ori : jpegOri;
  const img = nativeImage.createFromBuffer(picked.buffer);
- if (img.isEmpty()) throw Error('内嵌全尺寸预览解码失败');
+ if (img.isEmpty()) throw Error('内嵌 JPEG 预览解码失败');
  const rawSz = img.getSize();
  const needsOrient = targetOri > 1 && !(targetOri >= 5 && rawSz.height > rawSz.width);
  const bgra = img.toBitmap();
@@ -952,8 +952,11 @@ function outputFolders(results) {
   if(!cacheFolder&&result.manifest&&fs.existsSync(result.manifest)){
    const itemFolder=path.dirname(result.manifest);
    const parent=path.dirname(itemFolder);
-   if(parent===exportsRoot)cacheFolder=itemFolder;
-   else if(path.dirname(parent)===exportsRoot&&/_[a-f0-9-]{36}-?$/i.test(path.basename(parent)))cacheFolder=parent;
+   const hasRealCache=Boolean(result.cacheFolder)||Boolean(result.workRawPath)||(result.artifacts||[]).some(item=>item.path&&item.path.startsWith(itemFolder+path.sep));
+   if(hasRealCache){
+    if(parent===exportsRoot)cacheFolder=itemFolder;
+    else if(path.dirname(parent)===exportsRoot&&/_[a-f0-9-]{36}-?$/i.test(path.basename(parent)))cacheFolder=parent;
+   }
   }
   if(pcFolder&&cacheFolder)break;
  }
@@ -1078,21 +1081,46 @@ async function drainBatches() {
   if(batch.lockedRecipe?.sha256&&readPreset(np3Path).sha256!==batch.lockedRecipe.sha256)throw Error('锁定配方已变化');
   const isInstantBatch = batch.renderEngine === 'z30';
   if (!isInstantBatch) await ensureSdkReadyFor(rawPaths[0]);
-  const groups=new Map();
+  const groups=new Map(), nameOrdinals=new Map();
+  if(new Set(rawItems.map(x=>x.id)).size!==rawItems.length)throw Error('同一 RAW 被重复选中；未开始发布');
   for(const item of rawItems){
    const phone=item.origin==='phone';
    const folder=phone?(rememberedDirectory(settings.phonePcOutputDir,true)||path.join(root,'phone-backups',item.deviceId)):batch.routing.pcOutputDir;
-   const key=JSON.stringify([phone,item.deviceId||null,folder]);
+   // The unchanged SDK reports failures by basename. Keep each basename unique within a call.
+   const nameKey=JSON.stringify([phone,item.deviceId||null,folder,path.basename(item.file).toLowerCase()]);
+   const ordinal=nameOrdinals.get(nameKey)||0;nameOrdinals.set(nameKey,ordinal+1);
+   const key=JSON.stringify([phone,item.deviceId||null,folder,ordinal]);
    if(!groups.has(key))groups.set(key,{phone,folder,items:[]});
    groups.get(key).items.push(item);
   }
+  const errText=typeof errorText==='function'?errorText:err=>{
+   if(err&&typeof err.message==='string'&&err.message)return err.message;
+   try{return String(err);}catch{return '未知错误';}
+  };
+  const writeJournal=typeof atomicJournal==='function'?atomicJournal:atomic;
+  const runScoped=typeof withExportRun==='function'?withExportRun:(_ctx,work)=>work();
+  const keyFor=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
+  const resolveReceiptPath=(managedRoot,runId,gId,iId)=>typeof itemReceiptPath==='function'
+   ?itemReceiptPath(managedRoot,runId,gId,iId)
+   :path.join(managedRoot,'.nf-receipts-v2',keyFor(runId).slice(0,24),keyFor([gId,iId]).slice(0,32)+'.json');
+  const attempt=crypto.randomUUID(), records=Object.create(null), notices=[];
+  const runReceipt=path.join(root,'desktop-export-receipts-v2',keyFor(batch.id),attempt+'.json');
+  for(const [key,g] of groups)for(const raw of g.items)records[raw.id]={runId:batch.id,groupId:keyFor(key),itemId:raw.id,name:path.basename(raw.file),state:'notStarted'};
+  const saveRun=()=>writeJournal(runReceipt,{version:2,runId:batch.id,attempt,updated:new Date().toISOString(),
+   requested:rawItems.length,counts:Object.values(records).reduce((n,row)=>(n[row.state]=(n[row.state]||0)+1,n),{}),items:Object.values(records),receiptWarnings:notices});
+  saveRun();batch.receiptPath=runReceipt;
   let out;
-  for(const {phone,folder,items} of groups.values()){
+  for(const [groupKey,{phone,folder,items}] of groups){
   if(batch.state==='canceled')break;
   const rawByPath=new Map(items.map(item=>[path.resolve(item.file).toLowerCase(),item]));
   const rawByName=new Map(items.map(item=>[path.basename(item.file).toLowerCase(),item]));
+  const groupId=keyFor(groupKey);
+  for(const x of items)records[x.id].state='unconfirmed';
+  saveRun();
+  const callbackJobs=[];
+  const safeCallback=(fn,value)=>{try{fn(value);}catch(e){notices.push({groupId,itemId:value?.rawId||null,error:errText(e)});}};
   const batchCallbacks = {
-   onProgress: value => {
+   onProgress: value => safeCallback(value=>{
     if(batch.state==='canceled')return;
     batchProgress = { ...value, batchId: batch.id };
     batch.currentFileName = value.fileName || batch.currentFileName;
@@ -1100,25 +1128,33 @@ async function drainBatches() {
      lastBatchBroadcast=Date.now();
      if(typeof main!=='undefined'&&main&&!main.isDestroyed())main.webContents.send('progress',{...batchProgress,total:batch.total,completedCount:batch.completedCount,startedAt:batch.startedAt});
     }
-   },
-   onResult: value => {
+   },value),
+   onResult: value => safeCallback(value=>{
     const raw=value.sourcePath?rawByPath.get(path.resolve(value.sourcePath).toLowerCase()):rawByName.get(value.source.name.toLowerCase());
     if(raw){value.rawId=raw.id;value.sourcePath=raw.file;
      if(value.np3?.sha256){raw.recipeLocked=true;raw.lockedFilter={np3Id:batch.np3Id,np3Name:batch.np3Name,np3Sha256:value.np3.sha256,sourceType:'desktop',label:batch.np3Name};}
     }
+    if(!raw)throw Error('无法确定单项原片身份');
+    records[raw.id]={...records[raw.id],state:'succeeded',resultId:value.id,manifest:value.manifest};
+    if((batch.results||[]).some(row=>row.id===value.id))return;
     batch.completedCount = (batch.completedCount || 0) + 1;
     batch.folder = value.folder || batch.folder;
     batch.results.push({ id: value.id, source: value.source.name, rawId:value.rawId, sourcePath:value.sourcePath, width: value.width, height: value.height, elapsedMs: value.elapsedMs, bitDepth: value.bitDepth });
-    exportResults.push(value);
-    if (value.artifacts.some(x => x.phone)) queueDesktopResult(value, value.routing.targetDeviceId);
+    if(!exportResults.some(row=>row.id===value.id))exportResults.push(value);
+    if (value.artifacts.some(x => x.phone)) {
+     if(value.receiptReplay) notices.push({groupId,itemId:raw.id,error:'已恢复文件回执，不自动再次入队返图；请核对原发送记录'});
+     else queueDesktopResult(value, value.routing.targetDeviceId);
+    }
     if(batch.completedCount%10===0||Date.now()-lastBatchWrite>=3000){
      lastBatchWrite=Date.now();
-     if(batch.completedCount%10===0){library.save();broadcast();}
+     if(batch.completedCount%10===0){library.save();callbackJobs.push(Promise.resolve(broadcast()).catch(e=>{notices.push({groupId,error:errText(e)});}));}
      atomic(path.join(root,'desktop-exports.json'),exportResults);
      saveBatches();
     }
-   }
+   },value)
   };
+  try{
+  await runScoped({runId:batch.id,groupId,items:new Map(items.map(x=>[path.resolve(x.file).toLowerCase(),x.id]))},async()=>{
   if (isInstantBatch) {
    out = await runInstantExportJob({
     items,
@@ -1164,23 +1200,46 @@ async function drainBatches() {
    ...batchCallbacks
   });
   }
-   if(out.failedCount){
-    batch.failedItems=(batch.failedItems||[]).concat(out.failedItems);
-    batch.failedCount=batch.failedItems.length;
-    batch.error=batch.failedCount+' 张未完成 · '+batch.failedItems[0].fileName+' · '+batch.failedItems[0].error;
+  });
+  for(const result of out?.results||[]){
+   const raw=(result.sourcePath&&rawByPath.get(path.resolve(result.sourcePath).toLowerCase()))||(result.source?.name&&rawByName.get(String(result.source.name).toLowerCase()));
+   if(raw)records[raw.id]={...records[raw.id],state:'succeeded',resultId:result.id,manifest:result.manifest};
+  }
+  for(const failure of out?.failedItems||[]){
+   const raw=(failure.sourcePath&&rawByPath.get(path.resolve(failure.sourcePath).toLowerCase()))||(failure.fileName&&rawByName.get(String(failure.fileName).toLowerCase()));
+   if(raw&&records[raw.id].state!=='succeeded'){
+    const jf=resolveReceiptPath(path.join(sdk.root,'exports'),batch.id,groupId,raw.id);
+    let doc=null;try{doc=JSON.parse(fs.readFileSync(jf,'utf8'));}catch(e){if(e.code!=='ENOENT')notices.push({groupId,itemId:raw.id,error:'单项回执不可读：'+errText(e)});}
+    const state=doc?.state==='published_pending_receipt'?'publishedPendingReceipt':doc?.outputs?.length?'partialOrUncertainPublication':'failed';
+    records[raw.id]={...records[raw.id],state,detail:failure.error,receipt:doc?jf:null,outputs:doc?.outputs||failure.outputs||[]};
    }
-   if(out.canceled)break;
+   else notices.push({groupId,itemId:raw?.id||null,error:'失败记录冲突或无法配对：'+failure.error});
+  }
+  for(const x of items)if(records[x.id].state==='unconfirmed'&&out?.canceled)records[x.id].state='canceledOrUnprocessed';
+  for(const warning of out?.receiptWarnings||[])notices.push({...warning,groupId});
+  }catch(e){notices.push({groupId,error:errText(e)});throw e;}
+  finally{await Promise.all(callbackJobs);try{saveRun();}catch(saveErr){notices.push({groupId,error:'保存运行账本失败：'+errText(saveErr)});}}
+   if(out?.failedCount){
+    const unfinished=Object.values(records).filter(row=>['failed','partialOrUncertainPublication','publishedPendingReceipt'].includes(row.state));
+    batch.failedItems=unfinished.map(row=>({itemId:row.itemId,fileName:row.name,error:row.detail}));
+    batch.failedCount=unfinished.length;
+    if(unfinished.length)batch.error=unfinished.length+' 张未完成 · '+unfinished[0].name+' · '+unfinished[0].detail;
+   }
+   if(out?.canceled)break;
   }
   batch.folder = out?.folder || batch.folder;
-  batch.state = batch.state==='canceled' || out?.canceled ? 'canceled' : batch.failedCount && !batch.completedCount ? 'failed' : 'completed';
+  if(notices.length){batch.error=(batch.error?batch.error+'；':'')+'回执或通知异常 '+notices.length+' 项：'+notices[0].error+'；详见 '+runReceipt;}
+  const unconfirmedCount=Object.values(records).filter(r=>!['succeeded','failed','partialOrUncertainPublication','publishedPendingReceipt','canceledOrUnprocessed'].includes(r.state)).length;
+  batch.state = batch.state==='canceled' || out?.canceled ? 'canceled' : (batch.failedCount||notices.length||Object.values(records).some(r=>r.state!=='succeeded')) ? 'failed' : 'completed';
+  if(batch.state==='failed'&&!batch.error&&unconfirmedCount>0)batch.error=unconfirmedCount+' 张状态未确认（请核对本机回执）；详见 '+runReceipt;
   batch.finishedAt ||= Date.now();
   batch.elapsedMs = batch.finishedAt - batch.startedAt;
  } catch (e) {
   if(batch.state==='canceled')return;
   batch.state = 'failed';
-  batch.error = e.message;
+  batch.error = typeof errorText==='function'?errorText(e):String(e?.message||e);
   batch.finishedAt = Date.now();
-  journal.write('render', 'batch.failed', { batchId: batch.id, error: e.message });
+  journal.write('render', 'batch.failed', { batchId: batch.id, error: batch.error });
  } finally {
   batchProgress = null;
   try {
@@ -1220,6 +1279,7 @@ function managedExportCaches(now=Date.now()){
   const parent=path.dirname(folder);
   if((parent!==exportsRoot&&(path.dirname(parent)!==exportsRoot||!/_[a-f0-9-]{36}-?$/i.test(path.basename(parent))))||!/^[-a-f0-9]{36}$/i.test(token)||!fs.existsSync(folder))continue;
   const artifacts=(result.artifacts||[]).filter(item=>item.path&&item.path.startsWith(folder+path.sep));
+  if(!result.cacheFolder&&!artifacts.length&&!result.workRawPath)continue;
   const isPending=(result.artifacts||[]).some(item=>item.phone&&!item.acknowledged);
   const old=rows.get(token),time=Date.parse(result.created)||0;
   const held=!!old?.held||ACTIVE_PHONE_JOBS.has(state)||isPending;

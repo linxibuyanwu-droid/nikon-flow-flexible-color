@@ -305,6 +305,7 @@ function sdkAvailableForUser(){
 }
 
 function batchStateLabel(batch){
+ if(batch?.sourceType==='desktop'&&batch.completedCount>0&&['completed','failed'].includes(batch.state)&&(batch.failedCount>0||batch.state==='failed'))return batch.failedCount>0?'部分失败（'+batch.failedCount+' 张）':'部分结束（异常）';
  if(batch?.state==='waiting')return '等待剩余 '+Math.max(0,batch.total-batch.uploadedCount)+' 张';
  if(batch?.renderEngine==='z30'&&(batch.state==='running'||batch.state==='rendering'))return '即刻 LUT 显影中';
  return batchStateNames[batch?.state]||batch?.state||'';
@@ -1400,7 +1401,7 @@ function showBatchDetails(batch){
 const OUTPUT_READ_KEY='nikonflow.output.read.v1';
 let readOutputIds;
 function updateOutputUnread(batches){
- const completed=batches.filter(batch=>batch.state==='completed');
+ const completed=batches.filter(batch=>batch.state==='completed'||(batch.sourceType==='desktop'&&batch.state==='failed'&&batch.completedCount>0));
  if(!readOutputIds){
   try{
    const saved=localStorage.getItem(OUTPUT_READ_KEY);
@@ -1453,7 +1454,7 @@ function renderBatches(value, listOnly=false){
  for(const b of batches){
   if(['queued','running','rendering','receiving'].includes(b.state)){
    seenRunningBatches.add(b.id);
-  }else if(b.state==='completed'&&seenRunningBatches.has(b.id)){
+  }else if(b.state==='completed'&&!b.failedCount&&seenRunningBatches.has(b.id)){
    seenRunningBatches.delete(b.id);
    const parts=formatParts(b.formats||'raw_nksc_jpg');
    const onlyPc=b.sourceType!=='android'&&(!parts.jpg||b.routing?.jpgTarget!=='phone')&&(!parts.tiff||(b.routing?.tiffTarget??b.routing?.jpgTarget)!=='phone')&&(!parts.raw||b.routing?.rawTarget!=='phone');
@@ -1471,6 +1472,8 @@ function renderBatches(value, listOnly=false){
     };
     dlg.showModal();
    }
+  }else if(!liveBatchStates.has(b.state)){
+   seenRunningBatches.delete(b.id);
   }
  }
 
@@ -1543,7 +1546,7 @@ function renderBatches(value, listOnly=false){
  const authorizedDevices=(value.devices||[]).filter(x=>!x.revoked);
  $('#batches-list')?.classList.toggle('spacious',batches.length>0&&batches.length<=4&&window.innerHeight>=640);
  updateBlock('#batches-list',{batches:batches.map(({transfers,...row})=>row),deviceCount:authorizedDevices.length},()=>batches.length?batches.map(b=>{
-  const row=element('div',null,'row'+(b.state==='failed'?' error':'')),detail=element('div',null,'grow');
+  const row=element('div',null,'row'+(b.state==='failed'||(b.sourceType==='desktop'&&b.failedCount>0)?' error':'')),detail=element('div',null,'grow');
   const sec=b.elapsedMs?` · ${(b.elapsedMs/1000).toFixed(1)} 秒`:'';
   const cur=['running','rendering'].includes(b.state)&&b.currentFileName?` · 正在处理：${b.currentFileName}`:'';
   const active=liveBatchStates.has(b.state),start=Number(b.startedAt||b.created);
@@ -1567,9 +1570,10 @@ function renderBatches(value, listOnly=false){
    summary.append(clock);
   }
   if(b.error)summary.append(element('span','错误：'+b.error,'batch-summary-error'));
+  if(b.sourceType==='desktop'&&b.failedCount>0)summary.append(element('span','失败 '+b.failedCount+' 张，已成功 '+(b.completedCount||0)+' 张（不自动重试）','batch-summary-error'));
   detail.append(title,summary);
   if(b.sourceType==='android')detail.append(element('small','已上传 '+(b.uploadedCount||0)+'/'+b.total+' · 已显影 '+b.completedCount+'/'+b.total+' · 已回传 '+(b.returnedCount||0)+'/'+b.total+' 张'));
-  const badge=element('span',batchStateText(b),'badge'+(b.state==='completed'?' good':''));
+  const badge=element('span',batchStateText(b),'badge'+(b.state==='completed'&&!b.failedCount?' good':''));
   if(b.phoneTotalCount){
    const ackStateText=b.phoneAcked?'已校验收到 (ACK)':(b.state==='delivering'?`手机读取中 · ${b.phoneAckedCount||0}/${b.phoneTotalCount} 件`:`已生成 · 待手机取件 · ${b.phoneAckedCount||0}/${b.phoneTotalCount} 件`);
    detail.append(element('small',ackStateText,'phone-ack-state'));

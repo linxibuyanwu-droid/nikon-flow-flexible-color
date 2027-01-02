@@ -160,7 +160,7 @@
           <button id="open-output" type="button" disabled>打开目录 ↗</button>
         </div>
         <small id="output-folder" class="output-folder-line">尚未选择</small>
-        <p class="help">严格保留尼康 14/16-bit 色彩精度（JPEG 4:4:4 + sRGB ICC，已预览照片导出自动复用显影缓存），默认对全部已导入 RAW 输出至单个时间戳目录，原片保持零修改。</p>
+        <p class="help">官方 SDK 走 RAW 14/16-bit 显影；即刻使用可用内嵌 8-bit JPEG（未验证与传感器全尺寸一致），TIFF 为 16-bit 容器插值输出，不是原生 RAW 色深。已有本地 NKSC 侧车不覆盖；原片保持零修改。</p>
         <button id="export-locked" type="button" disabled>按已锁配方导出</button>
         <small id="export-hint" class="export-hint"></small>
         </section>

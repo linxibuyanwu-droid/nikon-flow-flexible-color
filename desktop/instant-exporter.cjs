@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFile } = require('node:child_process');
-const { atomic, digest, safeName } = require('./core.cjs');
+const { digest, safeName } = require('./core.cjs');
 const { readPreset } = require('./np3.cjs');
 const { buildExifSegment } = require('./exif-meta.cjs');
 const {
@@ -16,6 +16,8 @@ const {
   makeBatchFolderName,
   readCamera,
   cameraMetadata,
+  assertNewSidecarPath,
+  publishNewSidecar, itemJournal, atomicJournal, errorText, prepareReceipt, completeReceipt, partialError,receiptGroupKey,
 } = require('./exporter.cjs');
 
 function wicEncode(bitmap, info, exe) {
@@ -169,10 +171,6 @@ function cubeFormats(formats) {
   return next;
 }
 
-function withinSourceDirectory(dir, rawPath) {
-  return path.dirname(fs.realpathSync(dir)).toLowerCase() === fs.realpathSync(path.dirname(rawPath)).toLowerCase();
-}
-
 async function runInstantExportJob(
   {
     items,
@@ -186,7 +184,7 @@ async function runInstantExportJob(
     jpegQuality,
     applyCam2nx = true,
     sdkFolder = null,
-    appVersion = '5.0.0-preview.43',
+    appVersion = '5.0.0-preview.44',
   },
   deps = {}
 ) {
@@ -224,7 +222,10 @@ async function runInstantExportJob(
   const quality = jpegOptions(jpegQualityPreset, jpegQuality);
 
   const results = [];
-  const failedItems = [];
+  const failedItems = [], receiptWarnings=[], callbackJobs=[];
+  const groupKey=receiptGroupKey();
+  const notify=(cb,value)=>{const warn=e=>receiptWarnings.push({itemId:value.id||value.fileName||null,error:errorText(e)});try{const p=cb?.(value);if(p&&typeof p.then==='function')callbackJobs.push(Promise.resolve(p).catch(warn));}catch(e){warn(e);}};
+  const finish=(value,i,fileName)=>{results.push(value);notify(onResult,value);notify(onProgress,{index:i+1,total:items.length,stage:'completed',completedCount:results.length,elapsedMs:value.elapsedMs,fileName,batchFolderName:resolvedBatchName,engine:'instant'});};
 
   for (let i = 0; i < items.length; i++) {
     if (isCanceled()) break;
@@ -235,10 +236,9 @@ async function runInstantExportJob(
     const inPlaceLinkedRaw = sourceType === 'desktop' && Boolean(rawItem.linked);
 
     const linkedLocalOnly = inPlaceLinkedRaw && !plan.outputs.some(x => x.kind === 'raw' && x.phone);
-    const createdFiles = [];
-    let createdCacheDir = null;
+    let tx=null;
     try {
-      onProgress?.({
+      notify(onProgress,{
         index: i + 1,
         total: items.length,
         stage: 'rendering',
@@ -252,6 +252,12 @@ async function runInstantExportJob(
       const initialStat = linkedLocalOnly ? sourceStat() : null;
       if (initialStat && (!initialStat.isFile() || initialStat.isSymbolicLink())) throw Error('原片路径无效');
       const before = await digest(rawPath);
+      tx=itemJournal(managedRoot,rawPath,before,profile.sha256,['instant',plan,resolvedBatchName,jpegQualityPreset,jpegQuality,applyCam2nx,inPlaceLinkedRaw,lutEntry?.sha256||null,lutEntry?.size||null],{plan,batchPcDir,skipCacheForPcOnly,inPlaceLinkedRaw});
+      if(tx.prior){const saved=await completeReceipt(tx);Object.defineProperty(saved,'receiptReplay',{value:true});finish(saved,i,fileName);continue;}
+      if (inPlaceLinkedRaw && plan.outputs.some(x => x.pc && x.kind === 'nksc')) {
+        assertNewSidecarPath(path.join(path.dirname(rawPath), 'NKSC_PARAM', safeName(fileName) + '.nksc'));
+      }
+      let pendingSidecar = null;
 
       let finalWidth = 0;
       let finalHeight = 0;
@@ -287,7 +293,7 @@ async function runInstantExportJob(
           elapsedMs = r.elapsedMs;
         }
 
-        onProgress?.({
+        notify(onProgress,{
           index: i + 1,
           total: items.length,
           stage: 'packaging',
@@ -311,12 +317,14 @@ async function runInstantExportJob(
         }
       }
 
+      // Cancellation boundary: do not start publication after cancellation. Once started, finish the current item's receipts.
+      if(isCanceled()) break;
       const id = crypto.randomUUID();
       const baseName = safeName(path.basename(rawPath));
       const stem = path.parse(baseName).name;
       const needCache = !(skipCacheForPcOnly && plan.outputs.every(x => x.pc && !x.phone));
       const cache = needCache ? path.join(managedRoot, id) : null;
-      if (cache) { fs.mkdirSync(cache, { recursive: true }); createdCacheDir = cache; }
+      if (cache) fs.mkdirSync(cache, { recursive: true });
       const pc = plan.outputs.some(x => x.pc && (!inPlaceLinkedRaw || !['raw', 'nksc'].includes(x.kind)))
         ? (batchPcDir || path.join(plan.pcOutputDir, 'NikonFlow-' + id))
         : null;
@@ -337,7 +345,7 @@ async function runInstantExportJob(
           : route.kind === 'tiff16'
             ? tiff16
             : route.kind === 'nksc'
-              ? makeNksc(fs.readFileSync(np3Path), appVersion)
+              ? Buffer.from(makeNksc(fs.readFileSync(np3Path), appVersion), 'utf8')
               : null;
 
         let stagedPath = null;
@@ -351,7 +359,6 @@ async function runInstantExportJob(
           fs.mkdirSync(path.dirname(stagedPath), { recursive: true });
           if (route.kind === 'raw') fs.copyFileSync(rawPath, stagedPath, fs.constants.COPYFILE_EXCL);
           else fs.writeFileSync(stagedPath, payload, { flag: 'wx' });
-          createdFiles.push(stagedPath);
           sha256 = await digest(stagedPath);
           if (route.kind === 'raw' && sha256 !== before) throw Error('RAW复制校验失败');
           bytes = fs.statSync(stagedPath).size;
@@ -363,36 +370,28 @@ async function runInstantExportJob(
             sha256 = before;
             bytes = fs.statSync(rawPath).size;
           } else {
-            const dir = path.dirname(pcPath);
-            fs.mkdirSync(dir, { recursive: true });
-            if (fs.lstatSync(dir).isSymbolicLink() || !withinSourceDirectory(dir, rawPath)) {
-              throw Error('NKSC 目录不能是重定向路径');
-            }
-            const temp = path.join(dir, crypto.randomUUID() + '.tmp');
-            try {
-              fs.writeFileSync(temp, payload, { flag: 'wx' });
-              fs.renameSync(temp, pcPath);
-            } finally {
-              if (fs.existsSync(temp)) fs.unlinkSync(temp);
-            }
+            pendingSidecar = { pcPath, payload };
             sha256 = crypto.createHash('sha256').update(payload).digest('hex');
             bytes = payload.length;
           }
         } else if (route.pc) {
           pcPath = path.join(pc, name);
           fs.mkdirSync(path.dirname(pcPath), { recursive: true });
+          const expected=stagedPath?sha256:route.kind==='raw'?before:crypto.createHash('sha256').update(payload).digest('hex');
+          const expectedBytes=stagedPath?bytes:route.kind==='raw'?fs.statSync(rawPath).size:payload.length;
+          const outputIntent=tx.plan(pcPath,expected,expectedBytes);
           if (stagedPath) {
             fs.copyFileSync(stagedPath, pcPath, fs.constants.COPYFILE_EXCL);
-            createdFiles.push(pcPath);
             if (await digest(pcPath) !== sha256) throw Error('电脑成品复制校验失败');
           } else {
             if (route.kind === 'raw') fs.copyFileSync(rawPath, pcPath, fs.constants.COPYFILE_EXCL);
             else fs.writeFileSync(pcPath, payload, { flag: 'wx' });
-            createdFiles.push(pcPath);
             sha256 = await digest(pcPath);
             if (route.kind === 'raw' && sha256 !== before) throw Error('RAW复制校验失败');
             bytes = fs.statSync(pcPath).size;
           }
+          if(sha256!==expected||bytes!==expectedBytes)throw Error('电脑成品字节或摘要不一致');
+          tx.published(outputIntent);
         }
 
         artifacts.push({
@@ -439,6 +438,8 @@ async function runInstantExportJob(
         orientation: 1,
         bitDepth: plan.outputs.some(x => x.kind === 'tiff16') ? 16 : 8,
         tiff16Source: plan.outputs.some(x => x.kind === 'tiff16') ? 'embedded-jpeg-8bit-interpolated' : null,
+        imageSource: needImage ? 'embedded-jpeg-8bit' : null,
+        sensorResolutionVerified: needImage ? false : null,
         jpegQualityPreset,
         jpegSubsampling: wicPath ? quality.subsampling : '420-fallback',
         jpegQuality: plan.outputs.some(x => x.kind === 'jpg') ? quality.quality : null,
@@ -448,74 +449,63 @@ async function runInstantExportJob(
         elapsedMs,
       };
 
-      const metadataDir = cache || pc || path.join(managedRoot, id);
-      const manifestPath = path.join(metadataDir, 'export-manifest.json');
-      if (!cache && !pc) atomic(manifestPath, manifest);
-      if (cache) atomic(path.join(cache, 'export-manifest.json'), manifest);
-      if (pc && !batchPcDir) atomic(path.join(pc, 'export-manifest.json'), manifest);
-
-      const result = {
-        ...manifest,
-        sourcePath: rawPath,
-        folder: pc || cache || metadataDir,
-        pcFolder: pc,
-        cacheFolder: cache,
-        manifest: manifestPath,
-      };
-      if (artifacts.some(x => x.phone) && cache) {
-        atomic(path.join(cache, 'pending-send.json'), {
-          id,
-          state: 'pending',
-          deviceId: plan.targetDeviceId,
-          manifest: result.manifest,
-          artifacts: artifacts.filter(x => x.phone),
-          acknowledged: false,
-        });
-      }
-
-      results.push(result);
-      onResult?.(result);
-      onProgress?.({
-        index: i + 1,
-        total: items.length,
-        stage: 'completed',
-        completedCount: results.length,
-        elapsedMs: result.elapsedMs,
-        fileName,
-        batchFolderName: resolvedBatchName,
-        engine: 'instant',
-      });
+      const metadataDir=path.join(managedRoot,id),manifestPath=path.join(metadataDir,'export-manifest.json');
+      const result={...manifest,sourcePath:rawPath,folder:pc||cache||metadataDir,pcFolder:pc,cacheFolder:cache,manifest:manifestPath};
+      const sideIntent=pendingSidecar?tx.plan(pendingSidecar.pcPath,crypto.createHash('sha256').update(pendingSidecar.payload).digest('hex'),pendingSidecar.payload.length):null;
+      prepareReceipt(tx,result);
+      if(pendingSidecar){publishNewSidecar(pendingSidecar.pcPath,pendingSidecar.payload,rawPath);tx.published(sideIntent);}
+      await completeReceipt(tx);
+      finish(result,i,fileName);
     } catch (err) {
-      for (const f of createdFiles) {
-        try { if (fs.existsSync(f)) fs.unlinkSync(f); } catch {}
-        try {
-          const parent = path.dirname(f);
-          if (path.basename(parent) === 'NKSC_PARAM' && fs.existsSync(parent) && fs.readdirSync(parent).length === 0) fs.rmdirSync(parent);
-        } catch {}
-      }
-      if (createdCacheDir && fs.existsSync(createdCacheDir)) {
-        try { fs.rmSync(createdCacheDir, { recursive: true, force: true }); } catch {}
-      }
-      failedItems.push({ fileName, error: err.message || String(err) });
+      if(tx&&!tx.prior&&tx.doc.state==='published_pending_receipt')try{const repaired=await completeReceipt(tx);finish(repaired,i,fileName);continue;}catch(repair){err=Error(errorText(err)+'；一次仅补回执仍未完成：'+errorText(repair));}
+      const issue=partialError(err,tx);
+      // Keep visible files and uncertain cache evidence, including files potentially changed externally.
+      failedItems.push({itemId:rawItem.id||null,fileName,sourcePath:rawPath,error:issue.message,receipt:issue.receipt||null,outputs:issue.outputs||[]});
     }
   }
 
+  await Promise.all(callbackJobs);
   const pcFolders = new Set(results.map(r => r.pcFolder).filter(Boolean));
+  if (batchPcDir && failedItems.length && fs.existsSync(batchPcDir)) pcFolders.add(batchPcDir);
   for (const manifestDir of pcFolders) {
     const folderResults = results.filter(r => r.pcFolder === manifestDir);
-    atomic(path.join(manifestDir, 'export-manifest.json'), {
+    const guard=path.join(manifestDir,'.nf-instant-manifest-v2.lock');
+    let guardFd=null;
+    try {
+    guardFd=fs.openSync(guard,'wx');
+    const manifestFile=path.join(manifestDir,'export-manifest.json');
+    let prior=null;try{prior=JSON.parse(fs.readFileSync(manifestFile,'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;}
+    if(prior&&(!Array.isArray(prior.items)||prior.batchFolderName!==resolvedBatchName||prior.engine!=='instant'||prior.ledgerRevision!==2))throw Error('目标存在其他或未知格式的清单，不覆盖');
+    const previous=(prior?.items||[]).filter(x=>!folderResults.some(r=>r.id===x.id));
+    const previousGroups=prior?.groups||{};
+    const groups={...previousGroups,[groupKey]:{requested:items.length,succeeded:results.length,failed:failedItems.length,unprocessed:Math.max(0,items.length-results.length-failedItems.length),failedItems:failedItems.map(x=>({itemId:x.itemId,fileName:x.fileName,error:'未完成，详见本机作业回执'}))}};
+    const groupList=Object.values(groups);
+    const groupCounts={
+      requested:groupList.reduce((n,g)=>n+(Number(g?.requested)||0),0),
+      succeeded:groupList.reduce((n,g)=>n+(Number(g?.succeeded)||0),0),
+      failed:groupList.reduce((n,g)=>n+(Number(g?.failed)||0),0),
+      unprocessed:groupList.reduce((n,g)=>n+Math.max(0,Number(g?.unprocessed)||0),0),
+    };
+    const lastResult=folderResults.at(-1);
+    const fallbackPreviewTier=profile.presetType==='cube'?'cube':(lutEntry?'sdk-lut':'whitebox');
+    const fallbackLutSize=profile.presetType==='cube'?profile.size:(lutEntry?lutEntry.size:65);
+    atomicJournal(manifestFile, {
+      ledgerRevision:2,
       engine: 'instant',
-      previewTier: folderResults[0]?.previewTier || 'sdk-lut',
-      lutSize: folderResults[0]?.lutSize || 65,
+      previewTier: folderResults[0]?.previewTier || prior?.previewTier || fallbackPreviewTier,
+      lutSize: folderResults[0]?.lutSize || prior?.lutSize || fallbackLutSize,
       batchFolderName: resolvedBatchName,
       created: new Date().toISOString(),
-      np3: folderResults[0].np3.name,
-      formats: folderResults.at(-1).routing.formats,
-      jpegQualityPreset: folderResults.at(-1).jpegQualityPreset,
-      jpegQuality: folderResults.at(-1).jpegQuality,
-      total: folderResults.length,
-      canceled: Boolean(isCanceled()),
-      items: folderResults.map(r => ({
+      np3: folderResults[0]?.np3?.name || prior?.np3 || path.basename(np3Path),
+      formats: lastResult?.routing?.formats || prior?.formats || plan.formats,
+      jpegQualityPreset: lastResult?.jpegQualityPreset || prior?.jpegQualityPreset || jpegQualityPreset,
+      jpegQuality: lastResult?.jpegQuality ?? prior?.jpegQuality ?? (plan.outputs.some(x => x.kind === 'jpg') ? quality.quality : null),
+      total: previous.length+folderResults.length, // compatibility: successful items listed in this folder
+      groupCounts,
+      groups,
+      failedItems:groupList.flatMap(g=>g.failedItems||[]),
+      canceled: Boolean(prior?.canceled || isCanceled()),
+      items: [...previous,...folderResults.map(r => ({
         id: r.id,
         engine: 'instant',
         previewTier: r.previewTier,
@@ -526,15 +516,21 @@ async function runInstantExportJob(
         width: r.width,
         height: r.height,
         bitDepth: r.bitDepth,
+        tiff16Source: r.tiff16Source,
+        imageSource: r.imageSource,
+        sensorResolutionVerified: r.sensorResolutionVerified,
         artifacts: r.artifacts.map(a => ({ id: a.id, kind: a.kind, name: a.name, sha256: a.sha256, bytes: a.bytes })),
-      })),
+      }))],
     });
+    }catch(e){receiptWarnings.push({folder:manifestDir,error:errorText(e)});}
+    finally{if(guardFd!==null){try{fs.closeSync(guardFd);}catch{}try{fs.unlinkSync(guard);}catch{}}}
   }
 
   return {
     results,
     failedItems,
     failedCount: failedItems.length,
+    receiptWarnings,
     reusedCacheCount: 0,
     canceled: Boolean(isCanceled()),
     batchFolderName: resolvedBatchName,
